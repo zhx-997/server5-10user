@@ -48,7 +48,7 @@ if args.iverilog:
     compile_cmd = ['iverilog','-g2012','-s',top,'-o','boot.vvp']
     run = ['vvp','-i','boot.vvp']
 else:
-    compile_cmd = ['verilator','--binary','--timing','-j','3','--top-module',top,
+    compile_cmd = ['verilator','--binary','--timing','--x-initial-edge','-j','3','--top-module',top,
                    '-Wno-fatal','-Wno-WIDTH','-Wno-TIMESCALEMOD','-Wno-PINMISSING']
     run = ['./obj_dir/V'+top]
 if args.iverilog:

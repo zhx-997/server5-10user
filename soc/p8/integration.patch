@@ -272,7 +272,21 @@
    string vector_dir,firmware_file;
    integer layer,start_cycle,begin_requests,checked,all_checked=0;
    localparam [31:0] XBASE=32'ha0001000,WBASE=32'ha0005000,BBASE=32'ha0016000,YBASE=32'ha0018000;
-@@ -247,19 +247,16 @@
+@@ -236,7 +236,12 @@
+     for(integer i=0;i<4096;i=i+1)firmware[i]=0;
+     $readmemh(firmware_file,firmware);
+     // 先通过外部下载端口装载 SRAM，再由真实 AON 复位流程选择 ROM 启动。
+-    repeat(32)@(negedge lfclk);external_reset_n=1;
++    // Drive a physical falling reset edge even on two-state simulators.
++    repeat(32)@(negedge lfclk);external_reset_n=1;
++    wait(rst_n===1'b1);
++    @(negedge hfclk);external_reset_n=0;
++    wait(rst_n===1'b0);
++    repeat(32)@(negedge lfclk);external_reset_n=1;
+     wait(rst_n===1'b1);
+     $display("SOC_DOWNLOAD_START time=%0t",$time);
+     for(integer i=0;i<4096;i=i+1)itcm_write(i,firmware[i]);
+@@ -247,19 +252,16 @@
        $readmemh($sformatf("%s/layer%02d_x.hex",vector_dir,layer),xwords);
        $readmemh($sformatf("%s/layer%02d_w.hex",vector_dir,layer),wwords);
        $readmemh($sformatf("%s/layer%02d_b.hex",vector_dir,layer),bias);
@@ -302,7 +316,7 @@
        observed=0;
        while(observed!==layer+1)begin
          repeat(100)@(negedge clk);
-@@ -273,16 +270,15 @@
+@@ -273,16 +275,15 @@
  `endif
        read_word(32'ha0000014,observed);
        if(observed!==expected[0])$fatal(1,"CPU result readback mismatch");
@@ -328,7 +342,7 @@
        all_checked=all_checked+checked;
        $display("SOC_MATRIX_PASS layer=%0d checked_words=%0d elapsed_cycles=%0d",layer,checked,cycles-start_cycle);
  `ifndef GATE_LEVEL
-@@ -289,8 +285,8 @@
+@@ -289,8 +290,8 @@
        if(nice_elapsed_cycles<=0)$fatal(1,"NICE_PERFORMANCE_INTERVAL_INVALID");
        total_nice_cycles=total_nice_cycles+nice_elapsed_cycles;
        total_nice_reads=total_nice_reads+nice_reads;total_nice_writes=total_nice_writes+nice_writes;

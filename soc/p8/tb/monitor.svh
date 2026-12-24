@@ -50,3 +50,5 @@ always @(posedge clk) if(rst_n && itcm_responses==0 && (iv || irv || ia==0)) beg
     cycles,iv,ir,irv,`CPU.itcm_active,`CPU.u_e203_clk_ctrl.itcm_clk_en,
     `CPU.u_e203_itcm_ctrl.u_sram_icb_ctrl.ram_cs,pc);
 end
+always @(posedge clk) if(rst_n && itcm_responses==0 && iv)
+  $display("ITCM_FIFO queue_ready=%b",`CPU.u_e203_itcm_ctrl.u_sram_icb_ctrl.u_native_ctrl.queue_ready);
