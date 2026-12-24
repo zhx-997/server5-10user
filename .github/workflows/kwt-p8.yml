@@ -1,0 +1,32 @@
+name: P8 full E203 FC1
+on:
+  push:
+    branches: [codex/kwt-system-bus-fc1]
+    paths: ['soc/p8/**', '.github/workflows/kwt-p8.yml']
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            v4.3/tb
+            v4.3/py
+            v2/vec
+      - uses: actions/checkout@v6
+        with:
+          repository: riscv-mcu/e203_hbirdv2
+          ref: 9f3e34f337f5d0a1236a285871ffa2032491617a
+          path: hbird
+          persist-credentials: false
+          sparse-checkout: rtl/e203
+      - run: sudo apt-get update -qq && sudo apt-get install -y verilator iverilog
+      - run: python3 -B v4.3/py/scalar_vectors.py
+      - run: python3 -B soc/p8/run.py hbird/rtl/e203

@@ -1,0 +1,67 @@
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument("e203", type=Path, help="e203_hbirdv2/rtl/e203")
+parser.add_argument("--compile-only", action="store_true")
+parser.add_argument("--iverilog", action="store_true")
+args = parser.parse_args()
+up = args.e203.resolve(strict=True)
+p8 = Path(__file__).resolve().parent
+p7 = p8.parent / 'p7'
+v43 = p8.parents[1] / 'v4.3'
+work = p8 / 'work'
+work.mkdir(exist_ok=True)
+build = Path(tempfile.mkdtemp(dir=work))
+print('Build', build, flush=True)
+for src in [up/'core/config.v', up/'subsys/e203_subsys_main.v',
+            p7/'rtl/e203_subsys_top.v', p7/'rtl/kwt_e203_soc_top.v',
+            p7/'rtl/kwt43_core.sv', p7/'tb/tb_soc_boot.sv']:
+    shutil.copyfile(src, build/src.name)
+subprocess.run(['git', 'apply', '--no-index', '--whitespace=nowarn',
+                str(p8/'integration.patch')], cwd=build, check=True)
+sources = [build/'tb_soc_boot.sv', v43/'tb/kwt_sram_sim.sv', p8/'tb/kwt_banked_sram.sv']
+sources += sorted((p8/'rtl').glob('*.sv')) + [build/'e203_subsys_main.v',
+           build/'e203_subsys_top.v', build/'kwt_e203_soc_top.v']
+for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_ctrl.v',
+             'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v', 'kwt_shared_sram.sv',
+             'e203_subsys_nice_core.v']:
+    sources.append(p7/'rtl'/name)
+for rel in (v43/'rtl.f').read_text().splitlines():
+    name = Path(rel).name
+    if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv']:
+        continue
+    sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
+seen = {p.name for p in sources} | {'config.v'}
+inc = [build, p8/'tb', p7/'tb', v43/'rtl']
+for folder in ['core','general','subsys','perips','debug','mems','fab']:
+    inc.append(up/folder)
+    sources.extend(p for p in sorted((up/folder).rglob('*.v')) if p.name not in seen)
+flags = ['-I'+str(p) for p in inc] + ['-DDISABLE_SV_ASSERTION','-DKWT_STREAM_LOAD',
+         "-DKWT_MEM_BASE=32'hA0000000", '-DKWT_MEM_BYTES=524288']
+top = 'tb_soc_boot'
+if args.iverilog:
+    compile_cmd = ['iverilog','-g2012','-s',top,'-o','boot.vvp']
+    run = ['vvp','-i','boot.vvp']
+else:
+    compile_cmd = ['verilator','--binary','--timing','-j','3','--top-module',top,
+                   '-Wno-fatal','-Wno-WIDTH','-Wno-TIMESCALEMOD','-Wno-PINMISSING']
+    run = ['./obj_dir/V'+top]
+subprocess.run(compile_cmd + flags + list(map(str,sources)), cwd=build, check=True)
+if not args.compile_only:
+    for label in ['worst','base']:
+        print('Testing',label,flush=True)
+        vectors = v43/'vec/streams'/label
+        for layer in range(12):
+            if len((vectors/('layer%02d_y.hex'%layer)).read_text().splitlines())!=12672:
+                raise ValueError('Incomplete raw Y')
+        output = subprocess.run(run + ['+VEC_DIR='+vectors.as_posix(),
+             '+FIRMWARE='+(p7/'firmware/firmware.hex').as_posix()], cwd=build,
+             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=360)
+        print(output.stdout,flush=True)
+        output.check_returncode()
+        if 'SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2' not in output.stdout:
+            raise RuntimeError('Incomplete SoC regression')
