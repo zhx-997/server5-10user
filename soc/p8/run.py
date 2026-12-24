@@ -38,7 +38,7 @@ for rel in (v43/'rtl.f').read_text().splitlines():
 seen = {p.name for p in sources} | {'config.v'}
 inc = [build, p8/'tb', p7/'tb', v43/'rtl']
 for folder in ['core','general','subsys','perips','debug','mems','fab']:
-    inc.append(up/folder)
+    inc.extend(sorted({p.parent for p in (up/folder).rglob('*.v')}))
     sources.extend(p for p in sorted((up/folder).rglob('*.v')) if p.name not in seen)
 flags = ['-I'+str(p) for p in inc] + ['-DDISABLE_SV_ASSERTION','-DKWT_STREAM_LOAD',
          "-DKWT_MEM_BASE=32'hA0000000", '-DKWT_MEM_BYTES=524288']
@@ -50,7 +50,16 @@ else:
     compile_cmd = ['verilator','--binary','--timing','-j','3','--top-module',top,
                    '-Wno-fatal','-Wno-WIDTH','-Wno-TIMESCALEMOD','-Wno-PINMISSING']
     run = ['./obj_dir/V'+top]
-subprocess.run(compile_cmd + flags + list(map(str,sources)), cwd=build, check=True)
+if args.iverilog:
+    import os
+    def relative(p):
+        return Path(os.path.relpath(p, build)).as_posix()
+    flags = ['-I'+relative(p) for p in inc] + flags[len(inc):]
+    (build/'sources.f').write_text(''.join(relative(p)+'\n' for p in sources))
+    files = ['-f','sources.f']
+else:
+    files = list(map(str,sources))
+subprocess.run(compile_cmd + flags + files, cwd=build, check=True)
 if not args.compile_only:
     for label in ['worst','base']:
         print('Testing',label,flush=True)
