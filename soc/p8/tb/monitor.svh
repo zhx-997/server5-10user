@@ -43,3 +43,10 @@ task automatic finish_measurement;
   total_overlap=total_overlap+weight_after_start;
   $display("P8_TRAFFIC cumulative_load=%0d cumulative_overlapped_weights=%0d",total_host,total_overlap);
 endtask
+
+// Keep the first instruction download visible on boot failures.
+always @(posedge clk) if(rst_n && itcm_responses==0 && (iv || irv || ia==0)) begin
+  $display("BOOT_BUS cycle=%0d iv=%b ready=%b response=%b active=%b gate=%b ram_cs=%b pc=%h",
+    cycles,iv,ir,irv,`CPU.itcm_active,`CPU.u_e203_clk_ctrl.itcm_clk_en,
+    `CPU.u_e203_itcm_ctrl.u_sram_icb_ctrl.ram_cs,pc);
+end

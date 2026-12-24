@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("e203", type=Path, help="e203_hbirdv2/rtl/e203")
 parser.add_argument("--compile-only", action="store_true")
 parser.add_argument("--iverilog", action="store_true")
+parser.add_argument("--restore-vectors", action="store_true")
 args = parser.parse_args()
 up = args.e203.resolve(strict=True)
 p8 = Path(__file__).resolve().parent
@@ -59,7 +60,12 @@ if args.iverilog:
     files = ['-f','sources.f']
 else:
     files = list(map(str,sources))
+if args.restore_vectors:
+    import sys
+    vectors_job = subprocess.Popen([sys.executable, '-B', str(v43/'py/scalar_vectors.py')])
 subprocess.run(compile_cmd + flags + files, cwd=build, check=True)
+if args.restore_vectors and vectors_job.wait() != 0:
+    raise RuntimeError("Frozen vector verification failed")
 if not args.compile_only:
     for label in ['worst','base']:
         print('Testing',label,flush=True)

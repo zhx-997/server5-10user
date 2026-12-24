@@ -28,5 +28,12 @@ jobs:
           persist-credentials: false
           sparse-checkout: rtl/e203
       - run: sudo apt-get update -qq && sudo apt-get install -y verilator iverilog
-      - run: python3 -B v4.3/py/scalar_vectors.py
-      - run: python3 -B soc/p8/run.py hbird/rtl/e203
+      - name: Check ICB response ownership, panel fences and raw writeback
+        working-directory: soc/p8
+        run: |
+          mkdir -p work
+          iverilog -g2012 -s tb_ingress -o work/ingress tb/tb_ingress.sv rtl/kwt_panel_release.sv rtl/kwt_system_ingress.sv
+          vvp work/ingress
+          iverilog -g2012 -s tb_writer -o work/writer tb/tb_writer.sv rtl/kwt43_writer.sv
+          vvp work/writer
+      - run: python3 -B soc/p8/run.py hbird/rtl/e203 --restore-vectors
