@@ -128,6 +128,9 @@ package kwt_icb_uvm_pkg;
       {held_err, held_rdata} = {c.ret_err, c.ret_rdata};
       if (held_cmd) cmd_stalls++;
       if (held_ret) ret_stalls++;
+      // idle 与当拍握手属于同一采样时刻，先在更新 pending 前检查其静默约束。
+      if (c.idle && (pending || c.cmd_valid || c.ret_valid))
+        `uvm_error("SB", "idle asserted with pending transaction")
 
       // 先处理返回退休，再处理同拍可接收的新请求（DUT 允许成功返回与新请求同拍）。
       if (c.ret_valid && c.ret_ready) begin
@@ -155,8 +158,6 @@ package kwt_icb_uvm_pkg;
         rsp_seen = 1; exp_rsp_err = c.rsp_err; exp_rsp_data = c.rsp_rdata;
         responses++;
       end
-      if (c.idle && (pending || c.cmd_valid || c.ret_valid))
-        `uvm_error("SB", "idle asserted with pending transaction")
     endfunction
     function void report_phase(uvm_phase phase);
       super.report_phase(phase);
@@ -200,7 +201,9 @@ package kwt_icb_uvm_pkg;
       @(vif.drv_cb);
       vif.drv_cb.req_valid <= 1; vif.drv_cb.req_addr <= tr.addr;
       vif.drv_cb.req_wdata <= tr.wdata; vif.drv_cb.req_read <= tr.read;
-      do @(vif.drv_cb); while (!vif.drv_cb.req_ready);
+      // 在上升沿采样握手；valid 保持到同一握手被接收，随后在下降沿撤销。
+      do @(vif.mon_cb); while (!(vif.mon_cb.req_valid && vif.mon_cb.req_ready));
+      @(vif.drv_cb);
       vif.drv_cb.req_valid <= 0; vif.drv_cb.req_addr <= 32'hdeadbeef;
       vif.drv_cb.req_wdata <= 32'hdeadbeef; vif.drv_cb.req_read <= ~tr.read;
       if (tr.inject_reset) begin

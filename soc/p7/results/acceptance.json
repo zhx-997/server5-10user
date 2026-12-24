@@ -1,6 +1,6 @@
 {
   "rtl_version": "nice_panel_stream",
-  "delivery_status": "accelerator_verification",
+  "delivery_status": "rtl_integration_verified",
   "base_commit": "460e89d840d60449ee1f28c37dd4fb82d1ddd026",
   "target_frequency_mhz": 150,
   "contest_qualified": false,
@@ -16,13 +16,61 @@
     "execution_status": "not_completed"
   },
   "server_functional": {
-    "passed": null,
-    "execution_status": "not_started"
+    "passed": true,
+    "execution_status": "completed",
+    "scope": "真实E203 RTL执行固件、两次启动、12次NICE调用和12层逐位比较；行为SRAM，RTL级Xcelium仿真",
+    "simulator": "Xcelium 20.03-s001",
+    "testbench": "tb/tb_soc_boot.sv",
+    "firmware": "firmware/firmware.hex",
+    "vectors": "v4.3/vec/streams/worst",
+    "memory_model": "behavioral",
+    "boots": 2,
+    "tasks": 12,
+    "checked_words": 58547,
+    "workload_cycles": 1457604,
+    "nice_cycles": 1357842,
+    "read_commands": 152362,
+    "write_commands": 117094,
+    "log": "results/xcelium_soc_20261224.log",
+    "gate_level": false
+  },
+  "uvm_component_verification": {
+    "execution_status": "completed_with_simulator_diagnostic",
+    "simulator": "Xcelium 20.03-s001",
+    "uvm_version": "1.2",
+    "scope": "kwt43_icb_master组件；随机ready/valid、命令反压、返回反压、错误响应与复位中止",
+    "seed": 1,
+    "accepted": 200,
+    "issued": 199,
+    "responses": 196,
+    "returned": 195,
+    "reset_aborted": 5,
+    "cmd_stalls": 72,
+    "ret_stalls": 646,
+    "uvm_error": 0,
+    "uvm_fatal": 0,
+    "uvm_warning": 0,
+    "functional_coverage_percent": 96.88,
+    "functional_coverage_source": "日志中covergroup报告；覆盖率数据库已生成，尚未导出分组明细",
+    "simulator_diagnostic": "Xcelium报告DPIEXP/IMPDLL，未生成隐式_sv_export.so；同一xrun命令下最小DPI导出探针也复现，探针函数返回4；UVM报告完成且错误为零，工具进程退出状态尚不能作为零退出验收依据",
+    "log": "results/xcelium_uvm_20261224.log",
+    "dpi_probe_log": "results/xcelium_dpi_probe_20261224.log",
+    "whole_soc_uvm": false
   },
   "synthesis": {
     "timing_pass": null,
     "area_pass": null,
-    "execution_status": "not_started"
+    "execution_status": "not_started",
+    "target_tool": "Design Compiler",
+    "host_environment": "当前主机与虚拟机未发现可用的Design Compiler入口和SMIC40完整综合库；尚未完成本版综合"
+  },
+  "power": {
+    "execution_status": "not_started",
+    "scope": "整机平均功耗、单任务能耗和活动覆盖率均需综合后门级活动文件"
+  },
+  "numerical_accuracy_600_samples": {
+    "execution_status": "not_completed",
+    "scope": "RTL与整数参考的逐位比较已完成；600样本最差层NRMSE尚无本轮完整评测记录"
   },
   "sdf_pass": null,
   "formality_pass": null,

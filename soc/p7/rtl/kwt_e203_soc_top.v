@@ -43,7 +43,6 @@ module kwt_e203_soc_top(
   input  lfextclk,
   output lfxoscen,// The signal to enable the crystal pad generated clock
 
-
   // The JTAG TCK is input, need to be pull-up
   input   io_pads_jtag_TCK_i_ival,
 
@@ -103,6 +102,8 @@ module kwt_e203_soc_top(
   output io_pads_aon_pmu_padrst_o_oval,
   output io_pads_aon_pmu_vddpaden_o_oval 
 );
+
+  assign sys_clk = hfextclk;
 
 
  

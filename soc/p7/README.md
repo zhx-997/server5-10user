@@ -2,6 +2,14 @@
 
 以 [460e89d](https://github.com/zhx-997/server5-10user/tree/460e89d840d60449ee1f28c37dd4fb82d1ddd026/soc/p7) 为对照。原有 CPU、固件和数值路径保留。本分支增加权重提交控制、改进 ICB 交接，并把流式装载接入 RTL 和门级测试。当前测试范围见 [验收状态](results/acceptance.json)。P6 的历史保持时间违例见 [参考记录](results/p6_reference.json)，新版本仍需同工艺的综合与静态时序分析。
 
+## 当前实测结果
+
+2026-12-24 在虚拟机使用 Xcelium 20.03-s001 完成真实 E203 的 RTL 级整机仿真。平台为 `tb/tb_soc_boot.sv`，固件为 `firmware/firmware.hex`，输入为 `v4.3/vec/streams/worst`，共享 SRAM 使用行为模型。两次启动均通过，`SOC_EXECUTION_ALL_PASS tasks=12 checked_words=58547 boots=2`，12 层全部逐位一致。一次完整任务的计时窗口为 1,457,604 周期；按 150 MHz 周期换算为 9.717 ms、1234.90 tasks/s，单任务平均 121,467 周期。该换算使用实测周期数和目标周期，不代表门级时序或功耗达标。完整输出见 [整机仿真日志](results/xcelium_soc_20261224.log)。
+
+UVM 组件测试已在同一虚拟机运行 Xcelium 与 UVM 1.2。日志记录 `accepted=200 returned=195 aborted=5 cmd_stalls=72 ret_stalls=646`，`UVM_ERROR : 0`、`UVM_FATAL : 0`，功能覆盖率报告为 96.88%。Xcelium 同时报告 `DPIEXP/IMPDLL`，未生成隐式 `_sv_export.so`；最小 DPI 导出探针也复现该工具诊断。因此该结果作为组件功能与覆盖率证据保留，工具进程退出状态尚不能作为零退出验收依据，见 [UVM 日志](results/xcelium_uvm_20261224.log) 和 [DPI 探针日志](results/xcelium_dpi_probe_20261224.log)。
+
+当前主机与虚拟机未找到可用的 Design Compiler 入口及 SMIC40 完整综合库，本版尚未完成综合、静态时序、门级功能一致性或整机功耗实测；600 样本精度评测也尚无完整记录。验收文件中这些项目保留未完成状态。
+
 ## 从一次任务看实现
 
 1. 装载器等待上一任务完成，向预留邮箱字 `0xA0000040` 写入 `0x4B74B400` 并等待成功应答。此时所有权重组均关闭。该邮箱字仍使用原 512 KiB SRAM 的普通 ICB 写事务。

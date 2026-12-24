@@ -1,0 +1,39 @@
+xrun(64): 20.03-s001: (c) Copyright 1995-2020 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	20.03-s001: Started on Dec 24, 2026 at 06:47:10 EST
+xrun
+	-64bit
+	-sv
+	/home/eda/kwt_run_r1/dpi_probe.sv
+	-top t
+	-l /home/eda/kwt_run_r1/dpi_probe/run/xrun.log
+	-xmlibdirname /home/eda/kwt_run_r1/dpi_probe/run/xcelium.d
+file: /home/eda/kwt_run_r1/dpi_probe.sv
+	module worklib.t:sv
+		errors: 0, warnings: 0
+	Elaborating the design hierarchy:
+	Top level design units:
+		t
+xmelab: *W,DSEMEL: This SystemVerilog design will be simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+	Building instance overlay tables: .................... Done
+	Generating native compiled code:
+		worklib.t:sv <0x70dd10df>
+			streams:   2, words:   909
+	Building instance specific data structures.
+	Loading native compiled code:     .................... Done
+	Design hierarchy summary:
+		         Instances  Unique
+		Modules:         1       1
+		Registers:       2       2
+		Initial blocks:  1       1
+	Writing initial simulation snapshot: worklib.t:sv
+xmelab: *W,DPIEXP: DPI export function in  _sv_export.so not available.
+Loading snapshot worklib.t:sv .................... Done
+xmsim: *E,IMPDLL: Unable to load the implicit shared object.
+OSDLERROR: (null)/t/sv/_sv_export.so: cannot open shared object file: No such file or directory or file is not valid ELFCLASS64 library..
+xmsim: *W,DSEM2009: This SystemVerilog design is simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+xcelium> source /opt/eda2/cadence/XCELIUM2003/tools/xcelium/files/xmsimrc
+xcelium> run
+FOO=4
+xmsim: *W,RNQUIE: Simulation is complete.
+xcelium> exit
+TOOL:	xrun(64)	20.03-s001: Exiting on Dec 24, 2026 at 06:47:22 EST  (total: 00:00:12)

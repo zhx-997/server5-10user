@@ -38,6 +38,7 @@ interface kwt_icb_if(input logic clk);
   endclocking
 endinterface
 
+`include "uvm_macros.svh"
 // 协议断言：只在复位释放后检查；失败直接触发 UVM error。
 module kwt_icb_assertions(
   input logic clk, rst_n,
@@ -51,6 +52,7 @@ module kwt_icb_assertions(
   input logic [31:0] ret_rdata,
   input logic idle
 );
+  import uvm_pkg::*;
   property p_cmd_stable;
     @(posedge clk) disable iff (!rst_n)
     (cmd_valid && !cmd_ready) |=> (cmd_valid && $stable({cmd_read, cmd_addr, cmd_wdata, cmd_size}));

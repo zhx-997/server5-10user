@@ -39,6 +39,9 @@ package kwt_icb_test_pkg;
       seq = kwt_icb_rand_seq::type_id::create("seq");
       seq.count = 200;
       seq.start(env.agent.sqr);
+      // 序列在最后一笔请求握手后结束，等待该笔返回退休及 DUT 回到空闲。
+      wait (env.agent.sb.pending == 0 && env.agent.mon.vif.idle === 1'b1);
+      repeat (3) @(env.agent.mon.vif.mon_cb);
       phase.drop_objection(this);
     endtask
   endclass

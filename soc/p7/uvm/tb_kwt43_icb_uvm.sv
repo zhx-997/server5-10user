@@ -76,8 +76,12 @@ module tb_kwt43_icb_uvm;
     vif.rst_n = 0;
     vif.req_valid = 0; vif.req_addr = 0; vif.req_wdata = 0; vif.req_read = 0; vif.ret_ready = 0;
     uvm_config_db#(virtual kwt_icb_if)::set(null, "*", "vif", vif);
-    repeat (4) @(negedge clk);
-    vif.rst_n = 1;
+    fork
+      begin
+        repeat (4) @(negedge clk);
+        vif.rst_n = 1;
+      end
+    join_none
     run_test("kwt_icb_test");
   end
 endmodule

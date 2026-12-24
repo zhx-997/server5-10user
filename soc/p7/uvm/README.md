@@ -2,9 +2,9 @@
 
 ## 范围与结论
 
-本目录只验证加速器组件级协议与数据通路，结果不能作为整机 SoC 或 E203/NICE 集成通过的依据。
+本目录只验证加速器组件级协议与数据通路，结果不能作为整机 SoC 或 E203/NICE 集成通过的依据。2026-12-24 在虚拟机使用 Xcelium 20.03-s001 与 UVM 1.2 实际运行 `kwt_icb_test`，日志记录 `accepted=200 issued=199 responses=196 returned=195 aborted=5 cmd_stalls=72 ret_stalls=646`，`UVM_ERROR : 0`、`UVM_FATAL : 0`、`UVM_WARNING : 0`，功能覆盖率为 96.88%。日志保存于 `../results/xcelium_uvm_20261224.log`。该次运行同时报告 `DPIEXP/IMPDLL`，未生成隐式 `_sv_export.so`；最小 DPI 导出探针在同一 Xcelium 下也复现该诊断。组件功能与覆盖率结果已记录，工具进程退出状态尚不能作为零退出验收依据。整机 SoC 的 RTL 仿真另见 `../results/xcelium_soc_20261224.log`，不由本 UVM 用例证明。
 
-本机仿真器只有 Icarus Verilog 11.0（`kwt-eda/tools/iverilog/bin/iverilog.exe`、`vvp.exe`），没有 VCS、Verilator 或 UVM 库。UVM 文件按 IEEE 1800.2 / UVM 1.2 标准编写，本机无法编译运行，未声称通过 UVM 回归。已实际编译并运行的是两个 Icarus SystemVerilog 自检测试：
+主机上的 Icarus Verilog 11.0 没有 UVM 类库。已实际编译并运行的是三个 Icarus SystemVerilog 自检测试：
 
 | 测试 | 对象 | 实际结果 |
 | --- | --- | --- |
@@ -60,16 +60,18 @@ CORE_RESET_RECOVERY_PASS
 CORE_SELFCHECK_PASS reads=14348 writes=23312 weight_reads=9046 y_writes=23312
 ```
 
-## UVM 编译阻塞
+## UVM 复现命令
 
-Icarus Verilog 不提供 UVM 类库与完整 SystemVerilog 类/约束/covergroup 支持，`kwt_icb_uvm_pkg.sv`、`kwt_icb_test_pkg.sv`、`tb_kwt43_icb_uvm.sv` 未在本机编译。在装有 VCS 或 Xcelium 且设置 `UVM_HOME` 的环境可编译运行：
+Icarus Verilog 不提供 UVM 类库与完整 SystemVerilog 类/约束/covergroup 支持。UVM 用例需在装有 Xcelium 或 VCS 且设置 `UVM_HOME` 的环境运行。以下命令在仓库根目录执行，输出目录使用独立的仿真工作目录：
 
 ```sh
-vcs -sverilog -ntb_opts uvm-1.2 \
-  kwt-eda/soc/p7/rtl/kwt43_icb_master.sv \
-  kwt-eda/soc/p7/uvm/kwt_icb_if.sv \
-  kwt-eda/soc/p7/uvm/kwt_icb_uvm_pkg.sv \
-  kwt-eda/soc/p7/uvm/kwt_icb_test_pkg.sv \
-  kwt-eda/soc/p7/uvm/tb_kwt43_icb_uvm.sv \
-  -o simv && ./simv +UVM_TESTNAME=kwt_icb_test
+xrun -64bit -sv -uvmhome "$UVM_HOME" -timescale 1ns/1ps -coverage functional \
+  soc/p7/rtl/kwt43_icb_master.sv \
+  soc/p7/uvm/kwt_icb_if.sv \
+  soc/p7/uvm/kwt_icb_uvm_pkg.sv \
+  soc/p7/uvm/kwt_icb_test_pkg.sv \
+  soc/p7/uvm/tb_kwt43_icb_uvm.sv \
+  -top tb_kwt43_icb_uvm +UVM_VERBOSITY=UVM_LOW -l uvm.log
 ```
+
+该命令为 2026-12-24 实际运行命令的仓库路径形式。Xcelium 报告 DPI 共享库诊断时，需检查仿真器安装的 DPI 编译配置；项目 UVM 源码不声明 DPI 导出，最小 SystemVerilog 导出探针已独立复现。
