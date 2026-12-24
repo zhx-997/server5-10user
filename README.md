@@ -1,66 +1,72 @@
-# KWT-1 FC1 accelerator · E203 NICE
+# KWT-1 FC1 · E203 SystemBus
 
-面向关键词识别模型 KWT-1 的数字 IC 项目。E203 执行固件，发出一条 NICE 自定义指令，硬件计算 **Y = XW + b** 并将 99 × 256 个结果写回 512 KiB 共享 SRAM。一次任务包含 1,622,016 次乘加。12 次任务分别使用 12 层的参数。
+P8 用一条 NICE 指令完成关键词识别模型 KWT-1 的第一层线性变换。每个任务计算 `X[99,64] × W[64,256] + b[256]`，共 1,622,016 次乘加。输入和权重按有效长度传输，输出按行写入共享 SRAM，每层保留全部 25,344 个有符号定点数。
 
-[当前 SoC 工程](soc/p7/README.md) · [硬件源码](soc/p7/rtl) · [验证入口](soc/p7/flow) · [验收记录](soc/p7/results/acceptance.json) · [赛题原文](01_核心参考/赛题介绍.pdf)
+[总线仲裁](soc/p8/rtl/kwt_system_ingress.sv) · [权重进度](soc/p8/rtl/kwt_panel_release.sv) · [矩阵写回](soc/p8/rtl/kwt43_writer.sv) · [整机接线](soc/p8/integration.patch) · [赛时版本](https://github.com/zhx-997/server5-10user/blob/main/CONTEST.md)
 
-## 本分支做了什么
+## 一次任务怎样执行
 
-从 [P7 NICE 开发版](https://github.com/zhx-997/server5-10user/tree/460e89d840d60449ee1f28c37dd4fb82d1ddd026) 继续开发。保留 8 × 16 乘加阵列、定点格式、四路 Rice 编码、双缓冲和 E203 固件。变化集中在数据进入阵列前的等待时间。
+1. 装载器以 32 位 ICB 事务更新任务邮箱、输入和偏置。固件从邮箱读取地址，构造描述符，发出 NICE 指令。CPU、NICE 和装载器的访问经过同一个 `e203_subsys_mems` 译码器，只有译码后的 `sysmem_icb` 连接 512 KiB 单口共享 SRAM。
+2. 每次任务先向 `0xA0000040` 写入起始标记。装载器按 16 列一组写权重，等待全部应答后写进度。仲裁器在进度写入成功后放行对应的读请求。未就绪的读在仲裁前等待，装载器可以继续提交数据。
+3. 8 × 16 MAC 阵列使用双缓冲，沿 64 个输入通道做 40 位分段累加（14 + 13 + 13 位）。输出单元从另一页取出一行 16 个样本，按两个 INT16 一字写回，地址为 `0xA0018000 + 512 × 行号 + 32 × 组号 + 4 × 字序号`。最后一字收到应答后才报告完成。
 
-- **按有效长度装载。** 原装载器每层写满 4 个输入槽和 64 个权重槽。新装载器读取每槽长度，传输头部与有效载荷，保留槽地址和全部偏置。
-- **装载与运算重叠。** 输入和偏置写完即可启动 E203。加载器接着按 16 列一组写权重。每组写应答收齐后，加载器通过同一个 32 位端口发布进度。仲裁前拦住尚未提交的权重读，给加载器留出端口。
-- **减少 ICB 空拍。** 成功响应被取走的同一拍可锁存下一条命令。总线维持单笔在途，错误响应和反压期间暂停交接。
+## 整机 RTL 结果
 
-### 冻结向量上的装载流量
+[GitHub Actions 回归日志](https://github.com/zhx-997/server5-10user/actions/runs/51590851026/job/159455555485) · [测试提交 0650485](https://github.com/zhx-997/server5-10user/tree/0650485e413b37a58bd53660532e8a239b29dc94) · [总线监视器](soc/p8/tb/monitor.svh)
 
-| 12 层输入集 | 原装载写入（32 位字） | 新装载写入（32 位字） | 降幅 | 有效输出字 |
-|---|---:|---:|---:|---:|
-| `worst` · P7 默认 | 248,904 | 76,361 | 69.32% | 58,547 |
-| `base` · 高熵输入 | 248,904 | 85,709 | 65.57% | 128,364 |
+Verilator 5.020 跑通两组冻结输入。每组包含两次 ROM 启动和 12 个 FC1 任务。共 **304,128 个 32 位输出字**逐位匹配 [定点模型](v4.3/py/scalar_vectors.py) 的 `layerNN_y.hex`。两组均有 53,756 个权重字在对应 NICE 指令发出后写入，验证了装载和执行时间窗口重叠。
 
-按冻结的压缩向量统计。两列都计入每层 6 次邮箱写，新方案另计 17 次进度写。输出另列。该统计只反映装载器写入量。实际吞吐须计入 E203 调度、仲裁、计算和最终写回应答。
+| 每组 12 个任务 | `worst` | `base` |
+|---|---:|---:|
+| 装载总写入，包含进度与邮箱（字） | 76,361 | 85,709 |
+| NICE 读请求 | 76,181 | 85,529 |
+| 完整 Y 写回并读回核对（字） | 152,064 | 152,064 |
+| NICE 执行周期 | 2,291,340 | 2,384,840 |
+| 端到端周期 | 2,473,596 | 2,644,199 |
+| 按 150 MHz 折算（任务/秒） | **727.69** | **680.74** |
 
-## 验证结果
+每个任务从发起首次进度写入前开始计时，计至 NICE 最后一笔写回应答，含装载、CPU 调度、仲裁等待和计算。启动、任务间清理和事后读回校验在计时窗口外。折算吞吐量为 `12 × 150,000,000 / 端到端周期`。`worst` 和 `base` 是向量集名称。
 
-[GitHub Actions 回归记录](https://github.com/zhx-997/server5-10user/actions/runs/51489162084) · [测试配置与范围](soc/p7/results/acceptance.json)
+<details>
+<summary>查看每层端到端周期</summary>
 
-| 检查 | 结果 |
-|---|---|
-| 分组装载与 FC1 联合仿真 | `worst` 组 12/12 层通过，58,547 个有效输出字与参考值逐位一致，槽尾保护字保持原值 |
-| 权重就绪与反压 | 1,728 项地址及协议检查通过。矩阵测试含人为延迟，观察到 881 拍权重读等待，随后正常完成 |
-| ICB | 2,000 笔完成，另有 2 笔复位中止。连续即时响应测试中，64 笔事务共 129 拍 |
-| 算术与向量 | 16,449 组乘法、64 组点积通过，校验了 1,400 份向量文件 |
+| 层号 | `worst` | `base` | 每组写回字数 |
+|---:|---:|---:|---:|
+| 0 | 202945 | 226122 | 12672 |
+| 1 | 199407 | 218472 | 12672 |
+| 2 | 203409 | 221901 | 12672 |
+| 3 | 204277 | 222102 | 12672 |
+| 4 | 199641 | 216447 | 12672 |
+| 5 | 197773 | 214454 | 12672 |
+| 6 | 200992 | 216731 | 12672 |
+| 7 | 209106 | 213549 | 12672 |
+| 8 | 209565 | 213293 | 12672 |
+| 9 | 208863 | 224079 | 12672 |
+| 10 | 211361 | 226552 | 12672 |
+| 11 | 226257 | 230497 | 12672 |
+
+</details>
+
+### 与赛题要求的对应关系
+
+- **完整矩阵**。按行原样写入 99 × 256 个 INT16 结果。监视器检查重复写、越界写、未装载读和有效字内容。
+- **总线路径**。保留 E203 原 32 位系统译码与单端口 SRAM。外部装载器仍作为一个请求源，在译码前参与仲裁。赛题答疑第 16 条对这种接法的认定需由主办方确认。
+- **验证范围**。以上数据适用于公开 E203 和行为 SRAM 的 RTL 仿真。150 MHz 为换算频率。P8 的 SMIC40 时序、面积、功耗及官方完整数据集精度还需独立验证。竞赛提交版采用 GPIO 装载，使用不同向量和硬件配置。
 
 ## 复现
 
-使用 Linux、Python 3、Icarus Verilog 12、Verilator 5、Make 和 C++ 编译器，在仓库根目录运行。原始向量按字节校验，请保留 Git 中的换行格式。
+在 Linux 上安装 Git、Python 3、Icarus Verilog、Verilator 5、Make 和 C++ 编译器。在仓库根目录运行下列命令。脚本将集成补丁应用到独立构建目录，保留原始 P7、v4.3 和上游源码。
 
 ```sh
-python3 -B soc/p7/flow/update_package_manifest.py --check
-for suite in icb panel multiply dot; do
-  python3 -B soc/p7/flow/run_local_units.py --suite "$suite" || exit 1
-done
-python3 -B v4.3/py/scalar_vectors.py
-python3 -B soc/p7/flow/compare_load.py
-python3 -B soc/p7/flow/run_local_units.py --suite matrix --verilator --vectors v4.3/vec/streams/worst
+git clone https://github.com/riscv-mcu/e203_hbirdv2.git hbird
+git -C hbird switch --detach 9f3e34f337f5d0a1236a285871ffa2032491617a
+python3 -B soc/p8/run.py hbird/rtl/e203 --restore-vectors
 ```
 
-[代码回归](.github/workflows/kwt-panel.yml)使用行为 SRAM 和测试平台发出的 NICE 指令。完整 SoC 验证还要由真实 E203 执行固件。配置和串行对照见 [P7 说明](soc/p7/README.md)。本分支目标为 150 MHz、计分面积 ≤ 2.25 mm²、最差层 NRMSE ≤ 3%。整机时序、面积、功耗和官方精度仍需同一配置的实测。
-
-## 版本索引
-
-| 入口 | 内容 |
-|---|---|
-| [项目导读](02_项目导读/01_从语音到赛题.md) · [材料划分](材料划分.md) | 赛题背景、输入输出和资料来源 |
-| [v2](v2/SERVER_RESULTS.md) · [v3](v3/README.md) · [v3.1](v3.1/README.md) | 早期功能、乘法流水线和权重预取 |
-| [v4](v4/README.md) · [v4.1](v4.1/README.md) · [v4.2](v4.2/README.md) | 输出压缩、数值表示和误差验证 |
-| [v4.3](v4.3/README.md) · [编码与软件接口](v4.3/integration/README.md) | 独立核、参考模型和测试向量。独立核性能单列 |
-| [SoC / P7](soc/p7) · [固件](soc/p7/firmware) · [测试平台](soc/p7/tb) | 本分支的 E203 接入、分组装载、时序流程和回归测试 |
-| [历史首页](https://github.com/zhx-997/server5-10user/blob/460e89d840d60449ee1f28c37dd4fb82d1ddd026/README.md) | 早期版本的详细归档与原始操作说明 |
+[自动回归](.github/workflows/kwt-p8.yml)另用 Icarus 覆盖读写反压、请求交接、复位、进度跳号、错误响应以及首字、中途和末字写失败。整机流程使用公开 E203 RTL、P7 固件和同步行为 SRAM。验证脚本按冻结清单核对输入与定点参考值。测试平台在任务间清理共享数据区并填入输出保护字，监视器逐笔检查实际 SRAM 端口的读写，最后通过总线读回完整矩阵和保护区。
 
 ## 设计参考
 
-[XR097 / KWT Stream Engine](https://github.com/XR097/KWT-Stream-Engine/blob/HEAD/docs/arch/kse-microarch.md) 用单口 SRAM、进度门铃和预取重叠 12 层编码器的装载与计算。本设计按 FC1 的四路压缩槽和 16 列权重组发布进度，沿用 NICE。两者每次任务的工作量不同。
-
-[gugugugg / kwt-e203-ffn](https://github.com/gugugugg/kwt-e203-ffn) 同样执行 FC1，使用 64 路 MAC 和私有 SRAM 门控。这里借鉴其在相同输入与计时范围下对照各版本的做法。代码和测量结果分别归各项目所有。
+- [gugugugg/kwt-e203-ffn](https://github.com/gugugugg/kwt-e203-ffn) 提供了在原系统地址译码前汇合请求的设计思路。
+- [XR097/KWT-Stream-Engine](https://github.com/XR097/KWT-Stream-Engine) 展示了用已提交进度控制计算与装载重叠的方法。
+- [Nuclei E203](https://github.com/riscv-mcu/e203_hbirdv2) 提供处理器与系统总线 RTL。P8 复用本仓库的分组传输、乘加与双缓冲模块，新增上游仲裁和全矩阵写回。
