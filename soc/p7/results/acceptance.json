@@ -1,0 +1,133 @@
+{
+  "rtl_version": "nice_panel_stream",
+  "delivery_status": "rtl_integration_verified",
+  "base_commit": "460e89d840d60449ee1f28c37dd4fb82d1ddd026",
+  "target_frequency_mhz": 150,
+  "contest_qualified": false,
+  "icb_registered_verification": {
+    "passed": true,
+    "execution_status": "completed",
+    "testbench": "tb/tb_icb_registered.sv",
+    "completed": 2000,
+    "reset_aborted": 2
+  },
+  "sram_boundary_verification": {
+    "passed": null,
+    "execution_status": "not_completed"
+  },
+  "server_functional": {
+    "passed": true,
+    "execution_status": "completed",
+    "scope": "真实E203 RTL执行固件、两次启动、12次NICE调用和12层逐位比较；行为SRAM，RTL级Xcelium仿真",
+    "simulator": "Xcelium 20.03-s001",
+    "testbench": "tb/tb_soc_boot.sv",
+    "firmware": "firmware/firmware.hex",
+    "vectors": "v4.3/vec/streams/worst",
+    "memory_model": "behavioral",
+    "boots": 2,
+    "tasks": 12,
+    "checked_words": 58547,
+    "workload_cycles": 1457604,
+    "nice_cycles": 1357842,
+    "read_commands": 152362,
+    "write_commands": 117094,
+    "log": "results/xcelium_soc_20261224.log",
+    "gate_level": false
+  },
+  "uvm_component_verification": {
+    "execution_status": "completed_with_simulator_diagnostic",
+    "simulator": "Xcelium 20.03-s001",
+    "uvm_version": "1.2",
+    "scope": "kwt43_icb_master组件；随机ready/valid、命令反压、返回反压、错误响应与复位中止",
+    "seed": 1,
+    "accepted": 200,
+    "issued": 199,
+    "responses": 196,
+    "returned": 195,
+    "reset_aborted": 5,
+    "cmd_stalls": 72,
+    "ret_stalls": 646,
+    "uvm_error": 0,
+    "uvm_fatal": 0,
+    "uvm_warning": 0,
+    "functional_coverage_percent": 96.88,
+    "functional_coverage_source": "日志中covergroup报告；覆盖率数据库已生成，尚未导出分组明细",
+    "simulator_diagnostic": "Xcelium报告DPIEXP/IMPDLL，未生成隐式_sv_export.so；同一xrun命令下最小DPI导出探针也复现，探针函数返回4；UVM报告完成且错误为零，工具进程退出状态尚不能作为零退出验收依据",
+    "log": "results/xcelium_uvm_20261224.log",
+    "dpi_probe_log": "results/xcelium_dpi_probe_20261224.log",
+    "whole_soc_uvm": false
+  },
+  "synthesis": {
+    "timing_pass": null,
+    "area_pass": null,
+    "execution_status": "not_started",
+    "target_tool": "Design Compiler",
+    "host_environment": "当前主机与虚拟机未发现可用的Design Compiler入口和SMIC40完整综合库；尚未完成本版综合"
+  },
+  "power": {
+    "execution_status": "not_started",
+    "scope": "整机平均功耗、单任务能耗和活动覆盖率均需综合后门级活动文件"
+  },
+  "numerical_accuracy_600_samples": {
+    "execution_status": "not_completed",
+    "scope": "RTL与整数参考的逐位比较已完成；600样本最差层NRMSE尚无本轮完整评测记录"
+  },
+  "sdf_pass": null,
+  "formality_pass": null,
+  "cpu_rtl_changed_from_p7": false,
+  "sram_adapter_draft_changes": [
+    "request_queue",
+    "response_queue",
+    "clock_gate_enable_timing"
+  ],
+  "cpu_gpio_reset_modifications_authorized": false,
+  "dc_execution_authorized_now": false,
+  "integration": "NICE",
+  "netlist_edit_commands": [],
+  "configured_compile_passes": 1,
+  "executed_compile_passes": 0,
+  "retime": false,
+  "archived_components_at_base": {
+    "scope": [
+      "itcm_adapter",
+      "multiply_pipeline",
+      "dot_product"
+    ],
+    "simulator": "Icarus Verilog 12.0",
+    "itcm_seeds": 4,
+    "itcm_completed_transactions": 26600,
+    "itcm_reset_aborted_transactions": 16,
+    "multiply_checked": 16449,
+    "multiply_clear_aborted": 2,
+    "dot_checked": 64,
+    "passed": true
+  },
+  "loader_writes_12_layers": {
+    "scope": "32-bit writes including six mailbox words per task and all progress writes",
+    "serial": 248904,
+    "streamed_worst": 76361,
+    "streamed_base": 85709
+  },
+  "rtl_ci": {
+    "source": "68c0903559e2cd6b63aa3d4ad5143764e6e1e5ff",
+    "url": "https://github.com/zhx-997/server5-10user/actions/runs/51489162084",
+    "panel_release_checks": 1728,
+    "turnover_transfers": 64,
+    "turnover_cycles_zero_wait": 129,
+    "multiply_checked": 16449,
+    "dot_checked": 64,
+    "matrix": {
+      "passed": true,
+      "simulator": "Verilator",
+      "source": "tb/tb_streamed_matrix.sv",
+      "fixture": "worst",
+      "layers": 12,
+      "words_checked": 58547,
+      "blocked_cycles_including_directed_delay": 881,
+      "real_cpu": false,
+      "memory": "behavioral"
+    },
+    "vectors_verified": 1400,
+    "components_passed": true
+  }
+}

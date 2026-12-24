@@ -1,0 +1,23 @@
+name: FC1 synthesis and netlist tests
+on:
+  push:
+    branches: [main]
+    paths: ['soc/p8/**', 'soc/p7/rtl/**', 'v4.3/rtl/**', 'analysis/synth_fc1.sh', '.github/workflows/fc1-synthesis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthesis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            analysis
+      - run: sudo apt-get update -qq && sudo apt-get install -y iverilog yosys
+      - run: bash analysis/synth_fc1.sh

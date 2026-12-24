@@ -1,0 +1,1301 @@
+xrun(64): 20.03-s001: (c) Copyright 1995-2020 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	20.03-s001: Started on Dec 24, 2026 at 06:26:20 EST
+xrun
+	-64bit
+	-sv
+	-timescale 1ns/1ps
+	-elaborate
+	-access +rwc
+	-l /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/xrun_build.log
+	-incdir /home/eda/kwt_run_r1/v4.3/integration/upstream
+	-incdir /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core
+	-incdir /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c
+	-incdir /home/eda/kwt_run_r1/v4.3/rtl
+	-incdir /home/eda/kwt_run_r1/soc/p7/rtl
+	-incdir /home/eda/kwt_run_r1/soc/p7/tb
+	-define DISABLE_SV_ASSERTION
+	-define ARM_UD_MODEL
+	-define FPGA
+	-define KWT_STREAM_LOAD
+	-define KWT_PERIOD_NS=6.666666667
+	-define KWT_MEM_BASE=32'hA0000000
+	-define KWT_MEM_BYTES=524288
+	-f /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/xrun_files.f
+		/home/eda/kwt_run_r1/soc/p7/tb/tb_soc_boot.sv
+		/home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/behavioral_sram.sv
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/config.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_biu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_clk_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_clkgate.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_core.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_cpu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_cpu_top.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_defines.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_dtcm_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_dtcm_ram.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_extend_csr.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_bjp.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_csrctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_dpath.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_lsuagu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_muldiv.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_rglr.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_branchslv.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_commit.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_csr.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_decode.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_disp.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_excp.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_longpwbck.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_nice.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_oitf.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_regfile.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_wbck.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_ifetch.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_litebpu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_minidec.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_irq_sync.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_itcm_ram.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_lsu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_reset_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_srams.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_1cyc_sram_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_bufs.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_dffs.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_icbs.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_ram.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_xchecker.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_sim_ram.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_clint.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_gfcm.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_hclkgen.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_hclkgen_rstsync.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_main.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_mems.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_perips.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_plic.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_pll.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_pllclkdiv.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/adv_timer_apb_if.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/apb_adv_timer.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/comparator.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/input_stage.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/prescaler.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/timer_cntrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/timer_module.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/up_down_counter.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_gpio/apb_gpio.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/apb_i2c.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_bit_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_byte_ctrl.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_defines.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/apb_spi_master.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_apb_if.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_clkgen.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_controller.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_fifo.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_rx.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_tx.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/apb_uart.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/io_generic_fifo.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_interrupt.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_rx.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_tx.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_lclkgen_regs.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_porrst.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_top.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_wrapper.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetReg.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_1.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_129.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_36.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_clint.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_clint_top.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_DeglitchShiftRegister.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_expl_axi_slv.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_flash_qspi.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_flash_qspi_top.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_hclkgen_regs.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_jtaggpioport.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_LevelGateway.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_plic_man.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_plic_top.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_pmu.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_pmu_core.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_arbiter.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_fifo.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_media.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_physical.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_queue.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_queue_1.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_repeater_6.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_ResetCatchAndSync.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_ResetCatchAndSync_2.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_rtc.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_spi_flashmap.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tl_repeater_5.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tlfragmenter_qspi_1.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tlwidthwidget_qspi.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_wdog.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_csr.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_module.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_ram.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_rom.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_jtag_dtm.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/mems/sirv_mrom.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to16_bus.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to2_bus.v
+		/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to8_bus.v
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt_quantize.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_mul16_pipe.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt_sp_ram.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt_rice_pack.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_icb_master.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt43_unpack.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt43_dot.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_xram.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_wram.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_yram.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_reader.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_writer.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt43_compute.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_core.sv
+		/home/eda/kwt_run_r1/v4.3/rtl/kwt_nice_core.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_subsys_nice_core.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/sirv_sram_icb_ctrl.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_panel_release.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_generic_hvt.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_banked_sram.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/sram_wrap_64KX32.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/sram_wrap_32KX64.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_shared_sram.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_subsys_top.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_ifu.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_ifu_ift2icb.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_lsu_ctrl.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/e203_itcm_ctrl.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_itcm_sram_icb_ctrl.sv
+		/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v
+		/home/eda/kwt_run_r1/soc/p7/rtl/sirv_mrom_top.v
+		/home/eda/kwt_run_r1/v4.3/tb/kwt_sram_sim.sv
+	-top tb_soc_boot
+	-xmlibdirname /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/xcelium.d
+file: /home/eda/kwt_run_r1/soc/p7/tb/tb_soc_boot.sv
+	module worklib.tb_soc_boot:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/behavioral_sram.sv
+	module worklib.RAMSP8KX32:sv
+		errors: 0, warnings: 0
+	module worklib.RAMSP4KX64:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/config.v
+`define E203_CFG_ITCM_ADDR_WIDTH  16
+                                    |
+xmvlog: *W,MACRDF (/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/config.v,45|36): text macro 'E203_CFG_ITCM_ADDR_WIDTH' redefined - replaced with new definition.
+`define E203_CFG_DTCM_ADDR_WIDTH 16
+                                   |
+xmvlog: *W,MACRDF (/home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/config.v,100|35): text macro 'E203_CFG_DTCM_ADDR_WIDTH' redefined - replaced with new definition.
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_biu.v
+`define E203_CFG_ITCM_ADDR_WIDTH  18
+                                    |
+xmvlog: *W,MACRDF (/home/eda/kwt_run_r1/v4.3/integration/upstream/config.v,45|36): text macro 'E203_CFG_ITCM_ADDR_WIDTH' redefined - replaced with new definition.
+(`include file: /home/eda/kwt_run_r1/v4.3/integration/upstream/config.v line 45, `include file: /home/eda/kwt_run_r1/v4.3/integration/upstream/e203_defines.v line 27, file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_biu.v line 27)
+`define E203_CFG_DTCM_ADDR_WIDTH 18
+                                   |
+xmvlog: *W,MACRDF (/home/eda/kwt_run_r1/v4.3/integration/upstream/config.v,104|35): text macro 'E203_CFG_DTCM_ADDR_WIDTH' redefined - replaced with new definition.
+(`include file: /home/eda/kwt_run_r1/v4.3/integration/upstream/config.v line 104, `include file: /home/eda/kwt_run_r1/v4.3/integration/upstream/e203_defines.v line 27, file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_biu.v line 27)
+	module worklib.e203_biu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_clk_ctrl.v
+	module worklib.e203_clk_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_clkgate.v
+	module worklib.e203_clkgate:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_core.v
+	module worklib.e203_core:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_cpu.v
+	module worklib.e203_cpu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_cpu_top.v
+	module worklib.e203_cpu_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_defines.v
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_dtcm_ctrl.v
+	module worklib.e203_dtcm_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_dtcm_ram.v
+	module worklib.e203_dtcm_ram:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_extend_csr.v
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu.v
+	module worklib.e203_exu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu.v
+	module worklib.e203_exu_alu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_bjp.v
+	module worklib.e203_exu_alu_bjp:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_csrctrl.v
+	module worklib.e203_exu_alu_csrctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_dpath.v
+	module worklib.e203_exu_alu_dpath:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_lsuagu.v
+	module worklib.e203_exu_alu_lsuagu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_muldiv.v
+	module worklib.e203_exu_alu_muldiv:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_alu_rglr.v
+	module worklib.e203_exu_alu_rglr:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_branchslv.v
+	module worklib.e203_exu_branchslv:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_commit.v
+	module worklib.e203_exu_commit:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_csr.v
+	module worklib.e203_exu_csr:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_decode.v
+	module worklib.e203_exu_decode:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_disp.v
+	module worklib.e203_exu_disp:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_excp.v
+	module worklib.e203_exu_excp:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_longpwbck.v
+	module worklib.e203_exu_longpwbck:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_nice.v
+	module worklib.e203_exu_nice:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_oitf.v
+	module worklib.e203_exu_oitf:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_regfile.v
+	module worklib.e203_exu_regfile:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_exu_wbck.v
+	module worklib.e203_exu_wbck:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_ifetch.v
+	module worklib.e203_ifu_ifetch:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_litebpu.v
+	module worklib.e203_ifu_litebpu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_ifu_minidec.v
+	module worklib.e203_ifu_minidec:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_irq_sync.v
+	module worklib.e203_irq_sync:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_itcm_ram.v
+	module worklib.e203_itcm_ram:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_lsu.v
+	module worklib.e203_lsu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_reset_ctrl.v
+	module worklib.e203_reset_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core/e203_srams.v
+	module worklib.e203_srams:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_1cyc_sram_ctrl.v
+	module worklib.sirv_1cyc_sram_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_bufs.v
+	module worklib.sirv_gnrl_pipe_stage:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_sync:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_cdc_rx:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_cdc_tx:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_bypbuf:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_fifo:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_dffs.v
+	module worklib.sirv_gnrl_dfflrs:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_dfflr:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_dffl:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_dffrs:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_dffr:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_ltch:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_icbs.v
+	module worklib.sirv_gnrl_icb_arbt:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb_buffer:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb_n2w:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb_splt:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb2axi:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb32towishb8:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb2apb:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_icb2ahbl:v
+		errors: 0, warnings: 0
+	module worklib.sirv_gnrl_axi_buffer:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_ram.v
+	module worklib.sirv_gnrl_ram:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_gnrl_xchecker.v
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/general/sirv_sim_ram.v
+	module worklib.sirv_sim_ram:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_clint.v
+	module worklib.e203_subsys_clint:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_gfcm.v
+	module worklib.e203_subsys_gfcm:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_hclkgen.v
+	module worklib.e203_subsys_hclkgen:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_hclkgen_rstsync.v
+	module worklib.e203_subsys_hclkgen_rstsync:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_main.v
+	module worklib.e203_subsys_main:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_mems.v
+	module worklib.e203_subsys_mems:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_perips.v
+	module worklib.e203_subsys_perips:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_plic.v
+	module worklib.e203_subsys_plic:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_pll.v
+	module worklib.e203_subsys_pll:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/subsys/e203_subsys_pllclkdiv.v
+	module worklib.e203_subsys_pllclkdiv:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/adv_timer_apb_if.v
+	module worklib.adv_timer_apb_if:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/apb_adv_timer.v
+	module worklib.apb_adv_timer:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/comparator.v
+	module worklib.comparator:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/input_stage.v
+	module worklib.input_stage:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/prescaler.v
+	module worklib.prescaler:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/timer_cntrl.v
+	module worklib.timer_cntrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/timer_module.v
+	module worklib.timer_module:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_adv_timer/up_down_counter.v
+	module worklib.up_down_counter:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_gpio/apb_gpio.v
+	module worklib.apb_gpio:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/apb_i2c.v
+	module worklib.apb_i2c:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_bit_ctrl.v
+	module worklib.i2c_master_bit_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_byte_ctrl.v
+	module worklib.i2c_master_byte_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_i2c/i2c_master_defines.v
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/apb_spi_master.v
+	module worklib.apb_spi_master:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_apb_if.v
+	module worklib.spi_master_apb_if:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_clkgen.v
+	module worklib.spi_master_clkgen:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_controller.v
+	module worklib.spi_master_controller:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_fifo.v
+	module worklib.spi_master_fifo:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_rx.v
+	module worklib.spi_master_rx:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_spi_master/spi_master_tx.v
+	module worklib.spi_master_tx:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/apb_uart.v
+	module worklib.apb_uart_sv:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/io_generic_fifo.v
+	module worklib.io_generic_fifo:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_interrupt.v
+	module worklib.uart_interrupt:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_rx.v
+	module worklib.uart_rx:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/apb_uart/uart_tx.v
+	module worklib.uart_tx:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon.v
+	module worklib.sirv_aon:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_lclkgen_regs.v
+	module worklib.sirv_aon_lclkgen_regs:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_porrst.v
+	module worklib.sirv_aon_porrst:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_top.v
+	module worklib.sirv_aon_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_aon_wrapper.v
+	module worklib.sirv_aon_wrapper:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetReg.v
+	module worklib.sirv_AsyncResetReg:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec.v
+	module worklib.sirv_AsyncResetRegVec:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_1.v
+	module worklib.sirv_AsyncResetRegVec_1:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_129.v
+	module worklib.sirv_AsyncResetRegVec_129:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_AsyncResetRegVec_36.v
+	module worklib.sirv_AsyncResetRegVec_36:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_clint.v
+	module worklib.sirv_clint:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_clint_top.v
+	module worklib.sirv_clint_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_DeglitchShiftRegister.v
+	module worklib.sirv_DeglitchShiftRegister:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_expl_axi_slv.v
+	module worklib.sirv_expl_axi_slv:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_flash_qspi.v
+	module worklib.sirv_flash_qspi:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_flash_qspi_top.v
+	module worklib.sirv_flash_qspi_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_hclkgen_regs.v
+	module worklib.sirv_hclkgen_regs:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_jtaggpioport.v
+	module worklib.sirv_jtaggpioport:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_LevelGateway.v
+	module worklib.sirv_LevelGateway:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_plic_man.v
+	module worklib.sirv_plic_man:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_plic_top.v
+	module worklib.sirv_plic_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_pmu.v
+	module worklib.sirv_pmu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_pmu_core.v
+	module worklib.sirv_pmu_core:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_arbiter.v
+	module worklib.sirv_qspi_arbiter:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_fifo.v
+	module worklib.sirv_qspi_fifo:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_media.v
+	module worklib.sirv_qspi_media:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_qspi_physical.v
+	module worklib.sirv_qspi_physical:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_queue.v
+	module worklib.sirv_queue:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_queue_1.v
+	module worklib.sirv_queue_1:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_repeater_6.v
+	module worklib.sirv_repeater_6:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_ResetCatchAndSync.v
+	module worklib.sirv_ResetCatchAndSync:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_ResetCatchAndSync_2.v
+	module worklib.sirv_ResetCatchAndSync_2:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_rtc.v
+	module worklib.sirv_rtc:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_spi_flashmap.v
+	module worklib.sirv_qspi_flashmap:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tl_repeater_5.v
+	module worklib.sirv_tl_repeater_5:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tlfragmenter_qspi_1.v
+	module worklib.sirv_tlfragmenter_qspi_1:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_tlwidthwidget_qspi.v
+	module worklib.sirv_tlwidthwidget_qspi:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/perips/sirv_wdog.v
+	module worklib.sirv_wdog:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_csr.v
+	module worklib.sirv_debug_csr:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_module.v
+	module worklib.sirv_debug_module:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_ram.v
+	module worklib.sirv_debug_ram:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_debug_rom.v
+	module worklib.sirv_debug_rom:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/debug/sirv_jtag_dtm.v
+	module worklib.sirv_jtag_dtm:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/mems/sirv_mrom.v
+	module worklib.sirv_mrom:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to16_bus.v
+	module worklib.sirv_icb1to16_bus:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to2_bus.v
+	module worklib.sirv_icb1to2_bus:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/fab/sirv_icb1to8_bus.v
+	module worklib.sirv_icb1to8_bus:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt_quantize.sv
+	module worklib.kwt_quantize:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_mul16_pipe.sv
+	module worklib.kwt_mul16_pipe:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt_sp_ram.sv
+	module worklib.kwt_sp_ram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt_rice_pack.sv
+	module worklib.kwt_rice_pack:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_icb_master.sv
+	module worklib.kwt43_icb_master:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt43_unpack.sv
+	module worklib.kwt43_unpack:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt43_dot.sv
+	module worklib.kwt43_dot:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_xram.sv
+	module worklib.kwt43_xram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_wram.sv
+	module worklib.kwt43_wram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_yram.sv
+	module worklib.kwt43_yram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_reader.sv
+	module worklib.kwt43_reader:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_writer.sv
+	module worklib.kwt43_writer:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt43_compute.sv
+	module worklib.kwt43_compute:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_core.sv
+	module worklib.kwt43_core:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/rtl/kwt_nice_core.sv
+	module worklib.kwt_nice_core:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_subsys_nice_core.v
+	module worklib.e203_subsys_nice_core:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/sirv_sram_icb_ctrl.v
+	module worklib.sirv_sram_icb_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_panel_release.sv
+	module worklib.kwt_panel_release:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_generic_hvt.v
+	module worklib.GENERIC_CLOCKGATE_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKMX2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKMX4_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKMX8_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_BUF_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKBUF_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKAND2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKNAND2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKINV_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKOR2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_CLKXOR2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_INV_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_NAND2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_NOR2_RVT:v
+		errors: 0, warnings: 0
+	module worklib.GENERIC_OR2_RVT:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_banked_sram.sv
+	module worklib.kwt_banked_sram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/sram_wrap_64KX32.v
+	module worklib.sram_wrap_64KX32:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/sram_wrap_32KX64.v
+	module worklib.sram_wrap_32KX64:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_shared_sram.sv
+	module worklib.kwt_shared_sram:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_subsys_top.v
+	module worklib.e203_subsys_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_ifu.v
+	module worklib.e203_ifu:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_ifu_ift2icb.v
+	module worklib.e203_ifu_ift2icb:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_lsu_ctrl.v
+	module worklib.e203_lsu_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/e203_itcm_ctrl.v
+	module worklib.e203_itcm_ctrl:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_itcm_sram_icb_ctrl.sv
+	module worklib.kwt_itcm_sram_icb_ctrl:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v
+	module worklib.kwt_e203_soc_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/rtl/sirv_mrom_top.v
+	module worklib.sirv_mrom_top:v
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/v4.3/tb/kwt_sram_sim.sv
+	module worklib.kwt_sram_sim:sv
+		errors: 0, warnings: 0
+xmvlog: *W,SPDUSD: Include directory /home/eda/kwt_run_r1/tools/e203_upstream/e203_hbirdv2-master/rtl/e203/core given but not used.
+xmvlog: *W,SPDUSD: Include directory /home/eda/kwt_run_r1/v4.3/rtl given but not used.
+xmvlog: *W,SPDUSD: Include directory /home/eda/kwt_run_r1/soc/p7/rtl given but not used.
+	Total errors/warnings found outside modules and primitives:
+		errors: 0, warnings: 7
+	Elaborating the design hierarchy:
+		Caching library 'worklib' ....... Done
+  kwt_e203_soc_top dut(
+                     |
+xmelab: *W,CUVWSP (/home/eda/kwt_run_r1/soc/p7/tb/tb_soc_boot.sv,37|21): 20 output ports were not connected:
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,40): hfxoscen
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,44): lfxoscen
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,56): io_pads_jtag_TDO_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,57): io_pads_jtag_TDO_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,61): io_pads_gpioA_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,62): io_pads_gpioA_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,65): io_pads_gpioB_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,66): io_pads_gpioB_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,69): io_pads_qspi0_sck_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,70): io_pads_qspi0_cs_0_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,74): io_pads_qspi0_dq_0_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,75): io_pads_qspi0_dq_0_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,77): io_pads_qspi0_dq_1_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,78): io_pads_qspi0_dq_1_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,80): io_pads_qspi0_dq_2_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,81): io_pads_qspi0_dq_2_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,83): io_pads_qspi0_dq_3_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,84): io_pads_qspi0_dq_3_o_oe
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,102): io_pads_aon_pmu_padrst_o_oval
+xmelab: (/home/eda/kwt_run_r1/soc/p7/rtl/kwt_e203_soc_top.v,103): io_pads_aon_pmu_vddpaden_o_oval
+
+	Top level design units:
+		tb_soc_boot
+xmelab: *W,DSEMEL: This SystemVerilog design will be simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+	Building instance overlay tables: .................... Done
+	Generating native compiled code:
+		worklib.sirv_aon_porrst:v <0x6aafb1ff>
+			streams:   1, words:   185
+		worklib.sirv_DeglitchShiftRegister:v <0x7d5c506e>
+			streams:   3, words:   721
+		worklib.sirv_ResetCatchAndSync:v <0x4a427498>
+			streams:   4, words:   816
+		worklib.sirv_queue:v <0x27bcce7c>
+			streams:  27, words:  9400
+		worklib.sirv_wdog:v <0x5f87b5a2>
+			streams:  46, words: 12491
+		worklib.sirv_AsyncResetRegVec_1:v <0x0024fab5>
+			streams:   4, words:  1278
+		worklib.sirv_pmu_core:v <0x2b2f5660>
+			streams: 153, words: 42287
+		worklib.sirv_pmu:v <0x61d7fbdc>
+			streams:  76, words: 15103
+		worklib.sirv_AsyncResetRegVec:v <0x0ce9dd62>
+			streams:   0, words:     0
+		worklib.sirv_rtc:v <0x5c06a1a3>
+			streams:  36, words: 10304
+		worklib.sirv_aon:v <0x5c432158>
+			streams: 1201, words: 415449
+		worklib.sirv_aon_wrapper:v <0x5ce75502>
+			streams:   4, words:  5016
+		worklib.sirv_aon_lclkgen_regs:v <0x67c738ec>
+			streams:   4, words:   708
+		worklib.sirv_gnrl_pipe_stage:v <0x3fdc369c>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_fifo:v <0x1f05da8f>
+			streams:   1, words:   157
+		worklib.sirv_gnrl_fifo:v <0x3884b202>
+			streams:   1, words:   163
+		worklib.sirv_gnrl_icb_buffer:v <0x0534de9d>
+			streams:   5, words:  3728
+		worklib.sirv_icb1to2_bus:v <0x3982d8ce>
+			streams:  15, words:  4859
+		worklib.sirv_gnrl_cdc_rx:v <0x6a07c506>
+			streams:   1, words:   179
+		worklib.sirv_gnrl_cdc_tx:v <0x58e8af41>
+			streams:   1, words:   150
+		worklib.sirv_aon_top:v <0x1e684c0e>
+			streams:  14, words:  4824
+		worklib.sirv_debug_rom:v <0x7f2463cf>
+			streams:   2, words: 25336
+		worklib.sirv_gnrl_dfflr:v <0x4b8f6666>
+			streams:   3, words:  1466
+		worklib.sirv_gnrl_cdc_rx:v <0x5abb410d>
+			streams:   1, words:   163
+		worklib.sirv_gnrl_dfflr:v <0x7ad7db85>
+			streams:   3, words:  1454
+		worklib.sirv_gnrl_dffr:v <0x5b8f9155>
+			streams:   3, words:  1166
+		worklib.sirv_gnrl_cdc_tx:v <0x50b9dfd7>
+			streams:   1, words:   157
+		worklib.sirv_gnrl_dfflr:v <0x0d28612d>
+			streams:   3, words:  1454
+		worklib.sirv_gnrl_cdc_rx:v <0x51ff97fc>
+			streams:   1, words:   157
+		worklib.sirv_gnrl_dfflr:v <0x3c70dcce>
+			streams:   3, words:  1466
+		worklib.sirv_gnrl_cdc_tx:v <0x38db86b7>
+			streams:   1, words:   163
+		worklib.sirv_jtag_dtm:v <0x5bb906ed>
+			streams:  39, words: 19517
+		worklib.sirv_gnrl_dfflr:v <0x69b147bc>
+			streams:   3, words:  1259
+		worklib.sirv_gnrl_dfflr:v <0x19559623>
+			streams:   3, words:  1237
+		worklib.sirv_gnrl_dfflr:v <0x538a6d96>
+			streams:   3, words:  1380
+		worklib.sirv_debug_csr:v <0x4f800b5a>
+			streams:   8, words:  3819
+		worklib.sirv_jtaggpioport:v <0x0e99dd84>
+			streams:   2, words:  2772
+		worklib.sirv_AsyncResetRegVec_36:v <0x37e9d43a>
+			streams:   3, words:   803
+		worklib.sirv_ResetCatchAndSync:v <0x117ae41a>
+			streams:   4, words:   816
+		worklib.sirv_gnrl_icb2axi:v <0x646a2d42>
+			streams:   8, words:  3472
+		worklib.sirv_mrom_top:v <0x6a109476>
+			streams:   1, words:   150
+		worklib.sirv_gnrl_dffl:v <0x038a21af>
+			streams:   2, words:   735
+		worklib.sirv_gnrl_pipe_stage:v <0x0a7f79a7>
+			streams:   0, words:     0
+		worklib.sirv_icb1to8_bus:v <0x7f6f55d6>
+			streams:  24, words: 18724
+		worklib.e203_subsys_mems:v <0x7378adf2>
+			streams:   4, words:  2954
+		worklib.sirv_gnrl_dfflr:v <0x0e4540f4>
+			streams:   3, words:  1402
+		worklib.sirv_hclkgen_regs:v <0x123f62ba>
+			streams:   9, words:  3378
+		worklib.sirv_expl_axi_slv:v <0x76ede5eb>
+			streams:   1, words:   698
+		worklib.sirv_gnrl_dffl:v <0x4ea10b1f>
+			streams:   2, words:   879
+		worklib.sirv_gnrl_dffl:v <0x5c4c1cc4>
+			streams:   2, words:   885
+		worklib.sirv_gnrl_axi_buffer:v <0x0a961321>
+			streams:  10, words:  5452
+		worklib.sirv_gnrl_icb2axi:v <0x539d9843>
+			streams:   8, words:  3472
+		worklib.comparator:v <0x11c2147d>
+			streams:   7, words:  5464
+		worklib.up_down_counter:v <0x6b5abea6>
+			streams:  12, words:  7447
+		worklib.prescaler:v <0x7e907cdf>
+			streams:   5, words:  2110
+		worklib.input_stage:v <0x751b7659>
+			streams:  15, words:  6443
+		worklib.timer_cntrl:v <0x652ee9d0>
+			streams:   5, words:  2193
+		worklib.timer_module:v <0x45dea586>
+			streams:   1, words:   164
+		worklib.e203_clkgate:v <0x464f253a>
+			streams:   2, words:   519
+		worklib.adv_timer_apb_if:v <0x26f8e026>
+			streams:  60, words: 70856
+		worklib.apb_adv_timer:v <0x384cc72f>
+			streams:  11, words:  4581
+		worklib.i2c_master_bit_ctrl:v <0x31b37c62>
+			streams:  36, words: 22455
+		worklib.i2c_master_byte_ctrl:v <0x2fb9c131>
+			streams:  31, words: 19599
+		worklib.apb_i2c:v <0x0260b389>
+			streams:  29, words: 10160
+		worklib.spi_master_rx:v <0x16a19ce1>
+			streams:   7, words:  5725
+		worklib.spi_master_tx:v <0x0603edc5>
+			streams:   9, words:  6248
+		worklib.spi_master_clkgen:v <0x381e6013>
+			streams:   6, words:  2991
+		worklib.spi_master_controller:v <0x1caab3ea>
+			streams:  21, words: 38213
+		worklib.spi_master_fifo:v <0x2d84d768>
+			streams:   9, words:  4623
+		worklib.spi_master_apb_if:v <0x200c67ee>
+			streams:  18, words: 13646
+		worklib.apb_spi_master:v <0x0d4dceb6>
+			streams:   5, words:  3027
+		worklib.uart_interrupt:v <0x76815d73>
+			streams:   5, words:  2388
+		worklib.io_generic_fifo:v <0x778ccf34>
+			streams:   9, words:  4632
+		worklib.io_generic_fifo:v <0x6fb7c7ea>
+			streams:   9, words:  4657
+		worklib.uart_tx:v <0x117653db>
+			streams:  12, words:  8020
+		worklib.uart_rx:v <0x73794a0f>
+			streams:  16, words:  9441
+		worklib.apb_uart_sv:v <0x6bf72f47>
+			streams:  24, words: 15915
+		worklib.apb_gpio:v <0x26549647>
+			streams:  56, words: 26836
+		worklib.sirv_gnrl_icb2apb:v <0x3eab234a>
+			streams:   3, words:   474
+		worklib.sirv_gnrl_dfflr:v <0x4bd4842e>
+			streams:   3, words:  1454
+		worklib.sirv_gnrl_cdc_rx:v <0x763c4c71>
+			streams:   1, words:   157
+		worklib.sirv_gnrl_dfflr:v <0x73413528>
+			streams:   3, words:  1511
+		worklib.sirv_gnrl_cdc_tx:v <0x07da31e1>
+			streams:   1, words:   179
+		worklib.sirv_qspi_arbiter:v <0x455991d0>
+			streams:  51, words: 11805
+		worklib.sirv_qspi_flashmap:v <0x075fb5db>
+			streams:  65, words: 23093
+		worklib.sirv_qspi_physical:v <0x057f96ee>
+			streams: 142, words: 42499
+		worklib.sirv_qspi_media:v <0x7ebee446>
+			streams:  65, words: 18973
+		worklib.sirv_queue_1:v <0x1976a9c7>
+			streams:  23, words:  6073
+		worklib.sirv_qspi_fifo:v <0x46cbada0>
+			streams:  34, words:  8095
+		worklib.sirv_flash_qspi:v <0x4c1cbc50>
+			streams: 524, words: 170905
+		worklib.sirv_repeater_6:v <0x057d7a7d>
+			streams:  34, words:  9185
+		worklib.sirv_tlfragmenter_qspi_1:v <0x38088b13>
+			streams:  89, words: 21921
+		worklib.sirv_tl_repeater_5:v <0x31c1d646>
+			streams:  35, words:  9382
+		worklib.sirv_tlwidthwidget_qspi:v <0x0ed67def>
+			streams:  84, words: 22048
+		worklib.sirv_flash_qspi_top:v <0x0e69db5f>
+			streams:  10, words:  4177
+		worklib.sirv_gnrl_dffl:v <0x59d50400>
+			streams:   2, words:   735
+		worklib.sirv_gnrl_pipe_stage:v <0x614a82d6>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_icb_buffer:v <0x6f03c990>
+			streams:   5, words:  3787
+		worklib.sirv_icb1to16_bus:v <0x27729b80>
+			streams:  32, words: 34116
+		worklib.e203_subsys_perips:v <0x174caca8>
+			streams:  94, words: 45015
+		worklib.sirv_clint:v <0x162f0bf2>
+			streams: 114, words: 35690
+		worklib.sirv_clint_top:v <0x00037243>
+			streams:   6, words:  2088
+		worklib.e203_subsys_clint:v <0x4bab8d0c>
+			streams:   1, words:   171
+		worklib.sirv_gnrl_pipe_stage:v <0x48a7b20f>
+			streams:   0, words:     0
+		worklib.sirv_LevelGateway:v <0x04a8b9f4>
+			streams:   4, words:   967
+		worklib.sirv_gnrl_dffr:v <0x193d75ba>
+			streams:   3, words:  1126
+		worklib.sirv_gnrl_dffr:v <0x06883a4c>
+			streams:   3, words:  1126
+		worklib.sirv_gnrl_dffr:v <0x0523fd05>
+			streams:   4, words:  1272
+		worklib.sirv_plic_top:v <0x38cb5d32>
+			streams:   1, words:   124
+		worklib.e203_subsys_plic:v <0x01cd8ca5>
+			streams:   1, words:   171
+		worklib.e203_srams:v <0x3c37ed33>
+			streams:   2, words:   354
+		worklib.sirv_sram_icb_ctrl:v <0x2f0f97c4>
+			streams:  24, words: 10968
+		worklib.e203_dtcm_ctrl:v <0x2fa54d2b>
+			streams:  15, words:  3771
+		worklib.sirv_gnrl_dffl:v <0x21a1f0a2>
+			streams:   2, words:   854
+		worklib.sirv_sram_icb_ctrl:v <0x198de1d4>
+			streams:  24, words: 12063
+		worklib.kwt_itcm_sram_icb_ctrl:sv <0x7596f029>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_icb_n2w:v <0x4dd3e410>
+			streams:   7, words:  1515
+		worklib.e203_itcm_ctrl:v <0x289b6ff4>
+			streams:  21, words:  8087
+		worklib.sirv_gnrl_dffl:v <0x4b3813db>
+			streams:   2, words:   723
+		worklib.sirv_gnrl_pipe_stage:v <0x483de314>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_dffl:v <0x635200c4>
+			streams:   2, words:   879
+		worklib.sirv_gnrl_dffl:v <0x2136e155>
+			streams:   2, words:   860
+		worklib.sirv_gnrl_icb_buffer:v <0x1295b706>
+			streams:   5, words:  3787
+		worklib.sirv_gnrl_pipe_stage:v <0x4ae38a2d>
+			streams:   0, words:     0
+		worklib.e203_biu:v <0x5bb18e5e>
+			streams:  31, words: 15711
+		worklib.sirv_gnrl_dffl:v <0x75941f49>
+			streams:   2, words:   885
+		worklib.sirv_gnrl_pipe_stage:v <0x2a46bcba>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_dffl:v <0x3de99b9f>
+			streams:   2, words:   906
+		worklib.sirv_gnrl_pipe_stage:v <0x2d622888>
+			streams:   0, words:     0
+		worklib.e203_lsu_ctrl:v <0x0d65b25f>
+			streams:  38, words: 17351
+		worklib.e203_lsu:v <0x6f7a7602>
+			streams:   1, words:   212
+		worklib.e203_exu_csr:v <0x1e2e2150>
+			streams:  43, words: 20559
+		worklib.e203_exu_excp:v <0x7398f359>
+			streams:  27, words: 11918
+		worklib.e203_exu_branchslv:v <0x0494885b>
+			streams:   5, words:  2273
+		worklib.e203_exu_wbck:v <0x2f7974a7>
+			streams:   6, words:  1290
+		worklib.e203_exu_longpwbck:v <0x35d5a7d3>
+			streams:  11, words:  2620
+		worklib.e203_exu_alu_dpath:v <0x2c319227>
+			streams:  42, words: 19953
+		worklib.sirv_gnrl_dfflr:v <0x449abb41>
+			streams:   3, words:  1259
+		worklib.sirv_gnrl_dfflr:v <0x1e4efd14>
+			streams:   3, words:  1259
+		worklib.e203_exu_alu_muldiv:v <0x6da70480>
+			streams:  79, words: 27569
+		worklib.e203_exu_alu_rglr:v <0x304df79e>
+			streams:  21, words:  3446
+		worklib.sirv_gnrl_dfflr:v <0x54bdbebd>
+			streams:   3, words:  1259
+		worklib.e203_exu_alu_lsuagu:v <0x6cc96805>
+			streams:  42, words: 11929
+		worklib.e203_exu_alu_bjp:v <0x5a9da3d7>
+			streams:  17, words:  2777
+		worklib.e203_exu_alu_csrctrl:v <0x581b3ebe>
+			streams:  12, words:  2067
+		worklib.sirv_gnrl_dfflr:v <0x0d01f293>
+			streams:   3, words:  1680
+		worklib.sirv_gnrl_dfflr:v <0x47f2b13a>
+			streams:   3, words:  1680
+		worklib.e203_exu_nice:v <0x2049bf3d>
+			streams:   3, words:   456
+		worklib.e203_exu_alu:v <0x28089d9c>
+			streams:  38, words:  9671
+		worklib.sirv_gnrl_dffl:v <0x031d3058>
+			streams:   2, words:   723
+		worklib.e203_exu_disp:v <0x7f21914f>
+			streams:  15, words:  4015
+		worklib.sirv_gnrl_dffl:v <0x449e3170>
+			streams:   2, words:   710
+		worklib.e203_exu:v <0x46f4f011>
+			streams:   2, words:   308
+		worklib.sirv_gnrl_dffl:v <0x0485a9f6>
+			streams:   2, words:   735
+		worklib.sirv_gnrl_dffl:v <0x338351db>
+			streams:   2, words:   723
+		worklib.sirv_gnrl_dfflr:v <0x3f489731>
+			streams:   3, words:  1259
+		worklib.sirv_gnrl_dfflr:v <0x2475d73e>
+			streams:   3, words:  1380
+		worklib.sirv_gnrl_bypbuf:v <0x4dca80f9>
+			streams:   2, words:   447
+		worklib.e203_ifu_ift2icb:v <0x5b46c7c6>
+			streams:  25, words:  7664
+		worklib.e203_ifu_litebpu:v <0x136b9e11>
+			streams:   5, words:  1716
+		worklib.e203_exu_decode:v <0x485a4bbe>
+			streams: 140, words: 57343
+		worklib.e203_ifu_minidec:v <0x61f5d6af>
+			streams:   2, words:   658
+		worklib.sirv_gnrl_dfflr:v <0x6eaa2c8b>
+			streams:   3, words:  1237
+		worklib.sirv_gnrl_dfflr:v <0x699377ce>
+			streams:   3, words:  1259
+		worklib.sirv_gnrl_dfflr:v <0x7120e9b1>
+			streams:   3, words:  1558
+		worklib.sirv_gnrl_dffrs:v <0x53617be8>
+			streams:   3, words:  1186
+		worklib.e203_ifu_ifetch:v <0x4945411a>
+			streams:  26, words:  7608
+		worklib.sirv_gnrl_dffl:v <0x49f488a6>
+			streams:   3, words:  1745
+		worklib.sirv_gnrl_pipe_stage:v <0x035a2f82>
+			streams:   0, words:     0
+		worklib.e203_core:v <0x7a920c48>
+			streams:   7, words:  1612
+		worklib.kwt43_icb_master:sv <0x09575531>
+			streams:  11, words:  5615
+		worklib.kwt43_dot:sv <0x0d58ebb5>
+			streams:  21, words:  8717
+		worklib.kwt_quantize:sv <0x74d77c00>
+			streams:   1, words:  1808
+		worklib.kwt_mul16_pipe:sv <0x18e807cb>
+			streams:  13, words:  5003
+		worklib.kwt43_dot:sv <0x2def520d>
+			streams:  18, words:  7563
+		worklib.kwt_sram_sim:sv <0x0d50f15b>
+			streams:   3, words:  1281
+		worklib.kwt_sram_sim:sv <0x24b5f2db>
+			streams:   3, words:  1297
+		worklib.kwt_rice_pack:sv <0x0e437b8b>
+			streams:  15, words:  6225
+		worklib.kwt43_unpack:sv <0x4e844c57>
+			streams:  25, words:  8723
+		worklib.kwt_nice_core:sv <0x25e100b0>
+			streams:  32, words: 16577
+		worklib.e203_irq_sync:v <0x0ff33335>
+			streams:   0, words:     0
+		worklib.sirv_gnrl_dffr:v <0x2c702bfd>
+			streams:   3, words:  1166
+		worklib.e203_clk_ctrl:v <0x61492e06>
+			streams:   0, words:     0
+		worklib.e203_reset_ctrl:v <0x315f1d43>
+			streams:   4, words:  1076
+		worklib.e203_cpu_top:v <0x724e04c2>
+			streams:   1, words:  1679
+		worklib.e203_subsys_gfcm:v <0x04a7367d>
+			streams:  10, words:  2560
+		worklib.e203_clkgate:v <0x4b0ec162>
+			streams:   2, words:   519
+		worklib.sirv_gnrl_dfflr:v <0x42b91e7a>
+			streams:   3, words:  1299
+		worklib.sirv_gnrl_dfflr:v <0x336501e9>
+			streams:   3, words:  1259
+		worklib.e203_subsys_pllclkdiv:v <0x492e6af8>
+			streams:   2, words:   416
+		worklib.e203_subsys_hclkgen_rstsync:v <0x467feda3>
+			streams:   4, words:  1076
+		worklib.e203_subsys_pll:v <0x38066b08>
+			streams:   0, words:     0
+		worklib.e203_subsys_hclkgen:v <0x59f4ee29>
+			streams:   0, words:     0
+		worklib.e203_subsys_main:v <0x76564965>
+			streams:  29, words:  7128
+		worklib.e203_subsys_top:v <0x66d4a567>
+			streams:   2, words:   292
+		worklib.RAMSP8KX32:sv <0x7d3de0d8>
+			streams:   3, words:  1833
+		worklib.sirv_gnrl_dffl:v <0x361a491f>
+			streams:   2, words:   879
+		worklib.sirv_gnrl_dfflr:v <0x66f4db1f>
+			streams:   3, words:  1679
+		worklib.sirv_gnrl_dfflrs:v <0x0ac51518>
+			streams:   3, words:  1319
+		worklib.e203_clkgate:v <0x30ba6353>
+			streams:   2, words:   519
+		worklib.sirv_sram_icb_ctrl:v <0x4a5da46b>
+			streams:  24, words: 11061
+		worklib.kwt_shared_sram:sv <0x43664cab>
+			streams:   4, words:   763
+		worklib.sirv_gnrl_dffl:v <0x6d48b91e>
+			streams:   2, words:   738
+		worklib.sirv_gnrl_dfflr:v <0x3546a4d2>
+			streams:   3, words:  1299
+		worklib.sirv_gnrl_pipe_stage:v <0x04cd1478>
+			streams:   0, words:     0
+		worklib.kwt_panel_release:sv <0x5a30ea4b>
+			streams:   8, words:  2351
+		worklib.sirv_AsyncResetReg:v <0x4aee4e62>
+			streams:   2, words:   543
+		worklib.sirv_AsyncResetRegVec_129:v <0x0cab9bab>
+			streams:  13, words:  5169
+		worklib.sirv_ResetCatchAndSync_2:v <0x57bbc464>
+			streams:   4, words:   840
+		worklib.kwt_e203_soc_top:v <0x5abf653f>
+			streams:  21, words:  5535
+		worklib.tb_soc_boot:sv <0x366db92b>
+			streams:  76, words: 102411
+		worklib.kwt_banked_sram:sv <0x245ba2fa>
+			streams:   9, words:  2168
+		worklib.kwt43_reader:sv <0x08273147>
+			streams:  80, words: 46676
+		worklib.kwt43_writer:sv <0x3a506447>
+			streams:  76, words: 35173
+		worklib.kwt43_xram:sv <0x4d8aff21>
+			streams:  16, words:  4458
+		worklib.kwt43_compute:sv <0x61f5cb38>
+			streams:  26, words:  8419
+		worklib.kwt43_yram:sv <0x2b164b3d>
+			streams:  19, words:  4969
+		worklib.kwt43_core:sv <0x1c318bb4>
+			streams:  76, words: 34892
+		worklib.e203_exu_regfile:v <0x56f6ffae>
+			streams:   5, words:  1212
+		worklib.e203_exu_oitf:v <0x77d3721e>
+			streams:  20, words:  5771
+		worklib.sirv_sim_ram:v <0x499fc4ab>
+			streams:  21, words: 11780
+		worklib.sirv_sim_ram:v <0x48a8e1ab>
+			streams:  13, words:  6274
+		worklib.sirv_plic_man:v <0x1543316b>
+			streams:  71, words: 24911
+		worklib.sirv_gnrl_sync:v <0x62ea3821>
+			streams:   1, words:   177
+		worklib.sirv_debug_ram:v <0x2aa704e6>
+			streams:   2, words:   559
+		worklib.sirv_debug_module:v <0x0911a564>
+			streams:  28, words: 10118
+		worklib.sirv_gnrl_icb_arbt:v <0x2f6442cb>
+			streams:  37, words: 12666
+		worklib.kwt43_wram:sv <0x205218fc>
+			streams:  16, words:  4245
+		worklib.sirv_gnrl_fifo:v <0x2e708ca2>
+			streams:   7, words:  2485
+		worklib.sirv_gnrl_fifo:v <0x39722e8c>
+			streams:   8, words:  2897
+		worklib.sirv_gnrl_icb_arbt:v <0x7ae652d1>
+			streams:  37, words: 13051
+		worklib.sirv_gnrl_icb_arbt:v <0x4df606ef>
+			streams:  37, words: 12151
+		worklib.sirv_gnrl_fifo:v <0x06161424>
+			streams:   7, words:  2623
+		worklib.sirv_gnrl_fifo:v <0x07c9546e>
+			streams:   7, words:  2485
+		worklib.sirv_gnrl_icb_splt:v <0x5f2d39b2>
+			streams: 125, words: 30798
+		worklib.sirv_gnrl_icb_arbt:v <0x0fbf26d0>
+			streams:  37, words: 13067
+		worklib.sirv_gnrl_fifo:v <0x03c9b63c>
+			streams:   8, words:  3263
+		worklib.sirv_gnrl_icb_arbt:v <0x4461a9ce>
+			streams:  37, words: 12237
+		worklib.sirv_gnrl_fifo:v <0x17908710>
+			streams:   8, words:  3104
+		worklib.sirv_gnrl_icb_splt:v <0x786e77b2>
+			streams: 323, words: 76676
+		worklib.sirv_gnrl_fifo:v <0x2db2bf62>
+			streams:   7, words:  2193
+		worklib.sirv_gnrl_fifo:v <0x3d934197>
+			streams:   8, words:  2312
+		worklib.sirv_gnrl_fifo:v <0x38a751cd>
+			streams:   8, words:  3275
+		worklib.sirv_gnrl_icb_splt:v <0x561db9ef>
+			streams: 179, words: 43803
+		worklib.sirv_mrom:v <0x3e1f19b5>
+			streams:   4, words:   899
+		worklib.sirv_gnrl_fifo:v <0x5d01c8c3>
+			streams:   9, words:  2970
+		worklib.sirv_gnrl_fifo:v <0x1f7117b8>
+			streams:   8, words:  3116
+		worklib.sirv_gnrl_fifo:v <0x767211dc>
+			streams:   8, words:  3104
+		worklib.sirv_gnrl_fifo:v <0x70990bdc>
+			streams:   8, words:  3104
+		worklib.sirv_gnrl_fifo:v <0x21699912>
+			streams:   8, words:  2853
+		worklib.sirv_gnrl_sync:v <0x56fab084>
+			streams:   1, words:   177
+		worklib.sirv_gnrl_icb_splt:v <0x1b3f4131>
+			streams:  53, words: 15024
+		worklib.e203_ifu:v <0x0c1057d8>
+			streams:   1, words:   185
+		worklib.e203_exu_commit:v <0x6b470b05>
+			streams:   3, words:   711
+		worklib.e203_cpu:v <0x6dab3bb7>
+			streams:   6, words:  1121
+	Building instance specific data structures.
+	Loading native compiled code:     .................... Done
+	Design hierarchy summary:
+		                   Instances  Unique
+		Modules:                1512     167
+		Registers:              8104    1111
+		Scalar wires:          16329       -
+		Expanded wires:        14171     843
+		Vectored wires:        10911       -
+		Always blocks:          2035     282
+		Initial blocks:           40      40
+		Cont. assignments:     13544   10629
+		Pseudo assignments:      985     191
+		Simulation timescale:    1ps
+	Writing initial simulation snapshot: worklib.tb_soc_boot:sv
+TOOL:	xrun(64)	20.03-s001: Exiting on Dec 24, 2026 at 06:26:22 EST  (total: 00:00:02)

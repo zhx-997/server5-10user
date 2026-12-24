@@ -1,0 +1,273 @@
+xrun(64): 20.03-s001: (c) Copyright 1995-2020 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	20.03-s001: Started on Dec 24, 2026 at 06:42:06 EST
+xrun
+	-64bit
+	-sv
+	-uvmhome /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2
+	-timescale 1ns/1ps
+	-coverage functional
+	/home/eda/kwt_run_r1/soc/p7/rtl/kwt43_icb_master.sv
+	/home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_if.sv
+	/home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv
+	/home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_test_pkg.sv
+	/home/eda/kwt_run_r1/soc/p7/uvm/tb_kwt43_icb_uvm.sv
+	-top tb_kwt43_icb_uvm
+	+UVM_VERBOSITY=UVM_LOW
+	-l /home/eda/kwt_run_r1/uvm_clean/run/xrun_uvm.log
+	-xmlibdirname /home/eda/kwt_run_r1/uvm_clean/run/xcelium.d
+
+   User defined plus("+") options:
+	+UVM_VERBOSITY=UVM_LOW
+
+Compiling UVM packages (uvm_pkg.sv cdns_uvm_pkg.sv) using uvmhome location /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2
+file: /home/eda/kwt_run_r1/soc/p7/rtl/kwt43_icb_master.sv
+	module worklib.kwt43_icb_master:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_if.sv
+	interface worklib.kwt_icb_if:sv
+		errors: 0, warnings: 0
+	module worklib.kwt_icb_assertions:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv
+	package worklib.kwt_icb_uvm_pkg:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_test_pkg.sv
+	package worklib.kwt_icb_test_pkg:sv
+		errors: 0, warnings: 0
+file: /home/eda/kwt_run_r1/soc/p7/uvm/tb_kwt43_icb_uvm.sv
+	module worklib.tb_kwt43_icb_uvm:sv
+		errors: 0, warnings: 0
+	Elaborating the design hierarchy:
+		Caching library 'worklib' ....... Done
+	Top level design units:
+		uvm_pkg
+		cdns_uvmapi
+		cdns_assert2uvm_pkg
+		cdns_uvm_pkg
+		kwt_icb_uvm_pkg
+		kwt_icb_test_pkg
+		tb_kwt43_icb_uvm
+xmelab: *W,DSEMEL: This SystemVerilog design will be simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+	Building instance overlay tables: .................... Done
+	Enabling instrumentation for coverage types: functional
+	Generating native compiled code:
+		worklib.kwt43_icb_master:sv <0x13fd036e>
+			streams:  11, words:  5516
+		worklib.uvm_pkg:sv <0x625caf70>
+			streams:   8, words:  7383
+		worklib.uvm_pkg:sv <0x335fddc3>
+			streams:   8, words:  7043
+		worklib.uvm_pkg:sv <0x2317920c>
+			streams:   7, words:  6453
+		worklib.uvm_pkg:sv <0x08928871>
+			streams:  29, words: 26141
+		worklib.uvm_pkg:sv <0x595bc843>
+			streams:   7, words:  1927
+		worklib.uvm_pkg:sv <0x1fbd2b00>
+			streams:  22, words: 50751
+		worklib.uvm_pkg:sv <0x3b0407d4>
+			streams:   7, words:  1927
+		worklib.uvm_pkg:sv <0x229fcf58>
+			streams:  28, words: 27970
+		worklib.uvm_pkg:sv <0x5b54446f>
+			streams:  27, words: 26723
+		worklib.uvm_pkg:sv <0x4523eab8>
+			streams:  23, words: 26543
+		worklib.uvm_pkg:sv <0x7cb08b52>
+			streams:  14, words:  5515
+		worklib.uvm_pkg:sv <0x7136dc69>
+			streams:  26, words: 36453
+		worklib.uvm_pkg:sv <0x4f48faff>
+			streams:   7, words:  2431
+		worklib.uvm_pkg:sv <0x64d58a51>
+			streams:  14, words: 15925
+		worklib.uvm_pkg:sv <0x596d7df7>
+			streams:  26, words: 31824
+		worklib.uvm_pkg:sv <0x5702f713>
+			streams:  25, words: 56746
+		worklib.uvm_pkg:sv <0x551e338c>
+			streams:  27, words: 34810
+		worklib.uvm_pkg:sv <0x7806a23b>
+			streams:  26, words: 48459
+		worklib.uvm_pkg:sv <0x2e0390f3>
+			streams:  27, words: 37423
+		worklib.uvm_pkg:sv <0x587f927f>
+			streams:  25, words: 54363
+		worklib.uvm_pkg:sv <0x6a3923e6>
+			streams:  27, words: 39526
+		worklib.uvm_pkg:sv <0x17bc1682>
+			streams:  25, words: 59493
+		worklib.uvm_pkg:sv <0x3ec1d69b>
+			streams:  27, words: 44275
+		worklib.uvm_pkg:sv <0x14f05587>
+			streams:  25, words: 52577
+		worklib.uvm_pkg:sv <0x7dd00444>
+			streams:  25, words: 56105
+		worklib.uvm_pkg:sv <0x60d74091>
+			streams:  27, words: 36902
+		worklib.uvm_pkg:sv <0x2cb1b676>
+			streams:  25, words: 52353
+		worklib.uvm_pkg:sv <0x6f452194>
+			streams:  28, words: 81739
+		worklib.uvm_pkg:sv <0x0d8a27ba>
+			streams:  60, words: 87209
+		worklib.cdns_uvm_pkg:sv <0x0969e830>
+			streams:   9, words:  4414
+		worklib.cdns_uvm_pkg:sv <0x07365c96>
+			streams:  10, words:  8695
+		worklib.uvm_pkg:sv <0x0f266223>
+			streams:  24, words: 31763
+		worklib.uvm_pkg:sv <0x60670612>
+			streams:   7, words:  3064
+		worklib.uvm_pkg:sv <0x45758aca>
+			streams:  23, words: 20929
+		worklib.uvm_pkg:sv <0x36f34085>
+			streams:  24, words: 24317
+		worklib.uvm_pkg:sv <0x387c266b>
+			streams:  18, words: 16139
+		worklib.uvm_pkg:sv <0x02ca1159>
+			streams:  31, words: 45001
+		worklib.uvm_pkg:sv <0x60320ade>
+			streams:   7, words:  3064
+		worklib.uvm_pkg:sv <0x765b8a52>
+			streams:  39, words: 32111
+		worklib.uvm_pkg:sv <0x6bb25340>
+			streams:  94, words: 120955
+		worklib.uvm_pkg:sv <0x21e5193b>
+			streams:   7, words:  3064
+		worklib.uvm_pkg:sv <0x6fd54b95>
+			streams:  24, words: 23350
+		worklib.uvm_pkg:sv <0x179f306d>
+			streams:  51, words: 56709
+		worklib.uvm_pkg:sv <0x733fa1ba>
+			streams:  33, words: 32853
+		worklib.uvm_pkg:sv <0x5c34e6fd>
+			streams: 302, words: 338405
+		worklib.uvm_pkg:sv <0x7a59625c>
+			streams:  24, words: 57391
+		worklib.tb_kwt43_icb_uvm:sv <0x29c8051f>
+			streams: 126, words: 118133
+		worklib.kwt_icb_test_pkg:sv <0x7a56f56c>
+			streams:   0, words:     0
+		worklib.kwt_icb_uvm_pkg:sv <0x577b5d76>
+			streams:   0, words:     0
+		worklib.kwt_icb_if:sv <0x7b7e7aac>
+			streams:  49, words: 24080
+		worklib.kwt_icb_assertions:sv <0x732f1f89>
+			streams:  29, words: 25147
+		worklib.cdns_uvm_pkg:sv <0x10fb818b>
+			streams: 230, words: 398226
+		worklib.cdns_uvmapi:svp <0x624d5903>
+			streams:  27, words: 30958
+		worklib.cdns_assert2uvm_pkg:sv <0x5fb5c2d6>
+			streams:   3, words:  2157
+		worklib.uvm_pkg:sv <0x509ab38d>
+			streams: 5250, words: 8314346
+	Building instance specific data structures.
+xmelab: *W,CGPIDF: Covergroup "per_instance" option , by default, is set as 0.
+xmelab: *N,COVCGN: Coverage configuration file command "set_covergroup -new_instance_reporting" can be specified to improve the scoping and naming of covergroup instances. It may be noted that subsequent merging of a coverage database saved with this command and a coverage database saved without this command is not allowed.
+	Loading native compiled code:     .................... Done
+	Design hierarchy summary:
+		                       Instances  Unique
+		Modules:                       3       3
+		Interfaces:                    1       1
+		Verilog packages:              6       6
+		Registers:                 16578   11807
+		Scalar wires:                 45       -
+		Vectored wires:               18       -
+		Named events:                 10      18
+		Always blocks:                46      46
+		Initial blocks:              351     185
+		Clocking blocks:               2       2
+		Clocking items:               30      30
+		Parallel blocks:              28      29
+		Cont. assignments:            10      20
+		Pseudo assignments:           32      32
+		Assertions:                    9       9
+		Covergroup Instances:          0       1
+		SV Class declarations:       235     350
+		SV Class specializations:    451     451
+		Simulation timescale:        1ps
+	Writing initial simulation snapshot: worklib.tb_kwt43_icb_uvm:sv
+xmelab: *W,DPIEXP: DPI export function in  _sv_export.so not available.
+Loading snapshot worklib.tb_kwt43_icb_uvm:sv .................... Done
+xmsim: *W,XCLGNOPTM: The SystemVerilog constraint solver Xceligen options 'seed_only_rand and process_alternate_rng and ignore_worklib_name' are now enabled by default..
+SVSEED default: 1
+xmsim: *W,RNDNOXCEL: A newer version of the SystemVerilog constraint solver is available. It is recommended to enable it using "xrun/xmsim -xceligen on=1903 ..." .
+xmsim: *E,IMPDLL: Unable to load the implicit shared object.
+OSDLERROR: (null)/tb_kwt43_icb_uvm/sv/_sv_export.so: cannot open shared object file: No such file or directory or file is not valid ELFCLASS64 library..
+xmsim: *W,DSEM2009: This SystemVerilog design is simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+xcelium> source /opt/eda2/cadence/XCELIUM2003/tools/xcelium/files/xmsimrc
+xcelium> source /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/additions/sv/files/tcl/uvm_sim.tcl
+xcelium> run
+UVM_INFO /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/sv/src/base/uvm_root.svh(412) @ 0: reporter [UVM/RELNOTES] 
+----------------------------------------------------------------
+CDNS-UVM-1.2 (20.03-s001)
+(C) 2007-2014 Mentor Graphics Corporation
+(C) 2007-2014 Cadence Design Systems, Inc.
+(C) 2006-2014 Synopsys, Inc.
+(C) 2011-2013 Cypress Semiconductor Corp.
+(C) 2013-2014 NVIDIA Corporation
+----------------------------------------------------------------
+
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_NO_DEPRECATED undefined.
+  See http://www.eda.org/svdb/view.php?id=3313 for more details.
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_OBJECT_DO_NOT_NEED_CONSTRUCTOR undefined.
+  See http://www.eda.org/svdb/view.php?id=3770 for more details.
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO @ 0: reporter [RNTST] Running test kwt_icb_test...
+SDI/Verilog Transaction Recording Facility Version 20.03-s001
+UVM_INFO /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/sv/src/base/uvm_objection.svh(1271) @ 14695000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+UVM_INFO /home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv(246) @ 14695000: uvm_test_top.env.agent.cov [COV] ICB functional coverage=96.88%
+UVM_INFO /home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv(165) @ 14695000: uvm_test_top.env.agent.sb [SB] ICB summary accepted=200 issued=199 responses=196 returned=195 aborted=5 cmd_stalls=72 ret_stalls=646
+UVM_INFO /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/sv/src/base/uvm_report_catcher.svh(705) @ 14695000: reporter [UVM/REPORT/CATCHER] 
+--- UVM Report catcher Summary ---
+
+
+Number of demoted UVM_FATAL reports  :    0
+Number of demoted UVM_ERROR reports  :    0
+Number of demoted UVM_WARNING reports:    0
+Number of caught UVM_FATAL reports   :    0
+Number of caught UVM_ERROR reports   :    0
+Number of caught UVM_WARNING reports :    0
+
+UVM_INFO /opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/sv/src/base/uvm_report_server.svh(847) @ 14695000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    6
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[COV]     1
+[RNTST]     1
+[SB]     1
+[TEST_DONE]     1
+[UVM/RELNOTES]     1
+[UVM/REPORT/CATCHER]     1
+
+Simulation complete via $finish(1) at time 14695197 PS + 62
+/opt/eda2/cadence/XCELIUM2003/tools/methodology/UVM/CDNS-1.2/sv/src/base/uvm_root.svh:543     $finish;
+xcelium> exit
+xmsim: *N,COVCGN: Coverage configuration file command "set_covergroup -new_instance_reporting" can be specified to improve the scoping and naming of covergroup instances. It may be noted that subsequent merging of a coverage database saved with this command and a coverage database saved without this command is not allowed.
+xmsim: *W,CGPIZE: Instance coverage for covergroup instance "cg_icb" will not be dumped to database as per_instance option value is set to 0:/home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv, 223.
+xmsim: *W,CGPIZE: Instance coverage for covergroup instance "cg_icb" will not be dumped to database as per_instance option value is set to 0:/home/eda/kwt_run_r1/soc/p7/uvm/kwt_icb_uvm_pkg.sv, 223.
+
+coverage setup:
+  workdir  :  ./cov_work
+  dutinst  :  tb_kwt43_icb_uvm(tb_kwt43_icb_uvm)
+  scope    :  scope
+  testname :  test
+
+coverage files:
+  model(design data) :  ./cov_work/scope/icc_00000000_464644d1.ucm
+  data               :  ./cov_work/scope/test/icc_00000000_464644d1.ucd
+TOOL:	xrun(64)	20.03-s001: Exiting on Dec 24, 2026 at 06:42:19 EST  (total: 00:00:13)

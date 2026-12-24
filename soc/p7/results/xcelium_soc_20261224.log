@@ -1,0 +1,91 @@
+xrun(64): 20.03-s001: (c) Copyright 1995-2020 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	20.03-s001: Started on Dec 24, 2026 at 06:26:22 EST
+xrun
+	-R
+	-64bit
+	-l /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/xrun_run.log
+	-xmlibdirname /home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/xcelium.d
+	+FIRMWARE=/home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/firmware.hex
+	+VEC_DIR=/home/eda/kwt_run_r1/v4.3/vec/streams/worst
+
+   User defined plus("+") options:
+	+FIRMWARE=/home/eda/kwt_run_r1/soc/p7/work/soc_run_r1/firmware.hex
+	+VEC_DIR=/home/eda/kwt_run_r1/v4.3/vec/streams/worst
+
+Loading snapshot worklib.tb_soc_boot:sv .................... Done
+xmsim: *W,DSEM2009: This SystemVerilog design is simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+xcelium> source /opt/eda2/cadence/XCELIUM2003/tools/xcelium/files/xmsimrc
+xcelium> run
+SOC_DOWNLOAD_START time=8987588000
+SOC_DOWNLOAD_COMPLETE words=4096 time=9124114000
+SOC_BOOT_RESET_RELEASED time=18112342000
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=0 data_words=6013 progress_writes=17
+SOC_MATRIX_PASS layer=0 checked_words=4522 elapsed_cycles=185179
+SOC_TASK_PERFORMANCE layer=0 nice_cycles=106300 read_commands=12042 write_commands=9044 checked_words=4522 workload_cycles=114092
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=1 data_words=5872 progress_writes=17
+SOC_MATRIX_PASS layer=1 checked_words=4323 elapsed_cycles=181243
+SOC_TASK_PERFORMANCE layer=1 nice_cycles=102904 read_commands=11760 write_commands=8646 checked_words=4323 workload_cycles=110174
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=2 data_words=6252 progress_writes=17
+SOC_MATRIX_PASS layer=2 checked_words=4310 elapsed_cycles=185049
+SOC_TASK_PERFORMANCE layer=2 nice_cycles=106583 read_commands=12520 write_commands=8620 checked_words=4310 workload_cycles=113953
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=3 data_words=6309 progress_writes=17
+SOC_MATRIX_PASS layer=3 checked_words=4425 elapsed_cycles=186909
+SOC_TASK_PERFORMANCE layer=3 nice_cycles=108300 read_commands=12634 write_commands=8850 checked_words=4425 workload_cycles=115822
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=4 data_words=5961 progress_writes=17
+SOC_MATRIX_PASS layer=4 checked_words=4928 elapsed_cycles=187851
+SOC_TASK_PERFORMANCE layer=4 nice_cycles=109869 read_commands=11938 write_commands=9856 checked_words=4928 workload_cycles=116775
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=5 data_words=5765 progress_writes=17
+SOC_MATRIX_PASS layer=5 checked_words=4581 elapsed_cycles=182491
+SOC_TASK_PERFORMANCE layer=5 nice_cycles=104419 read_commands=11546 write_commands=9162 checked_words=4581 workload_cycles=111391
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=6 data_words=5886 progress_writes=17
+SOC_MATRIX_PASS layer=6 checked_words=4400 elapsed_cycles=182969
+SOC_TASK_PERFORMANCE layer=6 nice_cycles=103855 read_commands=11788 write_commands=8800 checked_words=4400 workload_cycles=111893
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=7 data_words=6355 progress_writes=17
+SOC_MATRIX_PASS layer=7 checked_words=4947 elapsed_cycles=194975
+SOC_TASK_PERFORMANCE layer=7 nice_cycles=113978 read_commands=12726 write_commands=9894 checked_words=4947 workload_cycles=123862
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=8 data_words=6376 progress_writes=17
+SOC_MATRIX_PASS layer=8 checked_words=4990 elapsed_cycles=195716
+SOC_TASK_PERFORMANCE layer=8 nice_cycles=114619 read_commands=12768 write_commands=9980 checked_words=4990 workload_cycles=124645
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=9 data_words=6495 progress_writes=17
+SOC_MATRIX_PASS layer=9 checked_words=4381 elapsed_cycles=189836
+SOC_TASK_PERFORMANCE layer=9 nice_cycles=109716 read_commands=13006 write_commands=8762 checked_words=4381 workload_cycles=118720
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=10 data_words=6896 progress_writes=17
+SOC_MATRIX_PASS layer=10 checked_words=5431 elapsed_cycles=203466
+SOC_TASK_PERFORMANCE layer=10 nice_cycles=124221 read_commands=13808 write_commands=10862 checked_words=5431 workload_cycles=132397
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+CPU_NICE_REQUEST pc=800004be inst=8007667b descriptor=a0000200
+STREAM_LOAD layer=11 data_words=7905 progress_writes=17
+SOC_MATRIX_PASS layer=11 checked_words=7309 elapsed_cycles=234996
+SOC_TASK_PERFORMANCE layer=11 nice_cycles=153078 read_commands=15826 write_commands=14618 checked_words=7309 workload_cycles=163880
+SOC_BOOT_RESET_RELEASED time=48263706000
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+FETCH_REQUEST_STAGE_PASS accepted=284815 consumed=284814 stalled=12 flush=66336 flush_pending=74
+SOC_PERFORMANCE_TOTAL tasks=12 nice_cycles=1357842 read_commands=152362 write_commands=117094 checked_words=58547 workload_cycles=1457604
+SOC_EXECUTION_ALL_PASS tasks=12 checked_words=58547 boots=2
+Simulation complete via $finish(1) at time 48280004850 PS + 1
+/home/eda/kwt_run_r1/soc/p7/tb/tb_soc_boot.sv:311     $finish;
+xcelium> exit
+TOOL:	xrun(64)	20.03-s001: Exiting on Dec 24, 2026 at 06:27:00 EST  (total: 00:00:38)
