@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # From the repository root. Keep RAMs as synchronous memory black boxes.
 set -euo pipefail
+trap 'echo "Failed at line $LINENO" >&2' ERR
 root="$(pwd)"
 p7=soc/p7
 p8=soc/p8
 out="$(mktemp -d "$root/$p8/synth.XXXXXXXX")"
 echo "Build $out"
 cp "$p7/rtl/kwt43_core.sv" "$out/"
-(cd "$out" && git apply --no-index --whitespace=nowarn --include=kwt43_core.sv "$root/$p8/integration.patch")
+awk '/^--- a\// { take = ($2 == "a/kwt43_core.sv") } take' "$p8/integration.patch" |
+  patch -d "$out" --batch --fuzz=0 -p1
 grep -q 'output_keys()' "$out/kwt43_core.sv"
 cat > "$out/memory.v" <<'VERILOG'
 (* blackbox *) module kwt_sram_sim #(parameter AW=10)
@@ -23,7 +25,7 @@ for top in kwt43_icb_master kwt_shared_sram kwt_system_ingress kwt_nice_core; do
   case "$top" in
     kwt_system_ingress) files="$p8/rtl/kwt_panel_release.sv $p8/rtl/$top.sv" ;;
     kwt_nice_core)
-      params="chparam -set MEM_BASE 2684354560 -set MEM_BYTES 524288 kwt_nice_core;"
+      params="chparam -set MEM_BASE 32'hA0000000 -set MEM_BYTES 524288 kwt_nice_core;"
       files=""
       while read -r rel || [[ -n "$rel" ]]; do
         name="${rel##*/}"
