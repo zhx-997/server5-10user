@@ -1,0 +1,28 @@
+name: KWT RTL checks
+on:
+  push:
+    branches: [codex/kwt-panel-stream]
+    paths: ['soc/p7/**', 'v4.3/rtl/**', '.github/workflows/kwt-panel.yml']
+permissions:
+  contents: read
+jobs:
+  component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            v4.3/rtl
+            v4.3/tb
+      - run: sudo apt-get update -qq && sudo apt-get install -y iverilog
+      - working-directory: soc/p7
+        run: |
+          python3 flow/update_package_manifest.py --check
+          for suite in icb multiply dot; do
+            python3 flow/run_local_units.py --suite "$suite"
+          done
+      - if: failure()
+        run: tail -n 40 soc/p7/work/local_units_*/*.log
