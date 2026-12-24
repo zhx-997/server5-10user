@@ -7,6 +7,7 @@ import time
 parser = argparse.ArgumentParser()
 parser.add_argument('--suite', choices=('all', 'itcm', 'multiply', 'dot', 'icb', 'panel', 'matrix'), default='all')
 parser.add_argument('--vectors', type=Path)
+parser.add_argument('--verilator', action='store_true', help='用 Verilator 编译矩阵测试')
 parser.add_argument('--official', type=Path)
 parser.add_argument('--accel', type=Path)
 args = parser.parse_args()
@@ -24,13 +25,22 @@ def execute(top, sources, required, arguments=(), compile_options=(), label=None
             raise FileNotFoundError(path)
     name = label or top
     binary = output / (name + '.vvp')
+    if top == 'tb_streamed_matrix' and args.verilator:
+        binary = output / 'Vmatrix'
+        compile_cmd = ['verilator', '--binary', '--timing', '-j', '3', '-Wno-fatal',
+                       '--Mdir', str(output / 'obj'), '--top-module', top, '-I' + str(tb),
+                       '-o', str(binary), *map(str, sources)]
+        run_cmd = [str(binary)]
+    else:
+        compile_cmd = ['iverilog', '-g2012', '-s', top, *compile_options,
+                       '-o', str(binary), *map(str, sources)]
+        run_cmd = ['vvp', '-i', str(binary)]
     with (output / (name + '_compile.log')).open('w') as log:
-        subprocess.run(['iverilog', '-g2012', '-s', top, *compile_options,
-                        '-o', str(binary), *map(str, sources)], env=environment,
+        subprocess.run(compile_cmd, env=environment,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
     log_path = output / (name + '.log')
     with log_path.open('w') as log:
-        subprocess.run(['vvp', str(binary), *arguments], env=environment,
+        subprocess.run([*run_cmd, *arguments], env=environment,
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=240)
     result = log_path.read_text()
     if required not in result:

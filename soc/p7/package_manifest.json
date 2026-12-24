@@ -6,17 +6,18 @@
   "firmware/link.ld": "f50250cfe4f98b125207eb1e90285826aae3d641e37a9a0825b25eec88a10e8a",
   "firmware/main.c": "44b63f4a4b3caee13b5ffc5a9ee2017ace10271ccaf4d93bbfb311b87349a195",
   "firmware/start.S": "5f39517dbca9cf538b70e9ce3450a267e473745decf9defdce11c2669b84ac7f",
+  "flow/compare_load.py": "12b07b7202dbe2fc01fb41e6f0fba536d453a1ee961c8cff8f392567555a2480",
   "flow/dc_synth.tcl": "fe7f5bb98955c89a8856b4030b6656fe754134211a1800207887caf4fbc0d274",
   "flow/emit_paths.tcl": "c73999e357343c27e0acdf9dbf380518f81ac63f71a55e2a3e2eaaf044b5bb8f",
   "flow/path_config.py": "b6a1ad51d69d19e782c68e311ddb558994a90189b3446aebe96db7a02deef0f8",
-  "flow/run_local_units.py": "21c0ae060986b29125e7e2035311e0ba23bf9e1a6c5b9b6c4009b8f55543c044",
+  "flow/run_local_units.py": "cc8cd9de8a85bc0add6e075754ae2c6de73fc33f29efae41a24abdda126b505a",
   "flow/run_p1_sdf.py": "ad194ccca02ad4455bb9c4bc051049765fa177e9a8c4b924325d250ba474a87a",
   "flow/run_p1_verification.py": "acebf7389d9ccdeafd1024d45ba7fa3b56dddb990e55170e8f60681993937905",
   "flow/run_p3_dc.py": "c272d283ccb628f6d13cca01c9e626faeaa3ff480a8b2426dbbba76569be5f77",
   "flow/update_package_manifest.py": "eb5e016b400fb2bbbb5d8f62189fdb92a2e9706eacac28290b01c247f092d9b3",
   "flow/verify_p1_for_dc.py": "d01aecddd5f1c258014e0f614a21c96b2e5dbc0e1dcbd3ae526397f2e4f7b8d7",
-  "HANDOFF.txt": "1cb5286a59c990cc6942402aff7b451550f43301a5643607207ba827edabdee4",
-  "README.md": "30015670aded61a1e9704704c3e13b65489f0a67fd2daf0353126de8fd1f3f4e",
+  "HANDOFF.txt": "4ee27d25f563a323fc3975bbf147a674c8ca9f498eed29f95f8d9267c25164a8",
+  "README.md": "e0b39d4932d82a6bafdc7baaf2a3c41dae473c5ef91b88c428d716574e7d185a",
   "reference/dc_reference_tsmc65.txt": "9cfc64a38f5cac8c9060d7404c5f46582e9f886aba387b1ad305c798ef10ceb2",
   "reference/e203_ifu.v": "99ef0b1bce26fb50c287737fd82575c2deec94175847f52d443d88b81dc7a281",
   "reference/e203_ifu_ift2icb.v": "a6f78df7ecc563bf6227b1a8e509d1c2f7573b80443bdd4531322af6a878f87d",
@@ -61,5 +62,5 @@
   "tb/tb_panel_release.sv": "bc6d636d1f866d2148fba4b3f372bdfa0dd958e61b9a7114684cccc130404885",
   "tb/tb_soc_boot.sv": "12593ce56685f9feb99da990cbcd9ffdbbd4589825b30c3248186384e07c2cd6",
   "tb/tb_soc_gate.sv": "dbae9d55ffe8fcd26de4a3633d421545fc3e5a1d3196e8b6983432c71a9986d8",
-  "tb/tb_streamed_matrix.sv": "ed4ffee57bb3fba330de9f2e182cf957ffe48f5ede4fa2851b3add291025764e"
+  "tb/tb_streamed_matrix.sv": "e7757248fb9b550b845c4de71634093951bdf37f6b2e92bd9e21372836031aee"
 }

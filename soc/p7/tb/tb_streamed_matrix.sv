@@ -18,6 +18,7 @@ module tb_streamed_matrix;
     wire grant=!blocked && !load;
     wire fire=valid && grant;
     integer count_r=0,count_w=0,stalls=0,checked=0,layer;
+    integer first_r,first_w,cycles=0,start_cycle=0;
     string vector_dir;
     kwt_panel_release rel(.clk(clk),.rst_n(rst_n),.load_fire(load),.load_read(1'b0),
         .load_addr(la),.load_data(ld),.load_mask(4'hf),.ack(ack),.err(1'b0),
@@ -31,6 +32,9 @@ module tb_streamed_matrix;
         .nice_icb_rsp_valid(rsp),.nice_icb_rsp_ready(consume),.nice_icb_rsp_err(1'b0),
         .nice_icb_rsp_rdata(rd));
     always @(posedge clk)begin
+        cycles<=cycles+1;
+        if(cycles-start_cycle>200000)
+            $fatal(1,"STALLED layer=%0d addr=%h valid=%b blocked=%b reads=%0d writes=%0d",layer,addr,valid,blocked,count_r,count_w);
         ack<=load;
         rsp<=fire;
         if(rsp && !consume)$fatal(1,"RSP_STALL");
@@ -81,21 +85,23 @@ module tb_streamed_matrix;
             $readmemh($sformatf("%s/layer%02d_groups.hex",vector_dir,layer),groups);
             for(integer j=0;j<131072;j=j+1)loaded[j]=0;
             for(integer j=0;j<16384;j=j+1)memory[24576+j]=32'h5a5aa5a5;
-            count_r=0;count_w=0;
+            first_r=count_r;first_w=count_w;start_cycle=cycles;
+            $display("BEGIN layer=%0d",layer);$fflush();
             store_word(DESC,32'h3154574b);store_word(DESC+4,32'h00010004);
             store_word(DESC+8,layer);store_word(DESC+12,XBASE);store_word(DESC+16,WBASE);
             store_word(DESC+20,BBASE);store_word(DESC+24,YBASE);store_word(DESC+28,scales[layer]);
             load_streamed_task(layer);
             wait(complete);
             @(negedge clk);
-            if({fault,result}!==33'd0 || rsp || valid || count_r!==reads[layer] || count_w!==writes[layer])
+            if({fault,result}!==33'd0 || rsp || valid || (count_r-first_r)!==reads[layer] || (count_w-first_w)!==writes[layer])
                 $fatal(1,"TASK %0d %h reads=%0d writes=%0d",layer,result,count_r,count_w);
             for(integer j=0;j<16384;j=j+1)begin
                 if(loaded[24576+j]!==((j%256)<groups[j/256]) || memory[24576+j]!==expected[j])
                     $fatal(1,"OUTPUT layer=%0d word=%0d",layer,j);
             end
-            checked=checked+count_w;
-            $display("MATRIX layer=%0d reads=%0d writes=%0d",layer,count_r,count_w);
+            checked=checked+count_w-first_w;
+            $display("MATRIX layer=%0d reads=%0d writes=%0d",layer,count_r-first_r,count_w-first_w);
+            $fflush();
             @(negedge clk);
         end
         if(stalls==0 || checked!=58547)$fatal(1,"MATRIX_COVERAGE %0d %0d",stalls,checked);
