@@ -1,0 +1,64 @@
+P8_INGRESS_PASS
+P8_WRITER_PASS words=12672 errors=3
+SHARED_SRAM_PASS turnover=1 stall=7 mask=5 faults=2 reset=1
+ICB_ELASTIC_PASS completed=2000 aborted=2 zero=1000 delayed=1001
+ICB_TURNOVER_PASS transfers=64 cycles=129
+STREAM VECTORS PASS 1400; raw 952
+Testing worst
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+P8_TRAFFIC cumulative_load=6036 cumulative_overlapped_weights=4473
+P8_TASK layer=0 writes=12672 cycles=143781
+P8_TRAFFIC cumulative_load=11931 cumulative_overlapped_weights=8697
+P8_TASK layer=1 writes=12672 cycles=139641
+P8_TRAFFIC cumulative_load=18206 cumulative_overlapped_weights=13277
+P8_TASK layer=2 writes=12672 cycles=142435
+P8_TRAFFIC cumulative_load=24538 cumulative_overlapped_weights=17879
+P8_TASK layer=3 writes=12672 cycles=143037
+P8_TRAFFIC cumulative_load=30522 cumulative_overlapped_weights=22275
+P8_TASK layer=4 writes=12672 cycles=139809
+P8_TRAFFIC cumulative_load=36310 cumulative_overlapped_weights=26464
+P8_TASK layer=5 writes=12672 cycles=138501
+P8_TRAFFIC cumulative_load=42219 cumulative_overlapped_weights=30524
+P8_TASK layer=6 writes=12672 cycles=140726
+P8_TRAFFIC cumulative_load=48597 cumulative_overlapped_weights=34623
+P8_TASK layer=7 writes=12672 cycles=146379
+P8_TRAFFIC cumulative_load=54996 cumulative_overlapped_weights=38713
+P8_TASK layer=8 writes=12672 cycles=146698
+P8_TRAFFIC cumulative_load=61514 cumulative_overlapped_weights=43159
+P8_TASK layer=9 writes=12672 cycles=146205
+P8_TRAFFIC cumulative_load=68433 cumulative_overlapped_weights=48193
+P8_TASK layer=10 writes=12672 cycles=147994
+P8_TRAFFIC cumulative_load=76361 cumulative_overlapped_weights=53635
+P8_TASK layer=11 writes=12672 cycles=158374
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+SOC_PERFORMANCE_TOTAL tasks=12 nice_cycles=1606040 read_commands=76181 write_commands=152064 checked_words=152064 workload_cycles=1733580
+SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2
+Testing base
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+P8_TRAFFIC cumulative_load=7194 cumulative_overlapped_weights=4473
+P8_TASK layer=0 writes=12672 cycles=161160
+P8_TRAFFIC cumulative_load=14148 cumulative_overlapped_weights=8698
+P8_TASK layer=1 writes=12672 cycles=152858
+P8_TRAFFIC cumulative_load=21451 cumulative_overlapped_weights=13279
+P8_TASK layer=2 writes=12672 cycles=155284
+P8_TRAFFIC cumulative_load=28773 cumulative_overlapped_weights=17880
+P8_TASK layer=3 writes=12672 cycles=155408
+P8_TRAFFIC cumulative_load=35691 cumulative_overlapped_weights=22278
+P8_TASK layer=4 writes=12672 cycles=151495
+P8_TRAFFIC cumulative_load=42406 cumulative_overlapped_weights=26464
+P8_TASK layer=5 writes=12672 cycles=150102
+P8_TRAFFIC cumulative_load=49189 cumulative_overlapped_weights=30525
+P8_TASK layer=6 writes=12672 cycles=151653
+P8_TRAFFIC cumulative_load=55814 cumulative_overlapped_weights=34624
+P8_TASK layer=7 writes=12672 cycles=149469
+P8_TRAFFIC cumulative_load=62421 cumulative_overlapped_weights=38712
+P8_TASK layer=8 writes=12672 cycles=149310
+P8_TRAFFIC cumulative_load=69784 cumulative_overlapped_weights=43155
+P8_TASK layer=9 writes=12672 cycles=156802
+P8_TRAFFIC cumulative_load=77547 cumulative_overlapped_weights=48190
+P8_TASK layer=10 writes=12672 cycles=158547
+P8_TRAFFIC cumulative_load=85709 cumulative_overlapped_weights=53631
+P8_TASK layer=11 writes=12672 cycles=161289
+SOC_BOOT_PASS ROM=00001000 ITCM=80000000 firmware_selftest=PASS
+SOC_PERFORMANCE_TOTAL tasks=12 nice_cycles=1671507 read_commands=85529 write_commands=152064 checked_words=152064 workload_cycles=1853377
+SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2

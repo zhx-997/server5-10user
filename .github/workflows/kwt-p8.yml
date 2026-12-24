@@ -1,0 +1,46 @@
+name: P8.1 full E203 FC1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/kwt-system-bus-fc1]
+    paths: ['soc/p8/**', 'soc/p7/rtl/**', 'soc/p7/firmware/**', 'soc/p7/tb/**', 'v4.3/rtl/**', 'v4.3/py/**', 'v4.3/tb/**', 'v4.3/rtl.f', 'v2/vec/**']
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            v4.3/tb
+            v4.3/py
+            v2/vec
+            analysis/fc1
+      - uses: actions/checkout@v6
+        with:
+          repository: riscv-mcu/e203_hbirdv2
+          ref: 9f3e34f337f5d0a1236a285871ffa2032491617a
+          path: hbird
+          persist-credentials: false
+          sparse-checkout: rtl/e203
+      - run: sudo apt-get update -qq && sudo apt-get install -y verilator iverilog
+      - name: Check ICB response ownership, panel fences and raw writeback
+        working-directory: soc/p8
+        run: |
+          mkdir -p work
+          iverilog -g2012 -s tb_ingress -o work/ingress tb/tb_ingress.sv rtl/kwt_panel_release.sv rtl/kwt_system_ingress.sv
+          vvp work/ingress
+          iverilog -g2012 -s tb_writer -o work/writer tb/tb_writer.sv rtl/kwt43_writer.sv
+          vvp work/writer
+      - name: Run both suites and compare against the archived P8 transactions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B soc/p8/run.py hbird/rtl/e203 --restore-vectors | tee soc/p8/work/fc1.log
+          python3 analysis/fc1/compare.py soc/p8/work/fc1.log

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="550" viewBox="0 0 1160 550" role="img" aria-labelledby="title desc">
+<title id="title">P8.1 · E203 plus KWT-1 FC1 accelerator</title>
+<desc id="desc">Host and E203 share one 32-bit System Bus and a synchronous memory port. The accelerator reads compressed inputs and weights, uses an eight by sixteen MAC array, and writes full output matrices through NICE and the CPU load-store unit.</desc>
+<defs><marker id="a0" markerWidth="8" markerHeight="8" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#54d6c3"/></marker><marker id="a1" markerWidth="8" markerHeight="8" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#98bfe7"/></marker><marker id="a2" markerWidth="8" markerHeight="8" viewBox="0 0 10 10" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#edb675"/></marker></defs>
+<rect width="1160" height="550" fill="#0c1e31" rx="16"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#eff8ff">
+<text x="36" y="43" font-weight="bold" font-size="23">KWT-1  /  FC1</text>
+<text x="1122" y="42" font-size="16" text-anchor="end" fill="#b5cce2">P8.1    •    batch 1    •    1,622,016 MACs per task</text>
+<path d="M36 63H1124" stroke="#365068"/>
+<text x="36" y="94" font-size="15" letter-spacing="1.8" fill="#97c5ef">01   SYSTEM BUS</text>
+<rect x="32" y="264" width="1096" height="256" rx="14" fill="#102c40" stroke="#34566c"/>
+<g fill="none" stroke-width="2.5">
+<path d="M236 145H296" stroke="#98bfe7" marker-end="url(#a1)"/>
+<path d="M236 222H265V191H296" stroke="#98bfe7" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<path d="M499 168H562" stroke="#98bfe7" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<path d="M790 168H868" stroke="#98bfe7" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<path d="M138 250V341" stroke="#54d6c3" marker-start="url(#a0)" marker-end="url(#a0)"/>
+<path d="M222 381H285" stroke="#54d6c3" marker-end="url(#a0)"/>
+<path d="M497 381H562" stroke="#54d6c3" marker-end="url(#a0)"/>
+<path d="M790 381H866" stroke="#54d6c3" marker-end="url(#a0)"/>
+<path d="M985 422V474H137V422" stroke="#edb675" marker-end="url(#a2)"/>
+</g>
+<rect x="36" y="113" width="200" height="64" rx="9" fill="#1d3a56" stroke="#50799c"/><g text-anchor="middle"><text x="136" y="143" font-size="19" font-weight="bold">Host loader</text><text x="136" y="164" font-size="15" fill="#c2dcf1">panel commit 0 … 16</text></g><rect x="36" y="191" width="200" height="59" rx="9" fill="#1d3a56" stroke="#50799c"/><g text-anchor="middle"><text x="136" y="218.5" font-size="19" font-weight="bold">E203</text><text x="136" y="239.5" font-size="15" fill="#c2dcf1">NICE · LSU / BIU</text></g><rect x="298" y="124" width="201" height="88" rx="9" fill="#1d3a56" stroke="#50799c"/><g text-anchor="middle"><text x="398.5" y="166" font-size="19" font-weight="bold">ICB arbiter</text><text x="398.5" y="187" font-size="15" fill="#c2dcf1">grant + panel fence</text></g><rect x="564" y="124" width="226" height="88" rx="9" fill="#1d3a56" stroke="#50799c"/><g text-anchor="middle"><text x="677" y="166" font-size="19" font-weight="bold">System Bus</text><text x="677" y="187" font-size="15" fill="#c2dcf1">32-bit address decoder</text></g><rect x="870" y="124" width="254" height="88" rx="9" fill="#1d3a56" stroke="#50799c"/><g text-anchor="middle"><text x="997" y="166" font-size="19" font-weight="bold">512 KiB SRAM</text><text x="997" y="187" font-size="15" fill="#c2dcf1">one synchronous port</text></g><rect x="54" y="343" width="168" height="78" rx="9" fill="#153e48" stroke="#399689"/><g text-anchor="middle"><text x="138" y="380" font-size="19" font-weight="bold">ICB master</text><text x="138" y="401" font-size="15" fill="#c0efea">elastic return</text></g><rect x="287" y="343" width="210" height="78" rx="9" fill="#153e48" stroke="#399689"/><g text-anchor="middle"><text x="392" y="380" font-size="19" font-weight="bold">4 Rice streams</text><text x="392" y="401" font-size="15" fill="#c0efea">X + W / bias</text></g><rect x="564" y="343" width="226" height="78" rx="9" fill="#153e48" stroke="#399689"/><g text-anchor="middle"><text x="677" y="380" font-size="19" font-weight="bold">8 × 16 MAC</text><text x="677" y="401" font-size="15" fill="#c0efea">40-bit accumulation</text></g><rect x="868" y="343" width="237" height="78" rx="9" fill="#153e48" stroke="#399689"/><g text-anchor="middle"><text x="986.5" y="380" font-size="19" font-weight="bold">Y ping-pong</text><text x="986.5" y="401" font-size="15" fill="#c0efea">round + saturate</text></g>
+<text x="183" y="306" fill="#65decc" font-size="15" letter-spacing="1.8">02   FC1 ACCELERATOR</text>
+<text x="1099" y="306" text-anchor="end" font-size="16" fill="#b9d8de">X [99 × 64]   ×   W [64 × 256]   +   b [256]</text>
+<rect x="322" y="453" width="492" height="43" rx="8" fill="#382f2a" stroke="#ae895e"/>
+<text x="568" y="480" text-anchor="middle" font-size="17" fill="#f8d5a1">Y [99 × 256]   ·   2 × INT16 per word   ·   12,672 writes</text>
+<text x="996" y="236" text-anchor="middle" font-size="14" fill="#9dbed8">0xA0000000 – 0xA007FFFF</text>
+</g></svg>

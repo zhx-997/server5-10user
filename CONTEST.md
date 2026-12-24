@@ -2,7 +2,7 @@
 
 全国大学生嵌入式芯片与系统设计竞赛 · 芯片设计赛道 · 2026 年 11 月
 
-[项目首页](README.md) · [独立核与 P7 研究版本](VERIFICATION.md)
+[项目首页](README.md) · [赛题与评分](docs/requirements.md) · [设计报告与答辩材料](docs/archive/README.md) · [独立核与 P7 研究版本](VERIFICATION.md)
 
 ## 竞赛版的数据通路
 
@@ -55,6 +55,8 @@ flowchart TD
 | 建立违例 / 保持违例 / 未约束端点 | 0 / 0 / 0 |
 | 加速器、内部 SRAM 与新增接口计分面积 | 0.903842 mm² |
 | 整机单元面积 | 4.028735 mm² |
+
+后续[正式综合更新版](docs/archive/KWT-FC1-DC.docx)采用另一份综合网表，报告计分面积 0.904614 mm²，建立与保持余量 +0.0313754 ns 和 +0.0098139 ns。门级活动功耗与提交版 DC 默认活动功耗的区别见[材料索引](docs/archive/README.md)。
 
 ## 数据来源
 
