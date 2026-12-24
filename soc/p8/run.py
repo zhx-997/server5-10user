@@ -20,12 +20,13 @@ build = Path(tempfile.mkdtemp(dir=work))
 print('Build', build, flush=True)
 # Check the two P8.1 replacements against the public memory model and
 # the existing ICB stress tests before compiling the full E203.
-for bench in ['tb_shared', 'tb_icb_registered', 'tb_icb_turnover']:
+for bench in ['tb_shared', 'tb_icb_elastic', 'tb_icb_turnover']:
     if bench == 'tb_shared':
         units = [p8/'tb/tb_shared.sv', p8/'rtl/kwt_shared_sram.sv',
                  p8/'tb/kwt_banked_sram.sv']
     else:
-        units = [p7/'tb'/(bench+'.sv'), p8/'rtl/kwt43_icb_master.sv']
+        root = p7 if bench == 'tb_icb_turnover' else p8
+        units = [root/'tb'/(bench+'.sv'), p8/'rtl/kwt43_icb_master.sv']
     subprocess.run(['iverilog', '-g2012', '-s', bench, '-o', bench, *units],
                    cwd=build, check=True, timeout=60)
     subprocess.run(['vvp', bench], cwd=build, check=True, timeout=60)
