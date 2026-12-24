@@ -18,6 +18,17 @@ work = p8 / 'work'
 work.mkdir(exist_ok=True)
 build = Path(tempfile.mkdtemp(dir=work))
 print('Build', build, flush=True)
+# Check the two P8.1 replacements against the public memory model and
+# the existing ICB stress tests before compiling the full E203.
+for bench in ['tb_shared', 'tb_icb_registered', 'tb_icb_turnover']:
+    if bench == 'tb_shared':
+        units = [p8/'tb/tb_shared.sv', p8/'rtl/kwt_shared_sram.sv',
+                 p8/'tb/kwt_banked_sram.sv']
+    else:
+        units = [p7/'tb'/(bench+'.sv'), p8/'rtl/kwt43_icb_master.sv']
+    subprocess.run(['iverilog', '-g2012', '-s', bench, '-o', bench, *units],
+                   cwd=build, check=True, timeout=60)
+    subprocess.run(['vvp', bench], cwd=build, check=True, timeout=60)
 for src in [up/'core/config.v', up/'subsys/e203_subsys_main.v',
             p7/'rtl/e203_subsys_top.v', p7/'rtl/kwt_e203_soc_top.v',
             p7/'rtl/kwt43_core.sv', p7/'tb/tb_soc_boot.sv']:
@@ -28,12 +39,12 @@ sources = [build/'tb_soc_boot.sv', v43/'tb/kwt_sram_sim.sv', p8/'tb/kwt_banked_s
 sources += sorted((p8/'rtl').glob('*.sv')) + [build/'e203_subsys_main.v',
            build/'e203_subsys_top.v', build/'kwt_e203_soc_top.v']
 for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_ctrl.v',
-             'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v', 'kwt_shared_sram.sv',
+             'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v',
              'e203_subsys_nice_core.v']:
     sources.append(p7/'rtl'/name)
 for rel in (v43/'rtl.f').read_text().splitlines():
     name = Path(rel).name
-    if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv']:
+    if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv']:
         continue
     sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
 seen = {p.name for p in sources} | {'config.v'}
