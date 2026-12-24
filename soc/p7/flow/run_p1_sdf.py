@@ -44,7 +44,8 @@ for purpose in purposes:
     scratch.mkdir(parents=True)
     environment = dict(os.environ)
     environment.update({name:str(scratch) for name in ('TMPDIR','TMP','TEMP')})
-    definitions = ['+define+GATE_LEVEL']
+    definitions = ['+define+GATE_LEVEL', '+define+KWT_STREAM_LOAD',
+                   '+incdir+'+str(candidate/'tb')]
     if args.functional:
         definitions += ['+define+KWT_GATE_FUNCTIONAL+functional+ARM_UD_MODEL']
     else:

@@ -227,6 +227,9 @@ module tb_soc_boot;
   string vector_dir,firmware_file;
   integer layer,start_cycle,begin_requests,checked,all_checked=0;
   localparam [31:0] XBASE=32'ha0001000,WBASE=32'ha0005000,BBASE=32'ha0016000,YBASE=32'ha0018000;
+`ifdef KWT_STREAM_LOAD
+  `include "panel_load.svh"
+`endif
   initial begin
     if(!$value$plusargs("VEC_DIR=%s",vector_dir))$fatal(1,"VEC_DIR required");
     if(!$value$plusargs("FIRMWARE=%s",firmware_file))$fatal(1,"FIRMWARE required");
@@ -248,11 +251,15 @@ module tb_soc_boot;
       $readmemh($sformatf("%s/layer%02d_groups.hex",vector_dir,layer),groups);
       for(integer i=0;i<16384;i=i+1)store_word(YBASE+4*i,32'h5a5aa5a5);
       start_cycle=cycles;begin_requests=nice_requests;
+`ifdef KWT_STREAM_LOAD
+      load_streamed_task(layer);
+`else
       for(integer i=0;i<4096;i=i+1)store_word(XBASE+4*i,xwords[i]);
       for(integer i=0;i<16384;i=i+1)store_word(WBASE+4*i,wwords[i]);
       for(integer i=0;i<256;i=i+1)store_word(BBASE+4*i,bias[i]);
       store_word(32'ha0000020,layer);store_word(32'ha0000024,XBASE);store_word(32'ha0000028,WBASE);
       store_word(32'ha000002c,BBASE);store_word(32'ha0000030,YBASE);store_word(32'ha0000000,layer+1);
+`endif
       observed=0;
       while(observed!==layer+1)begin
         repeat(100)@(negedge clk);

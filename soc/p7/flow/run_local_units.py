@@ -5,7 +5,8 @@ import subprocess
 import time
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--suite', choices=('all', 'itcm', 'multiply', 'dot', 'icb'), default='all')
+parser.add_argument('--suite', choices=('all', 'itcm', 'multiply', 'dot', 'icb', 'panel', 'matrix'), default='all')
+parser.add_argument('--vectors', type=Path)
 parser.add_argument('--official', type=Path)
 parser.add_argument('--accel', type=Path)
 args = parser.parse_args()
@@ -59,4 +60,20 @@ if args.suite in ('all', 'dot'):
 if args.suite in ('all', 'icb'):
     execute('tb_icb_registered', [tb / 'tb_icb_registered.sv', rtl / 'kwt43_icb_master.sv'],
             'ICB_REGISTERED_PASS completed=2000 aborted=2 zero=1000 delayed=1001')
+if args.suite in ('all', 'panel'):
+    execute('tb_panel_release', [tb / 'tb_panel_release.sv', rtl / 'kwt_panel_release.sv'],
+            'PANEL_RELEASE_PASS checks=1728')
+    execute('tb_icb_turnover', [tb / 'tb_icb_turnover.sv', rtl / 'kwt43_icb_master.sv'],
+            'ICB_TURNOVER_PASS transfers=64 cycles=129')
+if args.suite == 'matrix' or (args.suite == 'all' and args.vectors):
+    if not args.vectors:
+        parser.error('matrix 需要 --vectors 指向已校验的 streams/worst')
+    accel = (args.accel or project.parent.parent / 'v4.3').resolve(strict=True)
+    sources = [tb / 'tb_streamed_matrix.sv', rtl / 'kwt_panel_release.sv',
+               accel / 'tb/kwt_sram_sim.sv']
+    for line in (accel / 'rtl.f').read_text().splitlines():
+        override = rtl / Path(line).name
+        sources.append(override if override.is_file() else accel / line)
+    execute('tb_streamed_matrix', sources, 'STREAM_MATRIX_PASS layers=12 words=58547',
+            ['+VEC_DIR=' + str(args.vectors.resolve(strict=True))], ['-I', str(tb)])
 print('LOCAL_UNIT_RUN_COMPLETED', str(output), flush=True)

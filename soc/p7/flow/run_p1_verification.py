@@ -64,6 +64,7 @@ def execute(top, sources, runtime_arguments, required, label=None, extra_definit
     command += ["+define+" + value for value in extra_definitions]
     command += ["+incdir+" + value for value in include_dirs]
     command += ["+incdir+" + str(accel / "rtl")]
+    command += ["+incdir+" + str(candidate / "tb")]
     command += list(map(str, inputs)) + ["-o", "simv"]
     (run / "command.json").write_text(json.dumps(command, indent=2))
     with (run / "compile.log").open("w") as log:
@@ -104,6 +105,12 @@ for seed in (20304007, 7919, 65537, 104729):
     execute("tb_itcm_pipeline", unit_sources, ["+SEED=" + str(seed)],
             ["ITCM_PIPELINE_PASS", "reset_aborted=4", "max_pending=3"], "unit_" + str(seed))
 
+for top, module, marker in (
+    ("tb_icb_registered", "kwt43_icb_master", "ICB_REGISTERED_PASS completed=2000 aborted=2 zero=1000 delayed=1001"),
+    ("tb_icb_turnover", "kwt43_icb_master", "ICB_TURNOVER_PASS transfers=64 cycles=129"),
+    ("tb_panel_release", "kwt_panel_release", "PANEL_RELEASE_PASS checks=1728"),
+):
+    execute(top, [candidate / ("tb/" + top + ".sv"), candidate / ("rtl/" + module + ".sv")], [], [marker])
 execute("tb_mul16_pipeline", [candidate / "tb/tb_mul16_pipeline.sv", candidate / "rtl/kwt_mul16_pipe.sv"],
         [], ["MULTIPLY_PIPELINE_PASS checked=16449 aborted=2"])
 execute("tb_kwt_stream_dot", [accel / "tb/tb_kwt_stream_dot.sv", candidate / "rtl/kwt_mul16_pipe.sv",
@@ -120,7 +127,8 @@ for name in ("kwt_quantize.sv", "kwt_mul16_pipe.sv", "kwt_sp_ram.sv", "kwt_rice_
              "kwt43_compute.sv", "kwt43_core.sv", "kwt_nice_core.sv"):
     directory = candidate / "rtl" if name in {"kwt43_icb_master.sv", "kwt43_reader.sv", "kwt43_writer.sv", "kwt43_xram.sv", "kwt43_wram.sv", "kwt43_yram.sv", "kwt43_core.sv", "kwt_mul16_pipe.sv"} else accel / "rtl"
     design_sources.append(directory / name)
-design_sources += [candidate / "rtl/e203_subsys_nice_core.v", candidate / "rtl/sirv_sram_icb_ctrl.v"]
+design_sources += [candidate / "rtl/e203_subsys_nice_core.v", candidate / "rtl/sirv_sram_icb_ctrl.v",
+                   candidate / "rtl/kwt_panel_release.sv"]
 design_sources += [candidate / ("rtl/" + name) for name in ("kwt_generic_hvt.v", "kwt_banked_sram.sv",
                    "sram_wrap_64KX32.v", "sram_wrap_32KX64.v", "kwt_shared_sram.sv", "e203_subsys_top.v")]
 design_sources += [candidate / ("rtl/" + name) for name in ("e203_ifu.v", "e203_ifu_ift2icb.v", "e203_lsu_ctrl.v", "e203_itcm_ctrl.v", "kwt_itcm_sram_icb_ctrl.sv", "kwt_e203_soc_top.v", "sirv_mrom_top.v")]
@@ -130,9 +138,12 @@ firmware = candidate / "firmware/firmware.hex"
 vectors = Path(paths["VECTOR_PATH"])
 soc_result = execute("tb_soc_boot", soc_sources, ["+FIRMWARE=" + str(firmware), "+VEC_DIR=" + str(vectors)],
                      ["SOC_EXECUTION_ALL_PASS tasks=12 checked_words=58547 boots=2", "FETCH_REQUEST_STAGE_PASS", "LSU_REQUEST_STAGE_PASS", "SOC_PERFORMANCE_TOTAL"],
-                     extra_definitions=("KWT_LSU_REQUEST_STAGE",))
+                     extra_definitions=("KWT_LSU_REQUEST_STAGE", "KWT_STREAM_LOAD"))
 if soc_result.count("SOC_BOOT_PASS") != 2 or soc_result.count("SOC_MATRIX_PASS") != 12:
     raise RuntimeError("整机启动或运算覆盖数量不符")
+serial = execute("tb_soc_boot", soc_sources, ["+FIRMWARE=" + str(firmware), "+VEC_DIR=" + str(vectors)],
+                 ["SOC_EXECUTION_ALL_PASS tasks=12 checked_words=58547 boots=2", "SOC_PERFORMANCE_TOTAL"],
+                 label="tb_soc_boot_serial", extra_definitions=("KWT_LSU_REQUEST_STAGE",))
 previous = Path(paths["PREVIOUS"])
 previous_sources = relocate_manifest(json.loads((previous / "verification/tb_soc_boot/source_manifest.json").read_text()), paths)
 comparison_sources = []
@@ -147,7 +158,7 @@ previous_result = execute("tb_soc_boot", comparison_sources,
     label="tb_soc_boot_p5_comparison")
 performance_pattern = re.compile(r"SOC_TASK_PERFORMANCE layer=(\d+) nice_cycles=(\d+) read_commands=(\d+) write_commands=(\d+) checked_words=(\d+) workload_cycles=(\d+)")
 performance = {}
-for name, log in (("p5", previous_result), (candidate.name, soc_result)):
+for name, log in (("p5", previous_result), ("serial", serial), (candidate.name, soc_result)):
     measurements = [dict(zip(("layer", "nice_cycles", "read_commands", "write_commands", "checked_words", "workload_cycles"), map(int, row)))
                     for row in performance_pattern.findall(log)]
     if len(measurements) != 12 or [item["layer"] for item in measurements] != list(range(12)):
@@ -162,7 +173,7 @@ for top in ("tb_kwt_integrated", "tb_kwt_integrated_wait", "tb_kwt_integrated_ze
             ["ALL PASS, 29/29", "STREAM GUARD PASS 25/25"])
 
 verified = check_inputs([*design_sources, *models, firmware, *candidate.glob("tb/*.sv"), args.paths.resolve(strict=True)])
-for directory in [*include_dirs, str(accel / "rtl"), str(candidate / "rtl")]:
+for directory in [*include_dirs, str(accel / "rtl"), str(candidate / "rtl"), str(candidate / "tb")]:
     for extension in ("*.vh", "*.svh"):
         verified += sorted(Path(directory).glob(extension))
 vector_hashes = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(vectors.glob("*.hex"))}

@@ -10,19 +10,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout: |
             soc/p7
             v4.3/rtl
             v4.3/tb
+            v4.3/py
+            v2/vec
       - run: sudo apt-get update -qq && sudo apt-get install -y iverilog
       - working-directory: soc/p7
         run: |
           python3 flow/update_package_manifest.py --check
-          for suite in icb multiply dot; do
+          for suite in icb multiply dot panel; do
             python3 flow/run_local_units.py --suite "$suite"
           done
+      - run: python3 -B v4.3/py/scalar_vectors.py
+      - working-directory: soc/p7
+        run: python3 flow/run_local_units.py --suite matrix --vectors ../../v4.3/vec/streams/worst
       - if: failure()
         run: tail -n 40 soc/p7/work/local_units_*/*.log

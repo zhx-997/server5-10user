@@ -152,10 +152,21 @@ module kwt_e203_soc_top(
  wire [31:0] mem_cmd_addr, mem_cmd_wdata, mem_rsp_rdata;
  wire [3:0] mem_cmd_wmask;
  wire mem_rsp_valid, mem_rsp_ready, mem_rsp_err;
+ // 在仲裁前等待已提交的权重，避免等待中的读占用装载器所需的端口。
+ wire panel_blocked, sysmem_grant;
+ kwt_panel_release u_release (
+   .clk(sys_clk), .rst_n(shared_rst_n),
+   .load_fire(load_cmd_valid && load_cmd_ready), .load_read(load_cmd_read),
+   .load_addr(load_cmd_addr), .load_data(load_cmd_wdata), .load_mask(load_cmd_wmask),
+   .ack(load_rsp_valid && load_rsp_ready), .err(load_rsp_err),
+   .read_request(sysmem_icb_cmd_read), .address(sysmem_icb_cmd_addr),
+   .blocked(panel_blocked)
+ );
+ assign sysmem_icb_cmd_ready = sysmem_grant && !panel_blocked;
  sirv_gnrl_icb_arbt #(.AW(32), .DW(32), .USR_W(1), .ARBT_NUM(2),
    .ARBT_PTR_W(1), .FIFO_OUTS_NUM(1), .ALLOW_0CYCL_RSP(0)) u_shared_arbiter (
-   .i_bus_icb_cmd_valid({load_cmd_valid & sys_rst_n,sysmem_icb_cmd_valid}),
-   .i_bus_icb_cmd_ready({load_ready_internal,sysmem_icb_cmd_ready}),
+   .i_bus_icb_cmd_valid({load_cmd_valid & sys_rst_n,sysmem_icb_cmd_valid & !panel_blocked}),
+   .i_bus_icb_cmd_ready({load_ready_internal,sysmem_grant}),
    .i_bus_icb_cmd_read({load_cmd_read,sysmem_icb_cmd_read}),
    .i_bus_icb_cmd_addr({load_cmd_addr,sysmem_icb_cmd_addr}),
    .i_bus_icb_cmd_wdata({load_cmd_wdata,sysmem_icb_cmd_wdata}),

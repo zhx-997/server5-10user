@@ -16,7 +16,9 @@ module kwt43_icb_master (
   wire accept=req_valid&&req_ready;
   wire command=cmd_valid&&cmd_ready;
   wire response=rsp_valid&&rsp_ready;
-  assign req_ready=rst_n&&state==EMPTY;
+  // 成功应答被取走时复用命令寄存器。错误和反压均禁止接收下一笔。
+  wire retiring=state==HOLD_RSP && ret_ready && !error_q;
+  assign req_ready=rst_n&&(state==EMPTY || retiring);
   assign cmd_valid=rst_n&&state==SEND;
   assign cmd_addr=addr_q;
   assign cmd_wdata=data_q;
@@ -33,7 +35,7 @@ module kwt43_icb_master (
       EMPTY:if(accept)state<=SEND;
       SEND:if(command)state<=response?HOLD_RSP:WAIT_RSP;
       WAIT_RSP:if(response)state<=HOLD_RSP;
-      HOLD_RSP:if(ret_ready)state<=EMPTY;
+      HOLD_RSP:if(ret_ready)state<=accept?SEND:EMPTY;
       default:state<=EMPTY;
     endcase
   end
