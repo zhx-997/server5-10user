@@ -21,9 +21,20 @@
 
 按冻结的压缩向量统计。两列都计入每层 6 次邮箱写，新方案另计 17 次进度写。输出另列。该统计只反映装载器写入量。实际吞吐须计入 E203 调度、仲裁、计算和最终写回应答。
 
+## 验证结果
+
+[GitHub Actions 回归记录](https://github.com/zhx-997/server5-10user/actions/runs/51489162084) · [测试配置与范围](soc/p7/results/acceptance.json)
+
+| 检查 | 结果 |
+|---|---|
+| 分组装载与 FC1 联合仿真 | `worst` 组 12/12 层通过，58,547 个有效输出字与参考值逐位一致，槽尾保护字保持原值 |
+| 权重就绪与反压 | 1,728 项地址及协议检查通过。矩阵测试含人为延迟，观察到 881 拍权重读等待，随后正常完成 |
+| ICB | 2,000 笔完成，另有 2 笔复位中止。连续即时响应测试中，64 笔事务共 129 拍 |
+| 算术与向量 | 16,449 组乘法、64 组点积通过，校验了 1,400 份向量文件 |
+
 ## 复现
 
-使用 Linux、Python 3 和 Icarus Verilog 12，在仓库根目录运行。原始向量按字节校验，请保留 Git 中的换行格式。
+使用 Linux、Python 3、Icarus Verilog 12、Verilator 5、Make 和 C++ 编译器，在仓库根目录运行。原始向量按字节校验，请保留 Git 中的换行格式。
 
 ```sh
 python3 -B soc/p7/flow/update_package_manifest.py --check
@@ -32,7 +43,7 @@ for suite in icb panel multiply dot; do
 done
 python3 -B v4.3/py/scalar_vectors.py
 python3 -B soc/p7/flow/compare_load.py
-python3 -B soc/p7/flow/run_local_units.py --suite matrix --vectors v4.3/vec/streams/worst
+python3 -B soc/p7/flow/run_local_units.py --suite matrix --verilator --vectors v4.3/vec/streams/worst
 ```
 
 [代码回归](.github/workflows/kwt-panel.yml)使用行为 SRAM 和测试平台发出的 NICE 指令。完整 SoC 验证还要由真实 E203 执行固件。配置和串行对照见 [P7 说明](soc/p7/README.md)。本分支目标为 150 MHz、计分面积 ≤ 2.25 mm²、最差层 NRMSE ≤ 3%。整机时序、面积、功耗和官方精度仍需同一配置的实测。

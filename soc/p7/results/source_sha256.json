@@ -28,7 +28,7 @@
   "reference/kwt_e203_soc_top.v": "1945208c222232cdf39b540434999028da453d4bbae2352e86389daa27f4fbff",
   "reference/sirv_mrom.v": "9386d9014b59f782b2fcf1901327b4a71f25064aaa1943de70feae2fffcb6aa0",
   "reference/sirv_ResetCatchAndSync_2.v": "1276066c3cb7b5b758c151682c049e6fe4629ef807d69331ca841003f9d669d7",
-  "results/acceptance.json": "b4900241315852c3dd14b02bb95c17bbb9bcfbaf03aa648bdf17eaaea1723ead",
+  "results/acceptance.json": "ff22a668684a647e5d7e3a085ae7fd439b1e38a6ad5dc56b03fbc659d31d561f",
   "results/local_component_checks.txt": "0f08ba475b86eb77aad18aaf7586e08ce621b74e0a73f4303bd5908d569b7c86",
   "results/p6_reference.json": "a30837e5aedde91319848696d4d6eb704e1421afd8fec7314ae8fd93c27c9cea",
   "rtl/e203_ifu.v": "835fd0bbf35ad3e25569b7afa60a247b1bd548eb7e1985a148c8d370bd222872",

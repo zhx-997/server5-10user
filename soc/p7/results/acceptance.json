@@ -1,11 +1,50 @@
 {
-  "rtl_version": "nice_rtl_handoff_20261109",
-  "delivery_status": "development_handoff",
-  "base_commit": "5530ae66d132c73af3dac3683a995a456bd53afa",
+  "rtl_version": "nice_panel_stream",
+  "delivery_status": "accelerator_verification",
+  "base_commit": "460e89d840d60449ee1f28c37dd4fb82d1ddd026",
   "target_frequency_mhz": 150,
   "contest_qualified": false,
-  "local_component_verification": {
-    "scope": ["itcm_adapter", "multiply_pipeline", "dot_product"],
+  "icb_registered_verification": {
+    "passed": true,
+    "execution_status": "completed",
+    "testbench": "tb/tb_icb_registered.sv",
+    "completed": 2000,
+    "reset_aborted": 2
+  },
+  "sram_boundary_verification": {
+    "passed": null,
+    "execution_status": "not_completed"
+  },
+  "server_functional": {
+    "passed": null,
+    "execution_status": "not_started"
+  },
+  "synthesis": {
+    "timing_pass": null,
+    "area_pass": null,
+    "execution_status": "not_started"
+  },
+  "sdf_pass": null,
+  "formality_pass": null,
+  "cpu_rtl_changed_from_p7": false,
+  "sram_adapter_draft_changes": [
+    "request_queue",
+    "response_queue",
+    "clock_gate_enable_timing"
+  ],
+  "cpu_gpio_reset_modifications_authorized": false,
+  "dc_execution_authorized_now": false,
+  "integration": "NICE",
+  "netlist_edit_commands": [],
+  "configured_compile_passes": 1,
+  "executed_compile_passes": 0,
+  "retime": false,
+  "archived_components_at_base": {
+    "scope": [
+      "itcm_adapter",
+      "multiply_pipeline",
+      "dot_product"
+    ],
     "simulator": "Icarus Verilog 12.0",
     "itcm_seeds": 4,
     "itcm_completed_transactions": 26600,
@@ -15,19 +54,32 @@
     "dot_checked": 64,
     "passed": true
   },
-  "icb_registered_verification": {"passed": null, "execution_status": "not_started", "testbench": "tb/tb_icb_registered.sv"},
-  "sram_boundary_verification": {"passed": null, "execution_status": "not_completed"},
-  "server_functional": {"passed": null, "execution_status": "not_started"},
-  "synthesis": {"timing_pass": null, "area_pass": null, "execution_status": "not_started"},
-  "sdf_pass": null,
-  "formality_pass": null,
-  "cpu_rtl_changed_from_p7": false,
-  "sram_adapter_draft_changes": ["request_queue", "response_queue", "clock_gate_enable_timing"],
-  "cpu_gpio_reset_modifications_authorized": false,
-  "dc_execution_authorized_now": false,
-  "integration": "NICE",
-  "netlist_edit_commands": [],
-  "configured_compile_passes": 1,
-  "executed_compile_passes": 0,
-  "retime": false
+  "loader_writes_12_layers": {
+    "scope": "32-bit writes including six mailbox words per task and all progress writes",
+    "serial": 248904,
+    "streamed_worst": 76361,
+    "streamed_base": 85709
+  },
+  "rtl_ci": {
+    "source": "68c0903559e2cd6b63aa3d4ad5143764e6e1e5ff",
+    "url": "https://github.com/zhx-997/server5-10user/actions/runs/51489162084",
+    "panel_release_checks": 1728,
+    "turnover_transfers": 64,
+    "turnover_cycles_zero_wait": 129,
+    "multiply_checked": 16449,
+    "dot_checked": 64,
+    "matrix": {
+      "passed": true,
+      "simulator": "Verilator",
+      "source": "tb/tb_streamed_matrix.sv",
+      "fixture": "worst",
+      "layers": 12,
+      "words_checked": 58547,
+      "blocked_cycles_including_directed_delay": 881,
+      "real_cpu": false,
+      "memory": "behavioral"
+    },
+    "vectors_verified": 1400,
+    "components_passed": true
+  }
 }
