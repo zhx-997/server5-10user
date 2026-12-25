@@ -25,6 +25,23 @@ set_output_delay -clock core -min -0.100 [all_outputs]
 set_load 3.898 [all_outputs]
 set_power_activity -input -activity 0.10 -duty 0.50
 set_power_activity -input_ports [get_ports $rst] -activity 0 -duty 1
+puts "BEFORE_REPAIR $top"
+report_worst_slack -max -digits 6
+report_worst_slack -min -digits 6
+report_tns -max -digits 5
+report_tns -min -digits 5
+puts "END_BEFORE"
+# Pre-placement experiment. No generated clocks, path exclusions or
+# multicycle exceptions. Hold buffers are a synthesis estimate, before CTS.
+initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 10 -site FreePDK45_38x28_10R_NP_162NW_34O
+set_wire_rc -layer metal3
+set_max_fanout 32 [current_design]
+repair_design -pre_placement
+report_worst_slack -max -digits 6
+report_worst_slack -min -digits 6
+repair_timing -hold -hold_margin 0.015 -max_buffer_percent 50
+report_worst_slack -max -digits 6
+report_worst_slack -min -digits 6
 check_setup -verbose > $out/coverage.rpt
 foreach mode {max min} {
     report_checks -path_delay $mode -group_path_count 3 -fields {slew cap input fanout} -digits 5 > $out/$mode.rpt
@@ -38,4 +55,5 @@ report_tns -max -digits 5
 report_tns -min -digits 5
 report_power -digits 6
 puts "END_REPORT"
+write_verilog $out/buffered.v
 report_check_types -max_slew -max_capacitance -violators > $out/electrical.rpt
