@@ -48,7 +48,7 @@ jobs:
           for block in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
             cmp "analysis/ppa/activity/$block.csv" "build/samples/$block.csv"
           done
-          test "$(find build/samples -name '*.samples' | wc -l)" -eq 12
+          test "$(find build/samples -name '*.samples' | wc -l)" -eq 16
           cd build
           sha256sum samples/*.samples packed.log > inputs.sha256
       - uses: actions/upload-artifact@v4

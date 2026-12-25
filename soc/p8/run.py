@@ -114,6 +114,7 @@ if not args.compile_only:
             blocks = ['kwt_nice_core','kwt_system_ingress','kwt_shared_sram']
             if args.gate_oracles:
                 blocks += [b+'_out' for b in blocks]
+                blocks += ['kwt_system_ingress_warm','kwt_shared_sram_warm']
             for block in blocks:
                 shutil.move(str(build/(block+'.samples')),
                             str(args.samples/(label+'-'+block+'.samples')))
