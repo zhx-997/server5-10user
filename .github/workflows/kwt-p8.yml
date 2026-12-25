@@ -2,14 +2,14 @@ name: E203 FC1 full-system regression
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/kwt-system-bus-fc1]
+    branches: [main, codex/kwt-system-bus-fc1, codex/fc1-ppa]
     paths: ['soc/p8/**', 'soc/p7/rtl/**', 'soc/p7/firmware/**', 'soc/p7/tb/**', 'v4.3/rtl/**', 'v4.3/py/**', 'v4.3/tb/**', 'v4.3/rtl.f', 'v2/vec/**']
 permissions:
   contents: read
 jobs:
   rtl:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -21,7 +21,7 @@ jobs:
             v4.3/tb
             v4.3/py
             v2/vec
-            analysis/fc1
+            analysis
       - uses: actions/checkout@v6
         with:
           repository: riscv-mcu/e203_hbirdv2
@@ -34,6 +34,8 @@ jobs:
         working-directory: soc/p8
         run: |
           mkdir -p work
+          iverilog -g2012 -s tb_mul_fc1 -o work/mul tb/tb_mul_fc1.sv rtl/kwt_mul16_pipe.sv
+          vvp work/mul
           iverilog -g2012 -s tb_ingress -o work/ingress tb/tb_ingress.sv rtl/kwt_panel_release.sv rtl/kwt_system_ingress.sv
           vvp work/ingress
           iverilog -g2012 -s tb_writer -o work/writer tb/tb_writer.sv rtl/kwt43_writer.sv
@@ -42,5 +44,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B soc/p8/run.py hbird/rtl/e203 --restore-vectors | tee soc/p8/work/fc1.log
+          python3 -B soc/p8/run.py hbird/rtl/e203 --restore-vectors --samples build/samples | tee soc/p8/work/fc1.log
           python3 analysis/fc1/compare.py soc/p8/work/fc1.log
+          python3 analysis/ppa/activity.py soc/p8/work/fc1.log build/samples
+          for block in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
+            cmp "analysis/ppa/activity/$block.csv" "build/samples/$block.csv"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fc1-activity
+          path: |
+            build/samples/*.tcl
+            build/samples/*.csv
+          retention-days: 14

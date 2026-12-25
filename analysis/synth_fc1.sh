@@ -20,7 +20,7 @@ endmodule
    input [DW/8-1:0] wem, output [DW-1:0] dout);
 endmodule
 VERILOG
-for top in kwt43_icb_master kwt_shared_sram kwt_system_ingress kwt_nice_core; do
+for top in kwt_mul16_pipe kwt43_icb_master kwt_shared_sram kwt_system_ingress kwt_nice_core; do
   params=""
   case "$top" in
     kwt_system_ingress) files="$p8/rtl/kwt_panel_release.sv $p8/rtl/$top.sv" ;;
@@ -43,6 +43,7 @@ for top in kwt43_icb_master kwt_shared_sram kwt_system_ingress kwt_nice_core; do
   echo "SYNTH_PASS $top"
   tail -100 "$out/$top.log" | grep -E 'Number of cells:|problems|kwt_sram_sim|kwt_banked_sram|cells$' || true
   case "$top" in
+    kwt_mul16_pipe) benches="tb_mul_fc1"; extra="" ;;
     kwt43_icb_master) benches="tb_icb_elastic tb_icb_turnover tb_icb_forward"; extra="" ;;
     kwt_shared_sram) benches="tb_shared"; extra="$p8/tb/kwt_banked_sram.sv" ;;
     kwt_system_ingress) benches="tb_ingress"; extra="" ;;

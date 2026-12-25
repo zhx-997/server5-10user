@@ -9,7 +9,12 @@ parser.add_argument("e203", type=Path, help="e203_hbirdv2/rtl/e203")
 parser.add_argument("--compile-only", action="store_true")
 parser.add_argument("--iverilog", action="store_true")
 parser.add_argument("--restore-vectors", action="store_true")
+parser.add_argument("--samples", type=Path, help="Capture synchronous PPA input activity (Verilator)")
 args = parser.parse_args()
+if args.samples:
+    if args.iverilog:
+        parser.error("--samples requires Verilator bind support")
+    args.samples.mkdir(parents=True, exist_ok=True)
 up = args.e203.resolve(strict=True)
 p8 = Path(__file__).resolve().parent
 p7 = p8.parent / 'p7'
@@ -45,9 +50,11 @@ for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_c
     sources.append(p7/'rtl'/name)
 for rel in (v43/'rtl.f').read_text().splitlines():
     name = Path(rel).name
-    if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv']:
+    if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv', 'kwt_mul16_pipe.sv']:
         continue
     sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
+if args.samples:
+    sources.append(p8/'tb/fc1_sample.sv')
 seen = {p.name for p in sources} | {'config.v'}
 inc = [build, p8/'tb', p7/'tb', v43/'rtl']
 for folder in ['core','general','subsys','perips','debug','mems','fab']:
@@ -92,3 +99,7 @@ if not args.compile_only:
         output.check_returncode()
         if 'SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2' not in output.stdout:
             raise RuntimeError('Incomplete SoC regression')
+        if args.samples:
+            for block in ('kwt_nice_core','kwt_system_ingress','kwt_shared_sram'):
+                shutil.move(str(build/(block+'.samples')),
+                            str(args.samples/(label+'-'+block+'.samples')))
