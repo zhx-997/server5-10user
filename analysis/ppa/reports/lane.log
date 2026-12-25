@@ -1,0 +1,47 @@
+# P8.2 | https://github.com/zhx-997/server5-10user/actions/runs/51752818838/job/159989438623
+24622595548d2a86101d5756b9aa7e8073e414debd2de966a74c9b1566cc4601  build/lane/pairs.hex
+5e3ea334109b76bff5e583a4c1daa5757fbcf2ecf0ec0605f92b57734b874c27  v4.3/rtl/kwt_mul16_pipe.sv
+   Chip area for module '\aligned': 2364.208000
+VCD info: dumpfile gate.vcd opened for output.
+LANE_CHECKED 6144
+analysis/ppa/lane/tb.sv:39: $finish called at 41006662566 (1fs)
+[INFO ODB-0227] LEF file: orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.tech.lef, created 22 layers, 27 vias
+[INFO ODB-0227] LEF file: orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.macro.mod.lef, created 135 library cells
+Annotated 5773 pin activities.
+vcd          5773
+unannotated     0
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           1.896382e-04 5.631566e-05 1.220755e-05 2.581615e-04  47.8%
+Combinational        1.375776e-04 1.067360e-04 3.709034e-05 2.814039e-04  52.2%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                3.272159e-04 1.630518e-04 4.929788e-05 5.395655e-04 100.0%
+                            60.6%        30.2%         9.1%
+
+# P8.3 | https://github.com/zhx-997/server5-10user/actions/runs/51752818838/job/159989438196
+24622595548d2a86101d5756b9aa7e8073e414debd2de966a74c9b1566cc4601  build/lane/pairs.hex
+2a2229d7f1998426c4503362253b6a7f25c253a47f05305c9104de802818e459  soc/p8/rtl/kwt_mul16_pipe.sv
+   Chip area for module '\aligned': 2287.600000
+VCD info: dumpfile gate.vcd opened for output.
+LANE_CHECKED 6144
+analysis/ppa/lane/tb.sv:39: $finish called at 41006662566 (1fs)
+[INFO ODB-0227] LEF file: orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.tech.lef, created 22 layers, 27 vias
+[INFO ODB-0227] LEF file: orfs/flow/platforms/nangate45/lef/NangateOpenCellLibrary.macro.mod.lef, created 135 library cells
+Annotated 5702 pin activities.
+vcd          5702
+unannotated     0
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           1.833194e-04 5.680123e-05 1.129764e-05 2.514182e-04  47.3%
+Combinational        1.362382e-04 1.062584e-04 3.748340e-05 2.799800e-04  52.7%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                3.195576e-04 1.630596e-04 4.878104e-05 5.313982e-04 100.0%
+                            60.1%        30.7%         9.2%

@@ -1,6 +1,8 @@
-# P8.2 开发指南
+# P8.3 开发指南
 
-[项目首页](../README.md) · [赛题边界](requirements.md) · [整机回归](https://github.com/zhx-997/server5-10user/actions/runs/51741223644/job/159952366735) · [综合与网表测试](https://github.com/zhx-997/server5-10user/actions/runs/51741223588/job/159952366823)
+[项目首页](../README.md) · [赛题边界](requirements.md) · [整机回归](https://github.com/zhx-997/server5-10user/actions/runs/51749500010/job/159978876448) · [综合与网表测试](https://github.com/zhx-997/server5-10user/actions/runs/51749500004/job/159978876563)
+
+[公开工艺复核](../analysis/ppa/README.md)给出时钟、端口预算、宏模型和功耗估算方法。新增的专用乘法器位于 `soc/p8/rtl`，通用实现留在 `v4.3/rtl`。两份源文件定义同名模块，手工编译时按目标选择一份。
 
 ## 1. 获取可复现版本
 
@@ -12,10 +14,10 @@ sudo apt-get install -y git patch python3 make g++ iverilog verilator yosys
 git clone --filter=blob:none --sparse https://github.com/zhx-997/server5-10user.git kwt
 cd kwt
 git sparse-checkout set soc/p7 soc/p8 v4.3/rtl v4.3/tb v4.3/py v2/vec analysis
-python3 analysis/fc1/compare.py
+python3 analysis/fc1/compare.py analysis/fc1/p83.log
 ```
 
-最后一条命令默认比较归档 P8.1 与 P8.2 的 24 项周期，检查层号、两次启动、每层写回数和两版传输量。加上 `--baseline analysis/fc1/p8.log` 可对照 P8。输出应包含 `PASS 24 tasks, 304,128 words`。要验证本地 RTL 修改，继续下一节。
+最后一条命令比较归档 P8.1 与 P8.3 的 24 项周期，检查层号、两次启动、每层写回数和两版传输量。加上 `--baseline analysis/fc1/p8.log` 可对照 P8。输出应包含 `PASS 24 tasks, 304,128 words`。要验证本地 RTL 修改，继续下一节。
 
 ## 2. 跑完整矩阵回归
 
@@ -26,6 +28,8 @@ git -C hbird switch --detach 9f3e34f337f5d0a1236a285871ffa2032491617a
 mkdir -p soc/p8/work
 (
   cd soc/p8
+  iverilog -g2012 -s tb_mul_fc1 -o work/mul tb/tb_mul_fc1.sv rtl/kwt_mul16_pipe.sv
+  vvp work/mul
   iverilog -g2012 -s tb_ingress -o work/ingress tb/tb_ingress.sv \
     rtl/kwt_panel_release.sv rtl/kwt_system_ingress.sv
   vvp work/ingress
@@ -56,7 +60,7 @@ SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2
 | +0x08 | 编码器层号 0–11 |
 | +0x0C、+0x10 | X、W 地址 |
 | +0x14、+0x18 | b、Y 地址 |
-| +0x1C | sx、sw、sy 分别位于最低三个半字节。sy 保留作格式校验，P8.2 按原始 F11 写回 |
+| +0x1C | sx、sw、sy 分别位于最低三个半字节。sy 保留作格式校验，P8 系列按原始 F11 写回 |
 
 | 共享 SRAM 区域 | 起始地址 | 用途 |
 |---|---|---|
@@ -100,23 +104,30 @@ SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2
 
 [单个 MAC](../v4.3/rtl/kwt43_dot.sv)在乘法器输入处将 X 最低 1 位、W 最低 3 位清零。偏置在第一个有效乘积到达时符号扩展到 40 位，按低、中、高 14 / 13 / 13 位累加。最后一项到达后另行合并进位，下一点积可以开始。图中的 RNE 表示舍入到最近值，中点取偶数。
 
+### P8.3 乘法器接口
+
+每个时钟沿都推进有效位。输入在第 1 个上升沿被接受，第 4 个上升沿后检查 `out_valid`，连续有输入时每拍一个结果。空拍只在对应位置产生气泡，先前的乘积仍继续前进。`out_last` 只随有效乘积传递。异步复位和同步 `clear` 丢弃在途乘积，数据寄存器保留旧值。下游仅在 `out_valid=1` 时消费数据。
+
+[乘法器测试](../soc/p8/tb/tb_mul_fc1.sv)分别固定六个边界值，遍历另一侧对齐后的所有取值，随后插入随机气泡、清空和复位。计数满足发出数等于检查数加丢弃数。若出现 `FC1_ALIGNMENT`，先检查上游的 X 与 W 掩码。若要支持任意 16 位乘积，请改用通用实现并重新综合。
+
 ## 5. 复现通用综合与网表检查
 
 ```bash
 bash analysis/synth_fc1.sh
 ```
 
-[脚本](../analysis/synth_fc1.sh)输出独立构建目录。Yosys 对 NICE 核、ICB 主接口、共享 SRAM 接口和入口仲裁分别执行层次检查、通用综合与 `check -assert`。NICE 核的 72 个局部 RAM 实例按黑盒保留，包括 8 个 X 存储体、32 个 W 存储体和 32 个 Y 存储体。
+[脚本](../analysis/synth_fc1.sh)输出独立构建目录。Yosys 对专用乘法器、NICE 核、ICB 主接口、共享 SRAM 接口和入口仲裁分别执行层次检查、通用综合与 `check -assert`。NICE 核的 72 个局部 RAM 实例按黑盒保留，包括 8 个 X 存储体、32 个 W 存储体和 32 个 Y 存储体。
 
 | 测试平台 | 综合后检查 |
 |---|---|
+| [tb_mul_fc1](../soc/p8/tb/tb_mul_fc1.sv) | 331,694 个有效乘积，1,277 项清空或复位丢弃，逐拍检查边界标记 |
 | [tb_icb_elastic](../soc/p8/tb/tb_icb_elastic.sv) | 2,000 次完成、2 次复位中断，即时和延迟返回、错误与反压 |
 | [tb_icb_turnover](../soc/p7/tb/tb_icb_turnover.sv) | 64 次连续传输，核对地址、数据与返回顺序 |
 | [tb_icb_forward](../soc/p8/tb/tb_icb_forward.sv) | 64 拍连续发出、下一笔命令遇阻后保持、错误应答截断 |
 | [tb_shared](../soc/p8/tb/tb_shared.sv) | 跨存储体边界、字节掩码、连续交接、7 拍停顿、越界与复位 |
 | [tb_ingress](../soc/p8/tb/tb_ingress.sv) | 进度跳号、错误应答、授权冻结、仲裁及回包归属 |
 
-[综合记录摘录](../analysis/fc1/synthesis.log)来自 Yosys 0.33 与 Icarus 通用网表仿真。完整矩阵检查在整机 RTL 上运行。P8.2 对共享 SRAM 的依赖是上升沿同步读、读结果保持、按字节写入。映射目标工艺时重点检查译码器到宏输入、宏输出到返回通路、反压反馈路径。通用逻辑单元计数和 150 MHz 换算吞吐分别用于结构检查和周期比较。
+[综合记录摘录](../analysis/fc1/p83-synthesis.log)来自 Yosys 0.33 与 Icarus 通用网表仿真。完整矩阵检查在整机 RTL 上运行。P8.2 对共享 SRAM 的依赖是上升沿同步读、读结果保持、按字节写入。映射目标工艺时重点检查译码器到宏输入、宏输出到返回通路、反压反馈路径。通用逻辑单元计数和 150 MHz 换算吞吐分别用于结构检查和周期比较。
 
 ## 6. 修改与排错
 
@@ -128,7 +139,7 @@ bash analysis/synth_fc1.sh
 | 停顿后多写一笔 | 看 cmd_valid/ready 与 rsp_valid/ready，只在握手成功时递增地址，错误应答禁止接收新请求 |
 | 更换编译环境后告警不同 | 对照 P8 和 P8.2 日志。两版 Verilator 均在上游 E203 的 ITCM、DTCM 及 QSPI 报出相同的 UNOPTFLAT 提示 |
 
-测试提交为 [3630928](https://github.com/zhx-997/server5-10user/tree/36309280af2fd3948692683838285c42f976d634)。[P7 的 UVM 环境](../soc/p7/uvm/README.md)针对寄存式主接口。P8.2 的复位测试以实际总线握手为采样点，随后检查被暂停的应答是否仍被正确保存。
+P8.3 整机与通用网表的测试提交为 [425f9d5](https://github.com/zhx-997/server5-10user/tree/425f9d5bc16bc59516420ebc49202b0893a5c47b)。[P7 的 UVM 环境](../soc/p7/uvm/README.md)针对寄存式主接口。P8.2 的复位测试以实际总线握手为采样点，随后检查被暂停的应答是否仍被正确保存。
 
 <a id="figures"></a>
 ## 7. 重绘架构图和性能曲线

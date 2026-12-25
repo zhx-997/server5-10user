@@ -1,0 +1,32 @@
+# Yosys + Icarus, selected lines. https://github.com/zhx-997/server5-10user/actions/runs/51749500004/job/159978876563
+SYNTH_PASS kwt_mul16_pipe
+   Number of cells:               1542
+   Number of cells:               1542
+FC1_MUL_PASS checked=331694 flushed=1277
+NETLIST_PASS tb_mul_fc1
+SYNTH_PASS kwt43_icb_master
+   Number of cells:                269
+   Number of cells:                269
+ICB_ELASTIC_PASS completed=2000 aborted=2 zero=1000 delayed=1001
+NETLIST_PASS tb_icb_elastic
+ICB_TURNOVER_PASS transfers=64 cycles=129
+NETLIST_PASS tb_icb_turnover
+ICB_FORWARD_PASS consecutive=64 stalled=1 error=1
+NETLIST_PASS tb_icb_forward
+SYNTH_PASS kwt_shared_sram
+   Number of cells:                 62
+   Number of cells:                 62
+SHARED_SRAM_PASS turnover=1 stall=7 mask=5 faults=2 reset=1
+NETLIST_PASS tb_shared
+SYNTH_PASS kwt_system_ingress
+   Number of cells:                377
+   Number of cells:                268
+   Number of cells:                110
+   Number of cells:                377
+P8_INGRESS_PASS
+NETLIST_PASS tb_ingress
+SYNTH_PASS kwt_nice_core
+   Number of cells:               1558
+   Number of cells:                221
+   Number of cells:             333497
+     kwt_sram_sim                   72

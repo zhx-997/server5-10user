@@ -1,0 +1,216 @@
+# p82 | OpenSTA / Nangate45 TT | selected lines, area um^2, time ns, power W
+# https://github.com/zhx-997/server5-10user/actions/runs/51747131155/job/159971305373
+PPA_BEGIN kwt_system_ingress
+   Chip area for module '\kwt_system_ingress': 365.484000
+PPA_REPORT kwt_system_ingress
+Design area 824 um^2 83% utilization.
+worst slack max 3.730150
+worst slack min 0.010895
+tns max 0.00000
+tns min 0.00000
+ACTIVITY_PINS 178 / 178
+input         178
+unannotated  2092
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           2.154751e-05 6.905339e-07 1.513011e-06 2.375105e-05  33.9%
+Combinational        1.753301e-05 9.965740e-06 1.879841e-05 4.629716e-05  66.1%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                3.908054e-05 1.065628e-05 2.031142e-05 7.004823e-05 100.0%
+END_REPORT
+BEFORE_REPAIR kwt_system_ingress
+worst slack max 3.815405
+worst slack min -0.319437
+tns max 0.00000
+tns min -14.70751
+END_BEFORE
+ELECTRICAL_ISSUES 0
+CHECK_SETUP_LINES 0
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _244_ (recovery check against rising-edge clock core)
+                                           5.11955   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _245_ (recovery check against rising-edge clock core)
+                                           5.11955   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _246_ (recovery check against rising-edge clock core)
+                                           5.11955   slack (MET)
+Startpoint: cpu_addr[13] (input port clocked by core)
+Endpoint: bus_addr[10] (output port clocked by core)
+                                           3.73015   slack (MET)
+Startpoint: cpu_addr[13] (input port clocked by core)
+Endpoint: bus_addr[11] (output port clocked by core)
+                                           3.73015   slack (MET)
+Startpoint: cpu_addr[13] (input port clocked by core)
+Endpoint: bus_addr[12] (output port clocked by core)
+                                           3.73015   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _337_ (removal check against rising-edge clock core)
+                                           0.03121   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _338_ (removal check against rising-edge clock core)
+                                           0.03121   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _340_ (removal check against rising-edge clock core)
+                                           0.03121   slack (MET)
+Startpoint: _245_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: cpu_rsp (output port clocked by core)
+                                           0.01089   slack (MET)
+Startpoint: bus_err (input port clocked by core)
+Endpoint: cpu_err (output port clocked by core)
+                                           0.01282   slack (MET)
+Startpoint: bus_err (input port clocked by core)
+Endpoint: host_err (output port clocked by core)
+                                           0.01282   slack (MET)
+   Chip area for module '\kwt_system_ingress': 365.484000
+PPA_END kwt_system_ingress
+PPA_BEGIN kwt_shared_sram
+     fakeram45_1024x32             128
+     fakeram45_1024x32             128
+     fakeram45_1024x32             128
+   Chip area for module '\kwt_shared_sram': 4491.676000
+PPA_REPORT kwt_shared_sram
+Design area 2110189 um^2 35% utilization.
+worst slack max 3.959694
+worst slack min 0.011149
+tns max 0.00000
+tns min 0.00000
+ACTIVITY_PINS 72 / 72
+input          72
+unannotated 33419
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           1.301242e-05 2.949465e-07 7.980403e-07 1.410540e-05   0.0%
+Combinational        1.059962e-03 1.509266e-03 4.009408e-04 2.970169e-03   1.2%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                1.370356e-01 6.150654e-05 1.021013e-01 2.391984e-01  98.8%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                1.381090e-01 1.571067e-03 1.025019e-01 2.421819e-01 100.0%
+END_REPORT
+BEFORE_REPAIR kwt_shared_sram
+worst slack max 3.584238
+worst slack min -0.319437
+tns max 0.00000
+tns min -475.04706
+END_BEFORE
+ELECTRICAL_ISSUES 0
+CHECK_SETUP_LINES 0
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3589_ (recovery check against rising-edge clock core)
+                                           5.18876   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3590_ (recovery check against rising-edge clock core)
+                                           5.18876   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3591_ (recovery check against rising-edge clock core)
+                                           5.18876   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: rsp_rdata[0] (output port clocked by core)
+                                           3.95969   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: rsp_rdata[10] (output port clocked by core)
+                                           3.95969   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: rsp_rdata[11] (output port clocked by core)
+                                           3.95969   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3589_ (removal check against rising-edge clock core)
+                                           0.03549   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3590_ (removal check against rising-edge clock core)
+                                           0.03549   slack (MET)
+Startpoint: rst_n (input port clocked by core)
+Endpoint: _3591_ (removal check against rising-edge clock core)
+                                           0.03549   slack (MET)
+Startpoint: _3591_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: rsp_valid (output port clocked by core)
+                                           0.01115   slack (MET)
+Startpoint: _3591_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: cmd_ready (output port clocked by core)
+                                           0.01198   slack (MET)
+Startpoint: _3589_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: rsp_rdata[30] (output port clocked by core)
+                                           0.01506   slack (MET)
+   Chip area for module '\kwt_shared_sram': 4491.676000
+PPA_END kwt_shared_sram
+PPA_BEGIN kwt_nice_core
+     fakeram45_1024x32               8
+     fakeram45_128x32               64
+     fakeram45_1024x32               8
+     fakeram45_128x32               64
+   Chip area for module '\kwt_nice_core': 704949.210001
+PPA_REPORT kwt_nice_core
+Design area 1109536 um^2 37% utilization.
+worst slack max 1.562368
+worst slack min 0.010236
+tns max 0.00000
+tns min 0.00000
+ACTIVITY_PINS 134 / 134
+input         134
+unannotated 1638819
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           7.484540e-02 1.610778e-03 4.478952e-03 8.093513e-02  39.3%
+Combinational        2.704066e-02 2.479633e-02 1.207426e-02 6.391126e-02  31.0%
+Clock                1.028117e-03 6.377692e-04 2.134454e-05 1.687231e-03   0.8%
+Macro                4.198347e-02 2.713614e-05 1.748635e-02 5.949695e-02  28.9%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                1.448514e-01 2.707224e-02 3.404187e-02 2.059655e-01 100.0%
+END_REPORT
+BEFORE_REPAIR kwt_nice_core
+worst slack max 1.513738
+worst slack min -0.319437
+tns max 0.00000
+tns min -858.31549
+END_BEFORE
+ELECTRICAL_ISSUES 0
+CHECK_SETUP_LINES 0
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _847050_ (recovery check against rising-edge clock core')
+                                           2.01218   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _847051_ (recovery check against rising-edge clock core')
+                                           2.01218   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _847316_ (recovery check against rising-edge clock core')
+                                           2.01218   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _864983_ (rising edge-triggered flip-flop clocked by core')
+                                           1.56237   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _864984_ (rising edge-triggered flip-flop clocked by core')
+                                           1.56237   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _864985_ (rising edge-triggered flip-flop clocked by core')
+                                           1.56237   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _813904_ (removal check against rising-edge clock core)
+                                           0.03803   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _813905_ (removal check against rising-edge clock core)
+                                           0.03803   slack (MET)
+Startpoint: nice_rst_n (input port clocked by core)
+Endpoint: _813906_ (removal check against rising-edge clock core)
+                                           0.03803   slack (MET)
+Startpoint: _444535_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: _444536_ (rising edge-triggered flip-flop clocked by core)
+                                           0.01024   slack (MET)
+Startpoint: _444536_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: _444537_ (rising edge-triggered flip-flop clocked by core)
+                                           0.01024   slack (MET)
+Startpoint: _444537_ (rising edge-triggered flip-flop clocked by core)
+Endpoint: _444538_ (rising edge-triggered flip-flop clocked by core)
+                                           0.01024   slack (MET)
+   Chip area for module '\kwt_nice_core': 704949.210001
+PPA_END kwt_nice_core
