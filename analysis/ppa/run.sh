@@ -49,6 +49,8 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
     { tail -70 "$RUN/sta.log"; exit 1; }
   awk '/^PPA_REPORT/{p=1}p{print}/^END_REPORT/{p=0}' "$RUN/sta.log" | tee "$RUN/summary.rpt"
   awk '/^BEFORE_REPAIR/{p=1}p{print}/^END_BEFORE/{p=0}' "$RUN/sta.log"
+  echo "ELECTRICAL_ISSUES $(awk '/VIOLATED/{n++}END{print n+0}' "$RUN/electrical.rpt")"
+  echo "CHECK_SETUP_LINES $(wc -l < "$RUN/coverage.rpt")"
   head -8 "$RUN/coverage.rpt"
   head -12 "$RUN/electrical.rpt"
   for mode in max min; do
@@ -57,3 +59,4 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
   grep 'Chip area' "$RUN/synthesis.log" | tail -1
   echo "PPA_END $top"
 done
+python3 analysis/ppa/check.py "$out" | tee "$out/metrics.rpt"

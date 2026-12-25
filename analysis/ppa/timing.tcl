@@ -37,7 +37,7 @@ initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 10 -site FreePD
 set_wire_rc -layer metal3
 set_max_fanout 32 [current_design]
 # Keep the combinational arbiter's port-to-port paths controllable.
-if {$top eq "kwt_system_ingress"} {
+if {$top ne "kwt_nice_core"} {
     buffer_ports -inputs
     buffer_ports -outputs
 }
@@ -47,6 +47,10 @@ report_worst_slack -min -digits 6
 repair_timing -hold -hold_margin 0.010 -max_buffer_percent 95
 report_worst_slack -max -digits 6
 report_worst_slack -min -digits 6
+if {$top eq "kwt_shared_sram"} {
+    repair_design -pre_placement -slew_margin 10 -cap_margin 10
+    repair_timing -hold -hold_margin 0.010 -max_buffer_percent 95
+}
 check_setup -verbose > $out/coverage.rpt
 foreach mode {max min} {
     report_checks -path_delay $mode -group_path_count 3 -fields {slew cap input fanout} -digits 5 > $out/$mode.rpt
@@ -58,7 +62,8 @@ report_worst_slack -max -digits 6
 report_worst_slack -min -digits 6
 report_tns -max -digits 5
 report_tns -min -digits 5
+source analysis/ppa/annotate.tcl
 report_power -digits 6
 puts "END_REPORT"
 write_verilog $out/buffered.v
-report_check_types -max_slew -max_capacitance -violators > $out/electrical.rpt
+report_check_types -max_slew -max_capacitance -max_fanout -violators > $out/electrical.rpt

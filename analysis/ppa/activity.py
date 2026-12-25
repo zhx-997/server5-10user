@@ -1,4 +1,6 @@
 import argparse
+import csv
+import itertools
 from pathlib import Path
 from runpy import run_path
 
@@ -42,7 +44,6 @@ def summarize(path, block, fields, tasks):
     ones, flips, cycles = [0]*width,[0]*width,0
     for label in ("worst","base"):
         with (path/f"{label}-{block}.samples").open("rb") as src:
-            import itertools
             groups = itertools.groupby(src, key=lambda row:int(row.split(maxsplit=1)[0]))
             for layer, length in enumerate(tasks[label][0]):
                 idx, stream = next(groups)
@@ -56,6 +57,10 @@ def summarize(path, block, fields, tasks):
                 raise ValueError("extra layer")
     if not any(flips) or ones[-1]!=cycles:
         raise ValueError(f"invalid activity {block}")
+    with (path/f"{block}.csv").open("w",newline="") as stream:
+        writer=csv.writer(stream,lineterminator="\n")
+        writer.writerow(("port","cycles","high","edges"))
+        writer.writerows((n,cycles,h,e) for n,h,e in zip(names,ones,flips))
     with (path/f"{block}.tcl").open("w") as out:
         print(f"# {block} samples={cycles} tasks=24 ports={width}",file=out)
         for name,high,edges in zip(names,ones,flips):
