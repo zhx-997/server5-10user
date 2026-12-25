@@ -1,0 +1,292 @@
+--- a/kwt_e203_soc_top.v
++++ b/kwt_e203_soc_top.v
+@@ -19,13 +19,6 @@
+ `include "e203_defines.v"
+ module kwt_e203_soc_top(
+   output sys_clk, sys_rst_n,
+-  input load_cmd_valid, load_cmd_read,
+-  output load_cmd_ready,
+-  input [31:0] load_cmd_addr, load_cmd_wdata,
+-  input [3:0] load_cmd_wmask,
+-  output load_rsp_valid, load_rsp_err,
+-  input load_rsp_ready,
+-  output [31:0] load_rsp_rdata,
+   input itcm_cmd_valid, itcm_cmd_read,
+   output itcm_cmd_ready,
+   input [17:0] itcm_cmd_addr,
+@@ -103,9 +96,9 @@
+   output io_pads_aon_pmu_vddpaden_o_oval 
+ );
+ 
+-  assign sys_clk = hfextclk;
+ 
+ 
++
+  
+  wire sysper_icb_cmd_valid;
+  wire sysper_icb_cmd_ready;
+@@ -145,58 +138,15 @@
+    else external_reset_release_n <= external_reset_sync[`E203_ASYNC_FF_LEVELS+1];
+  end
+  assign sys_rst_n = external_reset_release_n;
+- wire itcm_ready_internal, load_ready_internal;
++ wire itcm_ready_internal;
+  assign itcm_cmd_ready = sys_rst_n & itcm_ready_internal;
+- assign load_cmd_ready = sys_rst_n & load_ready_internal;
+-
+- wire mem_cmd_valid, mem_cmd_ready, mem_cmd_read;
+- wire [31:0] mem_cmd_addr, mem_cmd_wdata, mem_rsp_rdata;
+- wire [3:0] mem_cmd_wmask;
+- wire mem_rsp_valid, mem_rsp_ready, mem_rsp_err;
+- // 在仲裁前等待已提交的权重，避免等待中的读占用装载器所需的端口。
+- wire panel_blocked, sysmem_grant;
+- kwt_panel_release u_release (
+-   .clk(sys_clk), .rst_n(shared_rst_n),
+-   .load_fire(load_cmd_valid && load_cmd_ready), .load_read(load_cmd_read),
+-   .load_addr(load_cmd_addr), .load_data(load_cmd_wdata), .load_mask(load_cmd_wmask),
+-   .ack(load_rsp_valid && load_rsp_ready), .err(load_rsp_err),
+-   .read_request(sysmem_icb_cmd_read), .address(sysmem_icb_cmd_addr),
+-   .blocked(panel_blocked)
+- );
+- assign sysmem_icb_cmd_ready = sysmem_grant && !panel_blocked;
+- sirv_gnrl_icb_arbt #(.AW(32), .DW(32), .USR_W(1), .ARBT_NUM(2),
+-   .ARBT_PTR_W(1), .FIFO_OUTS_NUM(1), .ALLOW_0CYCL_RSP(0)) u_shared_arbiter (
+-   .i_bus_icb_cmd_valid({load_cmd_valid & sys_rst_n,sysmem_icb_cmd_valid & !panel_blocked}),
+-   .i_bus_icb_cmd_ready({load_ready_internal,sysmem_grant}),
+-   .i_bus_icb_cmd_read({load_cmd_read,sysmem_icb_cmd_read}),
+-   .i_bus_icb_cmd_addr({load_cmd_addr,sysmem_icb_cmd_addr}),
+-   .i_bus_icb_cmd_wdata({load_cmd_wdata,sysmem_icb_cmd_wdata}),
+-   .i_bus_icb_cmd_wmask({load_cmd_wmask,sysmem_icb_cmd_wmask}),
+-   .i_bus_icb_cmd_burst(4'b0), .i_bus_icb_cmd_beat(4'b0),
+-   .i_bus_icb_cmd_lock(2'b0), .i_bus_icb_cmd_excl(2'b0),
+-   .i_bus_icb_cmd_size(4'b1010), .i_bus_icb_cmd_usr(2'b0),
+-   .i_bus_icb_rsp_valid({load_rsp_valid,sysmem_icb_rsp_valid}),
+-   .i_bus_icb_rsp_ready({load_rsp_ready,sysmem_icb_rsp_ready}),
+-   .i_bus_icb_rsp_err({load_rsp_err,sysmem_icb_rsp_err}),
+-   .i_bus_icb_rsp_rdata({load_rsp_rdata,sysmem_icb_rsp_rdata}),
+-   .i_bus_icb_rsp_excl_ok(), .i_bus_icb_rsp_usr(),
+-   .o_icb_cmd_valid(mem_cmd_valid), .o_icb_cmd_ready(mem_cmd_ready),
+-   .o_icb_cmd_read(mem_cmd_read), .o_icb_cmd_addr(mem_cmd_addr),
+-   .o_icb_cmd_wdata(mem_cmd_wdata), .o_icb_cmd_wmask(mem_cmd_wmask),
+-   .o_icb_cmd_burst(), .o_icb_cmd_beat(), .o_icb_cmd_lock(),
+-   .o_icb_cmd_excl(), .o_icb_cmd_size(), .o_icb_cmd_usr(),
+-   .o_icb_rsp_valid(mem_rsp_valid), .o_icb_rsp_ready(mem_rsp_ready),
+-   .o_icb_rsp_err(mem_rsp_err), .o_icb_rsp_excl_ok(1'b0),
+-   .o_icb_rsp_rdata(mem_rsp_rdata), .o_icb_rsp_usr(1'b0),
+-   .clk(sys_clk), .rst_n(shared_rst_n)
+- );
+  kwt_shared_sram u_shared_sram (
+    .clk(sys_clk), .rst_n(shared_rst_n),
+-   .cmd_valid(mem_cmd_valid), .cmd_ready(mem_cmd_ready),
+-   .cmd_read(mem_cmd_read), .cmd_addr(mem_cmd_addr),
+-   .cmd_wdata(mem_cmd_wdata), .cmd_wmask(mem_cmd_wmask),
+-   .rsp_valid(mem_rsp_valid), .rsp_ready(mem_rsp_ready),
+-   .rsp_rdata(mem_rsp_rdata), .rsp_err(mem_rsp_err)
++   .cmd_valid(sysmem_icb_cmd_valid), .cmd_ready(sysmem_icb_cmd_ready),
++   .cmd_read(sysmem_icb_cmd_read), .cmd_addr(sysmem_icb_cmd_addr),
++   .cmd_wdata(sysmem_icb_cmd_wdata), .cmd_wmask(sysmem_icb_cmd_wmask),
++   .rsp_valid(sysmem_icb_rsp_valid), .rsp_ready(sysmem_icb_rsp_ready),
++   .rsp_rdata(sysmem_icb_rsp_rdata), .rsp_err(sysmem_icb_rsp_err)
+  );
+ 
+  e203_subsys_top u_e203_subsys_top(
+--- a/kwt43_core.sv
++++ b/kwt43_core.sv
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // 双缓冲计算与数据搬运保持 P7 调度；结果 SRAM 增加复位输入。
+ module kwt43_core #(parameter [31:0] MEM_BASE=0,MEM_BYTES=0,parameter PACK_LOW_FIRST=1)(
++  input wire scrub,input wire [9:0] scrub_addr,
+   input wire clk,rst_n,task_valid,output wire task_ready,
+   input wire [31:0] task_x,task_w,task_b,task_y,input wire [3:0] task_layer,
+   input wire [11:0] task_scales,output wire done_valid,input wire done_ready,
+@@ -23,13 +24,12 @@
+   wire [1:0] rd_error,wr_error,w_quad;
+   wire [4:0] x_block;
+   wire [5:0] value_k;
+-  wire [63:0] values,loaded_keys;
++  wire [63:0] values;
+   wire [3:0] bias_index;
+   wire [31:0] bias_data,read_addr,write_addr,write_data;
+   wire [6:0] y_rd_row;
+   wire [255:0] y_vector;
+   reg [511:0] biases[0:1];
+-  reg [63:0] y_keys[0:1],w_keys[0:1];
+   wire dma_done=rd_done||wr_done;
+   wire [1:0] dma_error=dma_write?wr_error:rd_error;
+   wire dma_failed=dma_done && dma_error!=0;
+@@ -54,9 +54,9 @@
+     .xb(xb),.wb(wb),.bb(bb),.done(rd_done),.error(rd_error),.mem_valid(rv),.addr(read_addr),.mem_ready(mem_ready&&!dma_write),
+     .ret_valid(ret_valid&&!dma_write),.ret_err(ret_err),.ret_data(ret_rdata),.ret_ready(rr),
+     .x_write(x_write),.w_write(w_write),.b_write(b_write),.x_block(x_block),.value_k(value_k),.w_quad(w_quad),
+-    .values(values),.bias_index(bias_index),.bias_data(bias_data),.output_keys(loaded_keys));
++    .values(values),.bias_index(bias_index),.bias_data(bias_data),.output_keys());
+   kwt43_writer #(.PACK_LOW_FIRST(PACK_LOW_FIRST)) writer(.clk(clk),.rst_n(rst_n),
+-    .start(dma_start&&write_job),.group_index(dma_group),.sy(scales[11:8]),.keys(y_keys[dma_group[0]]),.yb(yb),
++    .start(dma_start&&write_job),.group_index(dma_group),.yb(yb),
+     .done(wr_done),.error(wr_error),.mem_valid(wv),.addr(write_addr),.wdata(write_data),.mem_ready(mem_ready&&dma_write),
+     .ret_valid(ret_valid&&dma_write),.ret_err(ret_err),.ret_ready(wr),
+     .y_read(y_read),.y_addr(y_rd_row),.y_vector(y_vector));
+@@ -71,16 +71,15 @@
+ `endif
+   wire w_rv=w_valid[group_n[0]];
+   wire compute_clear=state==IDLE||state==COMPLETE||dma_failed;
+-  kwt43_xram xbuffer(.clk(clk),.rst_n(rst_n),.wr_en(x_write),.wr_block(x_block),.wr_k(value_k),
++  kwt43_xram xbuffer(.scrub(scrub),.scrub_addr(scrub_addr),.clk(clk),.rst_n(rst_n),.wr_en(x_write),.wr_block(x_block),.wr_k(value_k),
+     .wr_data(values),.rd_en(operand_read),.rd_tile(tile),.rd_k(k),.rd_valid(x_rv),.rd_data(xs));
+   genvar p;
+   generate for(p=0;p<2;p=p+1)begin: pages
+-    kwt43_wram weights(.clk(clk),.rst_n(rst_n),.wr_en(w_write&&dma_page==p),.wr_quad(w_quad),.wr_k(value_k),
++    kwt43_wram weights(.scrub(scrub),.scrub_addr(scrub_addr),.clk(clk),.rst_n(rst_n),.wr_en(w_write&&dma_page==p),.wr_quad(w_quad),.wr_k(value_k),
+       .wr_data(values),.rd_en(operand_read&&group_n[0]==p),.rd_k(k),.rd_valid(w_valid[p]),.rd_data(wq[p]));
+     always @(posedge clk)begin
+-      if(b_write&&dma_page==p)biases[p][bias_index*32+:32]<=bias_data;
+-      if(rd_done&&dma_page==p)w_keys[p]<=loaded_keys;
+-      if(state==BEGIN_TILE&&group_n[0]==p)y_keys[p]<=w_keys[p];
++      if(scrub)biases[p]<=0;
++      else if(b_write&&dma_page==p)biases[p][bias_index*32+:32]<=bias_data;
+     end
+   end endgenerate
+   kwt43_compute compute(.clk(clk),.rst_n(rst_n),.start(state==BEGIN_TILE),.clear(compute_clear),
+@@ -90,7 +89,7 @@
+     ,.acc(mac_acc)
+ `endif
+   );
+-  kwt43_yram outputs(.clk(clk),.rst_n(rst_n),.wr_en(result_commit),.wr_page(group_n[0]),.wr_row(row_m),.wr_data(result_y),
++  kwt43_yram outputs(.scrub(scrub),.scrub_addr(scrub_addr),.clk(clk),.rst_n(rst_n),.wr_en(result_commit),.wr_page(group_n[0]),.wr_row(row_m),.wr_data(result_y),
+     .rd_en(y_read),.rd_page(dma_page),.rd_row(y_rd_row),.rd_data(y_vector));
+   function automatic [4:0] pop16(input [15:0] bits);
+     integer i;begin pop16=0;for(i=0;i<16;i=i+1)pop16=pop16+bits[i];end
+--- a/kwt43_xram.sv
++++ b/kwt43_xram.sv
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // 八个条带分别保存输入行；每个写入节拍更新四个条带，填充行 99 不写入。
+ module kwt43_xram(
++  input wire scrub,input wire [9:0] scrub_addr,
+   input wire clk,rst_n,wr_en,input wire [4:0] wr_block,input wire [5:0] wr_k,
+   input wire [63:0] wr_data,input wire rd_en,input wire [3:0] rd_tile,input wire [5:0] rd_k,
+   output reg rd_valid,output wire [127:0] rd_data
+@@ -21,8 +22,8 @@
+       if(rst_n&&(write_this||rd_en))request_address<=address;
+       if(rst_n&&write_this)request_data<=wr_data[16*(s%4)+:16];
+     end
+-    kwt_sp_ram #(.AW(10)) ram(.clk(clk),.en(request_enable),.we(request_write),
+-      .addr(request_address),.wdata(request_data),.rdata(rd_data[16*s+:16]));
++    kwt_sp_ram #(.AW(10)) ram(.clk(clk),.en(scrub||request_enable),.we(scrub||request_write),
++      .addr(scrub?scrub_addr:request_address),.wdata(scrub?16'b0:request_data),.rdata(rd_data[16*s+:16]));
+   end endgenerate
+   reg read_sampled;
+   always @(negedge clk or negedge rst_n)
+--- a/kwt43_wram.sv
++++ b/kwt43_wram.sv
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // 每页保存十六列，每个写入节拍更新其中四列。
+ module kwt43_wram(
++  input wire scrub,input wire [9:0] scrub_addr,
+   input wire clk,rst_n,wr_en,input wire [1:0] wr_quad,input wire [5:0] wr_k,
+   input wire [63:0] wr_data,input wire rd_en,input wire [5:0] rd_k,
+   output reg rd_valid,output wire [255:0] rd_data
+@@ -21,8 +22,8 @@
+       if(rst_n&&(write_this||rd_en))request_address<=address;
+       if(rst_n&&write_this)request_data<=wr_data[16*(l%4)+:16];
+     end
+-    kwt_sp_ram #(.AW(7)) ram(.clk(clk),.en(request_enable),.we(request_write),
+-      .addr(request_address),.wdata(request_data),.rdata(rd_data[16*l+:16]));
++    kwt_sp_ram #(.AW(7)) ram(.clk(clk),.en(scrub||request_enable),.we(scrub||request_write),
++      .addr(scrub?scrub_addr[6:0]:request_address),.wdata(scrub?16'b0:request_data),.rdata(rd_data[16*l+:16]));
+   end endgenerate
+   reg read_sampled;
+   always @(negedge clk or negedge rst_n)
+--- a/kwt43_yram.sv
++++ b/kwt43_yram.sv
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: MIT
+ // 两页结果存储器的请求在下降沿固定，读页选择与实际 SRAM 采样对齐。
+ module kwt43_yram(
++  input wire scrub,input wire [9:0] scrub_addr,
+   input wire clk,rst_n,wr_en,wr_page,input wire [6:0] wr_row,input wire [255:0] wr_data,
+   input wire rd_en,rd_page,input wire [6:0] rd_row,output wire [255:0] rd_data
+ );
+@@ -26,8 +27,8 @@
+         if(rst_n&&(write_this||read_this))request_address<=write_this?wr_row:rd_row;
+         if(rst_n&&write_this)request_data<=wr_data[16*l+:16];
+       end
+-      kwt_sp_ram #(.AW(7)) ram(.clk(clk),.en(request_enable),.we(request_write),
+-        .addr(request_address),.wdata(request_data),.rdata(q[p][16*l+:16]));
++      kwt_sp_ram #(.AW(7)) ram(.clk(clk),.en(scrub||request_enable),.we(scrub||request_write),
++        .addr(scrub?scrub_addr[6:0]:request_address),.wdata(scrub?16'b0:request_data),.rdata(q[p][16*l+:16]));
+     end
+   end endgenerate
+   assign rd_data=q[selected];
+--- a/kwt_nice_core.sv
++++ b/kwt_nice_core.sv
+@@ -19,16 +19,23 @@
+   input wire [31:0] nice_icb_rsp_rdata, input wire nice_icb_rsp_err
+ );
+   localparam [2:0] IDLE=0,FETCH=1,FETCH_WAIT=2,VALIDATE=3,START=4,RUN=5,RESPONSE=6;
++  localparam [2:0] DMA=7;
+   reg [2:0] state,word_index;
++  wire d_valid,d_read,d_done,scrub;
++  wire [9:0] scrub_addr;
++  wire [31:0] d_addr,d_data,d_status;
++  wire route_dma=state==DMA;
++  wire dma_op=nice_req_inst[31:25]>=7'h41 && nice_req_inst[31:25]<=7'h44 &&
++      nice_req_inst[6:0]==7'h7b && nice_req_inst[14:12]==6 && nice_req_inst[24:20]==0;
+   reg [31:0] descriptor,words[0:7];
+   wire c_valid,c_ready,c_done,c_ret_ready,c_mem_valid,c_mem_ready,c_mem_read;
+   wire [31:0] c_status,c_sat,c_cycles,c_mem_addr,c_mem_wdata;
+   wire master_ready,master_ret_valid,master_ret_err,master_idle;
+   wire [31:0] master_rdata;
+   wire route_core=(state==RUN);
+-  wire master_req_valid=route_core?c_mem_valid:(state==FETCH);
+-  wire master_ret_ready=route_core?c_ret_ready:(state==FETCH_WAIT);
+-  wire [31:0] master_addr=route_core?c_mem_addr:(descriptor+{27'b0,word_index,2'b0});
++  wire master_req_valid=route_dma?d_valid:route_core?c_mem_valid:(state==FETCH);
++  wire master_ret_ready=route_dma?1'b1:route_core?c_ret_ready:(state==FETCH_WAIT);
++  wire [31:0] master_addr=route_dma?d_addr:route_core?c_mem_addr:(descriptor+{27'b0,word_index,2'b0});
+   assign c_mem_ready=route_core&&master_ready;
+   assign c_valid=(state==START);
+   assign nice_req_ready=nice_rst_n&&state==IDLE;
+@@ -48,7 +55,12 @@
+         ({1'b0,base}<({1'b0,descriptor}+33'd32));end
+   endfunction
+ 
+-  kwt43_core #(.MEM_BASE(MEM_BASE),.MEM_BYTES(MEM_BYTES),.PACK_LOW_FIRST(PACK_LOW_FIRST)) core(.clk(nice_clk),.rst_n(nice_rst_n),
++  gpio72_dma loader(.clk(nice_clk),.rst_n(nice_rst_n),
++    .start(nice_req_valid && nice_req_ready && dma_op),.command(nice_req_inst[31:25]),
++    .req_valid(d_valid),.req_ready(route_dma && master_ready),.rd(d_read),.addr(d_addr),.data(d_data),
++    .ret_valid(route_dma && master_ret_valid),.ret_err(master_ret_err),.rdata(master_rdata),
++    .done(d_done),.status(d_status),.scrub(scrub),.scrub_addr(scrub_addr));
++  kwt43_core #(.MEM_BASE(MEM_BASE),.MEM_BYTES(MEM_BYTES),.PACK_LOW_FIRST(PACK_LOW_FIRST)) core(.scrub(scrub),.scrub_addr(scrub_addr),.clk(nice_clk),.rst_n(nice_rst_n),
+     .task_valid(c_valid),.task_ready(c_ready),.task_x(words[3]),.task_w(words[4]),
+     .task_b(words[5]),.task_y(words[6]),.task_layer(words[2][3:0]),.task_scales(words[7][11:0]),
+     .done_valid(c_done),.done_ready(state==RUN),.status(c_status),.sat_count(c_sat),
+@@ -58,7 +70,7 @@
+     .ret_rdata(master_rdata),.ret_err(master_ret_err));
+   kwt43_icb_master master(.clk(nice_clk),.rst_n(nice_rst_n),
+     .req_valid(master_req_valid),.req_ready(master_ready),.req_addr(master_addr),
+-    .req_wdata(route_core?c_mem_wdata:32'b0),.req_read(route_core?c_mem_read:1'b1),
++    .req_wdata(route_dma?d_data:route_core?c_mem_wdata:32'b0),.req_read(route_dma?d_read:route_core?c_mem_read:1'b1),
+     .ret_valid(master_ret_valid),.ret_ready(master_ret_ready),.ret_rdata(master_rdata),
+     .ret_err(master_ret_err),.cmd_valid(nice_icb_cmd_valid),.cmd_ready(nice_icb_cmd_ready),
+     .cmd_addr(nice_icb_cmd_addr),.cmd_wdata(nice_icb_cmd_wdata),.cmd_read(nice_icb_cmd_read),
+@@ -72,7 +84,8 @@
+     end else case(state)
+       IDLE: if(nice_req_valid) begin
+         nice_rsp_rdat<=0;nice_rsp_err<=0;descriptor<=nice_req_rs1;word_index<=0;
+-        if(nice_req_inst[6:0]!=7'h7b || nice_req_inst[31:25]!=7'h40 ||
++        if(dma_op) state<=DMA;
++        else if(nice_req_inst[6:0]!=7'h7b || nice_req_inst[31:25]!=7'h40 ||
+            nice_req_inst[14:12]!=3'b110 || nice_req_inst[24:20]!=0) begin
+           nice_rsp_rdat<=32'h10;nice_rsp_err<=1;state<=RESPONSE;
+         end else if(!in_region(nice_req_rs1,32)) begin
+@@ -98,6 +111,7 @@
+       end else state<=START;
+       START: if(c_ready) state<=RUN;
+       RUN: if(c_done) begin nice_rsp_rdat<=c_status;nice_rsp_err<=c_status!=0;state<=RESPONSE;end
++      DMA: if(d_done) begin nice_rsp_rdat<=d_status; state<=RESPONSE; end
+       RESPONSE: if(nice_rsp_ready) state<=IDLE;
+       default: begin nice_rsp_rdat<=32'hff;nice_rsp_err<=1;state<=RESPONSE;end
+     endcase

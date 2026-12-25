@@ -1,0 +1,75 @@
+name: GPIO72 full-system test
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fc1-gpio72]
+    paths: ['soc/gpio72/**','.github/workflows/gpio72.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/gpio72
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            v4.3/tb
+            v4.3/py
+            v2/vec
+            analysis
+      - uses: actions/checkout@v6
+        with:
+          repository: riscv-mcu/e203_hbirdv2
+          ref: 9f3e34f337f5d0a1236a285871ffa2032491617a
+          path: hbird
+          persist-credentials: false
+          sparse-checkout: rtl/e203
+      - run: sudo apt-get update -qq && sudo apt-get install -y verilator gcc-riscv64-unknown-elf
+      - name: Build firmware and E203
+        run: |
+          set -euo pipefail
+          python3 -B v4.3/py/scalar_vectors.py > vectors.log &
+          vpid=$!
+          python3 -B soc/gpio72/build.py hbird/rtl/e203 > compile.log 2>&1 || { tail -80 compile.log; exit 1; }
+          wait "$vpid"
+          tail -3 vectors.log
+          mkdir -p build/run
+          cp build/gpio72/{fw.hex,sim} build/run/
+          cp -r v4.3/vec/streams/{worst,base} build/run/
+      - name: Boot and check first transfer
+        working-directory: build/run
+        run: |
+          set -euo pipefail
+          ./sim +VEC=worst +FW=fw.hex +MODE=1 +PERIOD=15 +FIRST=0 +LAYERS=1 +PROBE | tee probe.log
+          awk '/^CADENCE /{print $2}' probe.log > period
+          test -s period
+          ./sim +VEC=worst +FW=fw.hex +MODE=0 +PERIOD=0 +FIRST=0 +LAYERS=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpio72-sim
+          path: build/run/
+          retention-days: 2
+  matrix:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [0,1,2]
+        suite: [worst,base]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gpio72-sim
+      - name: Measure
+        run: |
+          set -euo pipefail
+          chmod +x sim
+          ./sim +VEC=${{ matrix.suite }} +FW=fw.hex +MODE=${{ matrix.mode }} +PERIOD="$(cat period)" +FIRST=0 +LAYERS=12
