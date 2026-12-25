@@ -1,0 +1,102 @@
+# Excerpts from https://github.com/zhx-997/server5-10user/actions/runs/51776947764
+# RTL and firmware 614694618b995d93ff4d008274d6f79a7168871b
+# build job=160067189410
+UPSTREAM core/e203_ifu.v
+UPSTREAM core/e203_ifu_ift2icb.v
+UPSTREAM core/e203_lsu_ctrl.v
+UPSTREAM core/e203_itcm_ctrl.v
+UPSTREAM general/sirv_sram_icb_ctrl.v
+UPSTREAM subsys/e203_subsys_main.v
+UPSTREAM subsys/e203_subsys_mems.v
+UPSTREAM subsys/e203_subsys_perips.v
+UPSTREAM perips/apb_gpio/apb_gpio.v
+CADENCE 13
+# negative job=160067873667
+BAD_CHECK_REJECTED
+BEGIN worst 0 job=160067873729
+GPIO_TASK layer=0 mode=0 words=6013 acks=6013 reads=6021 writes=12672 load=120288 dispatch=72 compute=112346 cycles=232706
+GPIO_TASK layer=1 mode=0 words=5872 acks=5872 reads=5880 writes=12672 load=117468 dispatch=72 compute=111490 cycles=229030
+GPIO_TASK layer=2 mode=0 words=6252 acks=6252 reads=6260 writes=12672 load=125068 dispatch=72 compute=113783 cycles=238923
+GPIO_TASK layer=3 mode=0 words=6309 acks=6309 reads=6317 writes=12672 load=126208 dispatch=72 compute=114120 cycles=240400
+GPIO_TASK layer=4 mode=0 words=5961 acks=5961 reads=5969 writes=12672 load=119248 dispatch=72 compute=112041 cycles=231361
+GPIO_TASK layer=5 mode=0 words=5765 acks=5765 reads=5773 writes=12672 load=115328 dispatch=72 compute=110854 cycles=226254
+GPIO_TASK layer=6 mode=0 words=5886 acks=5886 reads=5894 writes=12672 load=117748 dispatch=72 compute=111598 cycles=229418
+GPIO_TASK layer=7 mode=0 words=6355 acks=6355 reads=6363 writes=12672 load=127128 dispatch=72 compute=114402 cycles=241602
+GPIO_TASK layer=8 mode=0 words=6376 acks=6376 reads=6384 writes=12672 load=127548 dispatch=72 compute=114524 cycles=242144
+GPIO_TASK layer=9 mode=0 words=6495 acks=6495 reads=6503 writes=12672 load=129928 dispatch=72 compute=115236 cycles=245236
+GPIO_TASK layer=10 mode=0 words=6896 acks=6896 reads=6904 writes=12672 load=137948 dispatch=72 compute=117644 cycles=255664
+GPIO_TASK layer=11 mode=0 words=7905 acks=7905 reads=7913 writes=12672 load=158128 dispatch=72 compute=123693 cycles=281893
+GPIO_PASS tasks=12 words=76085 load=1522036 cycles=2894631
+END
+BEGIN worst 3 job=160067873731
+GPIO_TASK layer=0 mode=3 words=6013 acks=1 reads=6021 writes=12672 load=78205 dispatch=72 compute=112346 cycles=190623
+GPIO_TASK layer=1 mode=3 words=5872 acks=1 reads=5880 writes=12672 load=76372 dispatch=72 compute=111490 cycles=187934
+GPIO_TASK layer=2 mode=3 words=6252 acks=1 reads=6260 writes=12672 load=81312 dispatch=72 compute=113783 cycles=195167
+GPIO_TASK layer=3 mode=3 words=6309 acks=1 reads=6317 writes=12672 load=82053 dispatch=72 compute=114120 cycles=196245
+GPIO_TASK layer=4 mode=3 words=5961 acks=1 reads=5969 writes=12672 load=77529 dispatch=72 compute=112041 cycles=189642
+GPIO_TASK layer=5 mode=3 words=5765 acks=1 reads=5773 writes=12672 load=74981 dispatch=72 compute=110854 cycles=185907
+GPIO_TASK layer=6 mode=3 words=5886 acks=1 reads=5894 writes=12672 load=76554 dispatch=72 compute=111598 cycles=188224
+GPIO_TASK layer=7 mode=3 words=6355 acks=1 reads=6363 writes=12672 load=82651 dispatch=72 compute=114402 cycles=197125
+GPIO_TASK layer=8 mode=3 words=6376 acks=1 reads=6384 writes=12672 load=82924 dispatch=72 compute=114524 cycles=197520
+GPIO_TASK layer=9 mode=3 words=6495 acks=1 reads=6503 writes=12672 load=84471 dispatch=72 compute=115236 cycles=199779
+GPIO_TASK layer=10 mode=3 words=6896 acks=1 reads=6904 writes=12672 load=89684 dispatch=72 compute=117644 cycles=207400
+GPIO_TASK layer=11 mode=3 words=7905 acks=1 reads=7913 writes=12672 load=102801 dispatch=72 compute=123693 cycles=226566
+GPIO_PASS tasks=12 words=76085 load=989537 cycles=2362132
+END
+BEGIN base 3 job=160067873751
+GPIO_TASK layer=0 mode=3 words=7171 acks=1 reads=7179 writes=12672 load=93259 dispatch=72 compute=119292 cycles=212623
+GPIO_TASK layer=1 mode=3 words=6931 acks=1 reads=6939 writes=12672 load=90139 dispatch=72 compute=117841 cycles=208052
+GPIO_TASK layer=2 mode=3 words=7280 acks=1 reads=7288 writes=12672 load=94676 dispatch=72 compute=119947 cycles=214695
+GPIO_TASK layer=3 mode=3 words=7299 acks=1 reads=7307 writes=12672 load=94923 dispatch=72 compute=120061 cycles=215056
+GPIO_TASK layer=4 mode=3 words=6895 acks=1 reads=6903 writes=12672 load=89671 dispatch=72 compute=117643 cycles=207386
+GPIO_TASK layer=5 mode=3 words=6692 acks=1 reads=6700 writes=12672 load=87032 dispatch=72 compute=116416 cycles=203520
+GPIO_TASK layer=6 mode=3 words=6760 acks=1 reads=6768 writes=12672 load=87916 dispatch=72 compute=116842 cycles=204830
+GPIO_TASK layer=7 mode=3 words=6602 acks=1 reads=6610 writes=12672 load=85862 dispatch=72 compute=115883 cycles=201817
+GPIO_TASK layer=8 mode=3 words=6584 acks=1 reads=6592 writes=12672 load=85628 dispatch=72 compute=115772 cycles=201472
+GPIO_TASK layer=9 mode=3 words=7340 acks=1 reads=7348 writes=12672 load=95456 dispatch=72 compute=120306 cycles=215834
+GPIO_TASK layer=10 mode=3 words=7740 acks=1 reads=7748 writes=12672 load=100656 dispatch=72 compute=122708 cycles=223436
+GPIO_TASK layer=11 mode=3 words=8139 acks=1 reads=8147 writes=12672 load=105843 dispatch=72 compute=125096 cycles=231011
+GPIO_PASS tasks=12 words=85433 load=1111061 cycles=2539732
+END
+BEGIN base 0 job=160067873756
+GPIO_TASK layer=0 mode=0 words=7171 acks=7171 reads=7179 writes=12672 load=143448 dispatch=72 compute=119292 cycles=262812
+GPIO_TASK layer=1 mode=0 words=6931 acks=6931 reads=6939 writes=12672 load=138648 dispatch=72 compute=117841 cycles=256561
+GPIO_TASK layer=2 mode=0 words=7280 acks=7280 reads=7288 writes=12672 load=145628 dispatch=72 compute=119947 cycles=265647
+GPIO_TASK layer=3 mode=0 words=7299 acks=7299 reads=7307 writes=12672 load=146008 dispatch=72 compute=120061 cycles=266141
+GPIO_TASK layer=4 mode=0 words=6895 acks=6895 reads=6903 writes=12672 load=137928 dispatch=72 compute=117643 cycles=255643
+GPIO_TASK layer=5 mode=0 words=6692 acks=6692 reads=6700 writes=12672 load=133868 dispatch=72 compute=116416 cycles=250356
+GPIO_TASK layer=6 mode=0 words=6760 acks=6760 reads=6768 writes=12672 load=135228 dispatch=72 compute=116842 cycles=252142
+GPIO_TASK layer=7 mode=0 words=6602 acks=6602 reads=6610 writes=12672 load=132068 dispatch=72 compute=115883 cycles=248023
+GPIO_TASK layer=8 mode=0 words=6584 acks=6584 reads=6592 writes=12672 load=131708 dispatch=72 compute=115772 cycles=247552
+GPIO_TASK layer=9 mode=0 words=7340 acks=7340 reads=7348 writes=12672 load=146828 dispatch=72 compute=120306 cycles=267206
+GPIO_TASK layer=10 mode=0 words=7740 acks=7740 reads=7748 writes=12672 load=154828 dispatch=72 compute=122708 cycles=277608
+GPIO_TASK layer=11 mode=0 words=8139 acks=8139 reads=8147 writes=12672 load=162808 dispatch=72 compute=125096 cycles=287976
+GPIO_PASS tasks=12 words=85433 load=1708996 cycles=3137667
+END
+# release study job=160068754095
+FIRST_READY suite=worst layer=0 current=5773 grouped=1543 frame=6013
+FIRST_READY suite=worst layer=1 current=5632 grouped=1651 frame=5872
+FIRST_READY suite=worst layer=2 current=6012 grouped=1680 frame=6252
+FIRST_READY suite=worst layer=3 current=6069 grouped=1701 frame=6309
+FIRST_READY suite=worst layer=4 current=5721 grouped=1551 frame=5961
+FIRST_READY suite=worst layer=5 current=5525 grouped=1547 frame=5765
+FIRST_READY suite=worst layer=6 current=5646 grouped=1783 frame=5886
+FIRST_READY suite=worst layer=7 current=6115 grouped=2238 frame=6355
+FIRST_READY suite=worst layer=8 current=6136 grouped=2243 frame=6376
+FIRST_READY suite=worst layer=9 current=6255 grouped=2013 frame=6495
+FIRST_READY suite=worst layer=10 current=6656 grouped=1874 frame=6896
+FIRST_READY suite=worst layer=11 current=7665 grouped=2516 frame=7905
+RELEASE_PASS suite=worst groups=192 words=76085 current=73205 grouped=22340
+FIRST_READY suite=base layer=0 current=6931 grouped=2701 frame=7171
+FIRST_READY suite=base layer=1 current=6691 grouped=2710 frame=6931
+FIRST_READY suite=base layer=2 current=7040 grouped=2708 frame=7280
+FIRST_READY suite=base layer=3 current=7059 grouped=2691 frame=7299
+FIRST_READY suite=base layer=4 current=6655 grouped=2485 frame=6895
+FIRST_READY suite=base layer=5 current=6452 grouped=2474 frame=6692
+FIRST_READY suite=base layer=6 current=6520 grouped=2657 frame=6760
+FIRST_READY suite=base layer=7 current=6362 grouped=2485 frame=6602
+FIRST_READY suite=base layer=8 current=6344 grouped=2451 frame=6584
+FIRST_READY suite=base layer=9 current=7100 grouped=2858 frame=7340
+FIRST_READY suite=base layer=10 current=7500 grouped=2718 frame=7740
+FIRST_READY suite=base layer=11 current=7899 grouped=2750 frame=8139
+RELEASE_PASS suite=base groups=192 words=85433 current=82553 grouped=31688
