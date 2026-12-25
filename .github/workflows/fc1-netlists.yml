@@ -1,9 +1,6 @@
 name: FC1 replay netlists
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/fc1-packed-sram]
-    paths: ['.github/workflows/fc1-netlists.yml', 'analysis/ppa/replay/extract.sh']
 permissions:
   contents: read
 jobs:

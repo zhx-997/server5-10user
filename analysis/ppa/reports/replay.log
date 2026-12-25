@@ -1,0 +1,101 @@
+FC1 SAIF replay | Nangate45 TT, 150 MHz, 24 tasks, 3181541 cycles
+Vector run 51764214698 @ 40c569072ae97b6db600fd281fcff4b1ae209681
+Netlist run 51763086395 @ 16492e7006b0f782e300f1135d9f9f7f3ca2c69f
+Replay run 51764707673 @ dbec05577cdd3b209f40ade05ecbb219f1336cb4
+Selected simulation, SAIF, area and power lines from successful jobs. Values in the OpenROAD table are in watts.
+
+BEGIN p83 kwt_nice_core
+https://github.com/zhx-997/server5-10user/actions/runs/51764707673/job/160027817039
+ICB_SIZE [49, 50] ['10']
+CIRCUIT kwt_nice_core nets 447340 gates 350723 falling cone 4926 rising flops 45811 falling flops 1275 macros 72
+REPLAY kwt_nice_core inputs=134 outputs=106 cycles=3181541
+NICE requests=24 reads=161710 writes=304128
+REPLAY_PASS kwt_nice_core tasks=24 cycles=3181541
+SAIF_CHECK kwt_nice_core primary_inputs=134 records=1342249 clocks=1418 duration_fs=21210273333333
+Design area 970581 um^2 35% utilization.
+Annotated 1342249 pin activities.
+saif        1342249
+unannotated     0
+Group                      Internal      Switching        Leakage          Total
+                              Power          Power          Power          Power (Watts)
+--------------------------------------------------------------------------------
+Sequential           3.92807499e-02 1.56465205e-04 3.71968979e-03 4.31569070e-02  35.9%
+Combinational        3.18154413e-03 2.83471262e-03 9.92426742e-03 1.59405246e-02  13.3%
+Clock                1.02811691e-03 6.37769175e-04 2.13445364e-05 1.68723054e-03   1.4%
+Macro                4.19419445e-02 8.77058119e-06 1.74863487e-02 5.94370626e-02  49.4%
+Pad                  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+--------------------------------------------------------------------------------
+Total                8.54117125e-02 3.63779441e-03 3.11680362e-02 1.20217539e-01 100.0%
+GATE_RESULT {"variant": "p83", "top": "kwt_nice_core", "area_um2": 970581, "pins": 1342249, "internal_mw": 85.41171250000001, "switching_mw": 3.6377944099999997, "leakage_mw": 31.1680362, "total_mw": 120.217539, "energy_uj": 106.24361923544417}
+END
+
+BEGIN packed kwt_nice_core
+https://github.com/zhx-997/server5-10user/actions/runs/51764707673/job/160027816940
+ICB_SIZE [49, 50] ['10']
+CIRCUIT kwt_nice_core nets 447382 gates 351657 falling cone 5284 rising flops 45811 falling flops 1405 macros 28
+REPLAY kwt_nice_core inputs=134 outputs=106 cycles=3181541
+NICE requests=24 reads=161710 writes=304128
+REPLAY_PASS kwt_nice_core tasks=24 cycles=3181541
+SAIF_CHECK kwt_nice_core primary_inputs=134 records=1341867 clocks=1570 duration_fs=21210273333333
+Design area 759013 um^2 35% utilization.
+Annotated 1341867 pin activities.
+saif        1341867
+unannotated     0
+Group                      Internal      Switching        Leakage          Total
+                              Power          Power          Power          Power (Watts)
+--------------------------------------------------------------------------------
+Sequential           3.94054130e-02 1.60794661e-04 3.73007846e-03 4.32962850e-02  52.3%
+Combinational        3.19986721e-03 2.84087565e-03 9.92159452e-03 1.59623362e-02  19.3%
+Clock                1.13971776e-03 6.98542397e-04 2.36821634e-05 1.86194223e-03   2.2%
+Macro                1.47282965e-02 8.77058028e-06 6.92465901e-03 2.16617249e-02  26.2%
+Pad                  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+--------------------------------------------------------------------------------
+Total                5.84621839e-02 3.70905036e-03 2.06160601e-02 8.27872977e-02 100.0%
+GATE_RESULT {"variant": "packed", "top": "kwt_nice_core", "area_um2": 759013, "pins": 1341867, "internal_mw": 58.4621839, "switching_mw": 3.70905036, "leakage_mw": 20.6160601, "total_mw": 82.7872977, "energy_uj": 73.16421719770992}
+END
+
+BEGIN p83 kwt_system_ingress
+https://github.com/zhx-997/server5-10user/actions/runs/51764707673/job/160027816686
+CIRCUIT kwt_system_ingress nets 970 gates 757 falling cone 0 rising flops 16 falling flops 0 macros 0
+REPLAY kwt_system_ingress inputs=178 outputs=141 cycles=3181541
+REPLAY_PASS kwt_system_ingress tasks=24 cycles=3181541
+SAIF_CHECK kwt_system_ingress primary_inputs=178 records=2270 clocks=1 duration_fs=21210273333333
+Design area 824 um^2 37% utilization.
+Annotated 2270 pin activities.
+saif         2270
+unannotated     0
+Group                      Internal      Switching        Leakage          Total
+                              Power          Power          Power          Power (Watts)
+--------------------------------------------------------------------------------
+Sequential           1.72337150e-05 1.92955639e-07 1.52427413e-06 1.89509446e-05  29.5%
+Combinational        1.68483148e-05 9.67861070e-06 1.87241167e-05 4.52510430e-05  70.5%
+Clock                0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+Macro                0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+Pad                  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+--------------------------------------------------------------------------------
+Total                3.40820116e-05 9.87156727e-06 2.02483825e-05 6.42019586e-05 100.0%
+GATE_RESULT {"variant": "p83", "top": "kwt_system_ingress", "area_um2": 824, "pins": 2270, "internal_mw": 0.0340820116, "switching_mw": 0.009871567270000001, "leakage_mw": 0.0202483825, "total_mw": 0.0642019586, "energy_uj": 0.05673921210172294}
+END
+
+BEGIN p83 kwt_shared_sram
+https://github.com/zhx-997/server5-10user/actions/runs/51764707673/job/160027816944
+CIRCUIT kwt_shared_sram nets 9502 gates 5311 falling cone 0 rising flops 10 falling flops 0 macros 128
+REPLAY kwt_shared_sram inputs=72 outputs=35 cycles=3181541
+REPLAY_PASS kwt_shared_sram tasks=24 cycles=3181541
+SAIF_CHECK kwt_shared_sram primary_inputs=72 records=33491 clocks=1 duration_fs=21210273333333
+Design area 2110189 um^2 35% utilization.
+Annotated 33491 pin activities.
+saif        33491
+unannotated     0
+Group                      Internal      Switching        Leakage          Total
+                              Power          Power          Power          Power (Watts)
+--------------------------------------------------------------------------------
+Sequential           1.09196053e-05 2.81386548e-07 8.05080731e-07 1.20060731e-05   0.0%
+Combinational        1.06288225e-03 1.51262293e-03 3.79078701e-04 2.95458385e-03   1.2%
+Clock                0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+Macro                1.37037739e-01 1.20425369e-07 1.02101311e-01 2.39139169e-01  98.8%
+Pad                  0.00000000e+00 0.00000000e+00 0.00000000e+00 0.00000000e+00   0.0%
+--------------------------------------------------------------------------------
+Total                1.38111383e-01 1.51302468e-03 1.02481171e-01 2.42105573e-01 100.0%
+GATE_RESULT {"variant": "p83", "top": "kwt_shared_sram", "area_um2": 2110189, "pins": 33491, "internal_mw": 138.11138300000002, "switching_mw": 1.51302468, "leakage_mw": 102.48117099999999, "total_mw": 242.105573, "energy_uj": 213.9635574522203}
+END

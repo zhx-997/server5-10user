@@ -1,9 +1,6 @@
 name: FC1 replay vectors
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/fc1-packed-sram]
-    paths: ['analysis/ppa/replay/oracle.sv', '.github/workflows/fc1-capture.yml']
 permissions:
   contents: read
 jobs:
