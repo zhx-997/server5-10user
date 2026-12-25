@@ -227,11 +227,43 @@ int main(int argc,char** argv) {
     check(total==3181541,"wrong number of cycles");
     in.load(top,"",lengths); out.load(top,"_out",lengths);
     cout<<"REPLAY "<<top<<" inputs="<<in.width<<" outputs="<<out.width<<" cycles="<<total<<endl;
-    // Reset without activity accounting. The measurement starts after the
-    // cold loader cleanup with no outstanding transactions in these blocks.
-    for (int t=0;t<4;t++) {
+    auto warm_tick=[&]() {
         early.eval(v); neg.sample(v); neg.commit(v);
-        full.eval(v); pos.sample(v); pos.commit(v);
+        full.eval(v); pos.sample(v);
+        for (auto& m:memories) m.tick(v,all);
+        pos.commit(v);
+    };
+    for (int t=0;t<4;t++) warm_tick();
+    if (top!="kwt_nice_core") {
+        if (top=="kwt_shared_sram") {
+            // Firmware and host keep the previous task's ticket in mailbox
+            // words 0 and 1. Recreate it through the mapped write port.
+            for (int word=0;word<2;word++) {
+                for (auto& b:in.fields) for (int j=0;j<int(b.bits.size());j++) {
+                    Word value=0;
+                    for (int k=0;k<tasks;k++) {
+                        Word data=0;
+                        if (b.name=="cmd_valid" || b.name=="rsp_ready" || b.name=="rst_n") data=1;
+                        if (b.name=="cmd_addr") data=0xa0000000u+4*word;
+                        if (b.name=="cmd_wmask") data=15;
+                        if (b.name=="cmd_wdata") data=k%12;
+                        value|=((data>>j)&1u)<<k;
+                    }
+                    v[b.bits[j]]=value;
+                }
+                warm_tick();
+            }
+            v[oracle.net.at("cmd_valid")]=0;
+            warm_tick();
+        }
+        Bundle pre;
+        pre.fields=in.fields;
+        pre.width=in.width;
+        pre.load(top,"_warm",vector<int>(tasks,128));
+        for (int t=0;t<128;t++) {
+            pre.drive(v,t);
+            warm_tick();
+        }
     }
     int cycles=0;
     for (int t=0;t<*max_element(lengths.begin(),lengths.end());t++) {

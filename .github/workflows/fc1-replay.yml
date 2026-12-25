@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 55
     env:
       MAP_ID: ${{ inputs.netlists || '51763086395' }}
-      TRACE_ID: ${{ inputs.vectors || '51762830094' }}
+      TRACE_ID: ${{ inputs.vectors || '51764214698' }}
     steps:
       - uses: actions/checkout@v6
         with:

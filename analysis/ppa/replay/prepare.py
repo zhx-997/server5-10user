@@ -47,6 +47,31 @@ def liberty(path):
 funcs = liberty(Path(sys.argv[2]))
 design = json.loads(Path('gates.json').read_text())
 mod = design['modules'][top]
+# The OpenROAD writer uses implicit scalar zero_ / one_ nets. Restore
+# constant drivers in both copies only after ruling out real drivers.
+fixed = {}
+for name, val in [('zero_', '0'), ('one_', '1')]:
+    if name in mod['netnames']:
+        bit, = mod['netnames'][name]['bits']
+        if isinstance(bit, int):
+            require(bit not in fixed, 'constant short')
+            fixed[bit] = val
+        else:
+            require(bit == val, name)
+if fixed:
+    print('IMPLICIT_CONSTANTS', fixed, flush=True)
+    for cell in mod['cells'].values():
+        for n, bits in cell['connections'].items():
+            for i, b in enumerate(bits):
+                if b in fixed:
+                    require(cell['port_directions'][n]=='input', (n,b))
+                    bits[i] = fixed[b]
+    for group in ('netnames','ports'):
+        for entry in mod[group].values():
+            for i, b in enumerate(entry['bits']):
+                if b in fixed:
+                    require(entry.get('direction') != 'input', 'shorted input')
+                    entry['bits'][i] = fixed[b]
 ports = mod['ports']
 require(set(ports) == {clk} | {n for n, _ in inp+out}, f'Unexpected ports {ports.keys()}')
 clock = ports[clk]['bits'][0]

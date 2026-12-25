@@ -34,6 +34,8 @@ if data != parse(HERE/"p83.log"):
     raise ValueError("trace duration or traffic mismatch")
 print(*(length for group in ("worst","base") for length in data[group][0]))
 PY
+    head -3 "worst-$TOP.samples"
+    head -3 "worst-${TOP}_out.samples"
     time ./sim "$TOP" | tee simulation.rpt
     python3 "$dir/saif.py" "$TOP" | tee counts.rpt
     openroad -no_init -no_splash -exit "$dir/power.tcl" > power.rpt 2>&1 ||

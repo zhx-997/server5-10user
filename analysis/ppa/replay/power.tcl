@@ -14,6 +14,8 @@ create_clock -period 6.666666667 -name core [get_ports $clk]
 set_clock_transition 0.100 [get_clocks core]
 set_input_transition 0.100 [all_inputs -no_clock]
 set_load 3.898 [all_outputs]
+initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 10 -site FreePDK45_38x28_10R_NP_162NW_34O
+set_wire_rc -layer metal3
 report_design_area
 read_saif -scope dut activity.saif
 report_activity_annotation -report_unannotated > coverage.rpt
