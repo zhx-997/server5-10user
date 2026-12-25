@@ -20,5 +20,9 @@ jobs:
             soc/p8/rtl
             v4.3/rtl
             analysis
-      - run: sudo apt-get update -qq && sudo apt-get install -y yosys
+      - run: sudo apt-get update -qq && sudo apt-get install -y yosys iverilog
       - run: python3 -B analysis/gpio72/macros.py
+      - name: Check ICB backpressure, payload bounds and response errors
+        run: |
+          iverilog -g2012 -s dma_stalls -o "$RUNNER_TEMP/check.vvp" analysis/gpio72/stalls.sv soc/gpio72/dma.sv soc/p8/rtl/kwt43_icb_master.sv
+          vvp "$RUNNER_TEMP/check.vvp"
