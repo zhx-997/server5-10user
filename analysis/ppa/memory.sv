@@ -1,4 +1,4 @@
-// Public 45 nm timing proxies. Each local bank uses the low half of
+// Public 45 nm timing proxies. Each baseline local bank uses the low half of
 // a full-width macro. Count the entire macro, including the spare bits.
 module kwt_sram_sim #(parameter AW=10) (
   input wire clk,en,we, input wire [AW-1:0] addr, input wire [15:0] wdata,
@@ -39,3 +39,7 @@ endmodule
   input [31:0] wd_in,w_mask_in,output [31:0] rd_out); endmodule
 (* blackbox *) module fakeram45_1024x32(input clk,ce_in,we_in,input [9:0] addr_in,
   input [31:0] wd_in,w_mask_in,output [31:0] rd_out); endmodule
+(* blackbox *) module fakeram45_64x32(input clk,ce_in,we_in,input [5:0] addr_in,
+  input [31:0] wd_in,w_mask_in,output [31:0] rd_out); endmodule
+(* blackbox *) module fakeram45_128x64(input clk,ce_in,we_in,input [6:0] addr_in,
+  input [63:0] wd_in,w_mask_in,output [63:0] rd_out); endmodule

@@ -10,6 +10,7 @@ parser.add_argument("--compile-only", action="store_true")
 parser.add_argument("--iverilog", action="store_true")
 parser.add_argument("--restore-vectors", action="store_true")
 parser.add_argument("--samples", type=Path, help="Capture synchronous PPA input activity (Verilator)")
+parser.add_argument("--packed-sram", action="store_true", help="Use the optional 28-bank public 45 nm mapping")
 args = parser.parse_args()
 if args.samples:
     if args.iverilog:
@@ -48,8 +49,13 @@ for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_c
              'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v',
              'e203_subsys_nice_core.v']:
     sources.append(p7/'rtl'/name)
+if args.packed_sram:
+    packed = p8.parents[1] / 'analysis/ppa/packed'
+    sources.extend([packed/'sim.sv', packed/'banks.sv'])
 for rel in (v43/'rtl.f').read_text().splitlines():
     name = Path(rel).name
+    if args.packed_sram and name in ('kwt43_xram.sv', 'kwt43_wram.sv', 'kwt43_yram.sv'):
+        continue
     if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv', 'kwt_mul16_pipe.sv']:
         continue
     sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
