@@ -1,0 +1,15 @@
+Setting up yosys (0.33-5build2) ...
+SYNTH_PASS kwt43_icb_master
+ICB_ELASTIC_PASS completed=2000 aborted=2 zero=1000 delayed=1001
+NETLIST_PASS tb_icb_elastic
+ICB_TURNOVER_PASS transfers=64 cycles=129
+NETLIST_PASS tb_icb_turnover
+SYNTH_PASS kwt_shared_sram
+SHARED_SRAM_PASS turnover=1 stall=7 mask=5 faults=2 reset=1
+NETLIST_PASS tb_shared
+SYNTH_PASS kwt_system_ingress
+P8_INGRESS_PASS
+NETLIST_PASS tb_ingress
+SYNTH_PASS kwt_nice_core
+   Number of cells:             405861
+     kwt_sram_sim                   72

@@ -1,6 +1,6 @@
-# P8.1 开发指南
+# P8.2 开发指南
 
-[项目首页](../README.md) · [赛题边界](requirements.md) · [整机回归](https://github.com/zhx-997/server5-10user/actions/runs/51661716448/job/159692332584) · [综合与网表测试](https://github.com/zhx-997/server5-10user/actions/runs/51663550232/job/159698391137)
+[项目首页](../README.md) · [赛题边界](requirements.md) · [整机回归](https://github.com/zhx-997/server5-10user/actions/runs/51741223644/job/159952366735) · [综合与网表测试](https://github.com/zhx-997/server5-10user/actions/runs/51741223588/job/159952366823)
 
 ## 1. 获取可复现版本
 
@@ -15,7 +15,7 @@ git sparse-checkout set soc/p7 soc/p8 v4.3/rtl v4.3/tb v4.3/py v2/vec analysis
 python3 analysis/fc1/compare.py
 ```
 
-最后一条命令用已有日志复算 24 项周期，检查层号、两次启动、每层写回数和两版传输量。输出应包含 `PASS 24 tasks, 304,128 words`。要验证本地 RTL 修改，继续下一节。
+最后一条命令默认比较归档 P8.1 与 P8.2 的 24 项周期，检查层号、两次启动、每层写回数和两版传输量。加上 `--baseline analysis/fc1/p8.log` 可对照 P8。输出应包含 `PASS 24 tasks, 304,128 words`。要验证本地 RTL 修改，继续下一节。
 
 ## 2. 跑完整矩阵回归
 
@@ -56,7 +56,7 @@ SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2
 | +0x08 | 编码器层号 0–11 |
 | +0x0C、+0x10 | X、W 地址 |
 | +0x14、+0x18 | b、Y 地址 |
-| +0x1C | sx、sw、sy 分别位于最低三个半字节。sy 保留作格式校验，P8.1 按原始 F11 写回 |
+| +0x1C | sx、sw、sy 分别位于最低三个半字节。sy 保留作格式校验，P8.2 按原始 F11 写回 |
 
 | 共享 SRAM 区域 | 起始地址 | 用途 |
 |---|---|---|
@@ -79,6 +79,27 @@ SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2
 4. [计算阵列](../v4.3/rtl/kwt43_compute.sv)每组分 13 个行块，每块沿 k 轴发出 64 拍。最后一块只提交 3 行。8 个输入和 16 个权重通过行列广播供给 128 个乘加单元。偏置对齐到 F27，40 位累加器按 14、13、13 位分段。末端[舍入到最近偶数并饱和](../v4.3/rtl/kwt_quantize.sv)到 INT16 F11。
 5. [写回器](../soc/p8/rtl/kwt43_writer.sv)一行分 8 个字对，首个字对发送时预取下一行。只有在全部结果写回并收到应答后才结束任务。
 
+### P8.2 怎样省掉发命令的一拍
+
+[ICB 主接口](../soc/p8/rtl/kwt43_icb_master.sv)保留一个在途槽。`req` 与 `ret` 对接核内读写器，`cmd` 与 `rsp` 对接 E203。每条通道均在上升沿采样 `valid && ready`。
+
+| 当前状态与握手 | 本拍行为 | 下一状态 |
+|---|---|---|
+| EMPTY 接到请求 | 直接驱动地址、数据、读写方向。若总线未接收，锁存整笔命令 | 阻塞进入 SEND。已发出则等待响应，同拍收到响应时进入 HOLD_RSP |
+| SEND 总线放行 | 发送锁存的命令，暂停期间 payload 保持 | WAIT_RSP 或 HOLD_RSP |
+| WAIT_RSP 收到成功应答，消费者就绪 | 同时提交旧事务，并在有新请求时直接发起下一笔 | 新命令握手则留在 WAIT_RSP，被挡则转 SEND，无新请求则回 EMPTY |
+| WAIT_RSP 返回时消费者暂停 | 缓存数据与错误位 | HOLD_RSP |
+| HOLD_RSP 完成消费 | 交付缓存，成功时可接收下一笔请求，命令经寄存器发出 | SEND 或 EMPTY |
+| 错误应答被消费 | 拦截后继请求，向读写器报告错误 | EMPTY |
+
+[定向测试](../soc/p8/tb/tb_icb_forward.sv)模拟可以连续接收命令的从设备。前 64 拍依次接收命令 0–63，第 2 拍起同时返回上一笔结果。返回 63 时总线拉低 `cmd_ready`，主接口接收 64 并保存它。上游切到 65 后再持续阻塞 4 拍，检查输出仍为 64。放行后给 64 注入错误，检查 65 没有发出。整机中还要经过 LSU、BIU、仲裁和同步 SRAM，实际性能由整机日志统计。
+
+这条优化增加了组合路径。接入新总线时要检查返回信号、读写选择和下一命令之间的时序，尤其是延迟响应与新请求同拍的情况。单拍内总线最多返回一笔响应，周转时该响应归旧命令。目标端若用当前命令组合生成响应，应检查闭环并保留寄存隔离。
+
+### 数值细节
+
+[单个 MAC](../v4.3/rtl/kwt43_dot.sv)在乘法器输入处将 X 最低 1 位、W 最低 3 位清零。偏置在第一个有效乘积到达时符号扩展到 40 位，按低、中、高 14 / 13 / 13 位累加。最后一项到达后另行合并进位，下一点积可以开始。图中的 RNE 表示舍入到最近值，中点取偶数。
+
 ## 5. 复现通用综合与网表检查
 
 ```bash
@@ -91,10 +112,11 @@ bash analysis/synth_fc1.sh
 |---|---|
 | [tb_icb_elastic](../soc/p8/tb/tb_icb_elastic.sv) | 2,000 次完成、2 次复位中断，即时和延迟返回、错误与反压 |
 | [tb_icb_turnover](../soc/p7/tb/tb_icb_turnover.sv) | 64 次连续传输，核对地址、数据与返回顺序 |
+| [tb_icb_forward](../soc/p8/tb/tb_icb_forward.sv) | 64 拍连续发出、下一笔命令遇阻后保持、错误应答截断 |
 | [tb_shared](../soc/p8/tb/tb_shared.sv) | 跨存储体边界、字节掩码、连续交接、7 拍停顿、越界与复位 |
 | [tb_ingress](../soc/p8/tb/tb_ingress.sv) | 进度跳号、错误应答、授权冻结、仲裁及回包归属 |
 
-[综合记录摘录](../analysis/fc1/synthesis.log)来自 Yosys 0.33 与 Icarus 通用网表仿真。完整矩阵检查在整机 RTL 上运行。P8.1 对共享 SRAM 的依赖是上升沿同步读、读结果保持、按字节写入。映射目标工艺时重点检查译码器到宏输入、宏输出到返回通路、反压反馈路径。通用逻辑单元计数和 150 MHz 换算吞吐分别用于结构检查和周期比较。
+[综合记录摘录](../analysis/fc1/synthesis.log)来自 Yosys 0.33 与 Icarus 通用网表仿真。完整矩阵检查在整机 RTL 上运行。P8.2 对共享 SRAM 的依赖是上升沿同步读、读结果保持、按字节写入。映射目标工艺时重点检查译码器到宏输入、宏输出到返回通路、反压反馈路径。通用逻辑单元计数和 150 MHz 换算吞吐分别用于结构检查和周期比较。
 
 ## 6. 修改与排错
 
@@ -104,6 +126,18 @@ bash analysis/synth_fc1.sh
 | `Stale read` 或 `Progress order` | 查看加载应答、门铃和 committed，确认按组发布，起始标记为 0 |
 | 第一行正确，后续错列 | 核对 512 字节行距、32 字节列组距和低半字优先顺序 |
 | 停顿后多写一笔 | 看 cmd_valid/ready 与 rsp_valid/ready，只在握手成功时递增地址，错误应答禁止接收新请求 |
-| 更换编译环境后告警不同 | 对照 P8 和 P8.1 日志。两版 Verilator 均在上游 E203 的 ITCM、DTCM 及 QSPI 报出相同的 UNOPTFLAT 提示 |
+| 更换编译环境后告警不同 | 对照 P8 和 P8.2 日志。两版 Verilator 均在上游 E203 的 ITCM、DTCM 及 QSPI 报出相同的 UNOPTFLAT 提示 |
 
-测试提交为 [8e8798d](https://github.com/zhx-997/server5-10user/tree/8e8798d19927119b98bd804587712f0aaa91ef9a)，主分支使用相同的 P7、P8、v4.3 与 v2 向量目录。历史 P7 的 [UVM 环境](../soc/p7/uvm/README.md)针对当时的寄存式主接口。P8.1 的复位测试以总线握手为采样点，随后检查被暂停的应答是否仍被正确保存。
+测试提交为 [3630928](https://github.com/zhx-997/server5-10user/tree/36309280af2fd3948692683838285c42f976d634)。[P7 的 UVM 环境](../soc/p7/uvm/README.md)针对寄存式主接口。P8.2 的复位测试以实际总线握手为采样点，随后检查被暂停的应答是否仍被正确保存。
+
+<a id="figures"></a>
+## 7. 重绘架构图和性能曲线
+
+在主分支根目录执行以下命令。稀疏检出用户先执行 `git sparse-checkout add tools docs`。图中文字、箭头、阵列单元及折线均保留为矢量对象。
+
+```bash
+python3 -m pip install matplotlib
+python3 tools/figures.py --proof build/figures
+```
+
+[绘图代码](../tools/figures.py)生成[体系结构图](architecture.svg)和[逐层周期图](performance.svg)。前者参考 Chen 等人在 IEEE JSSC 发表的 [Eyeriss 图 2](https://eems.mit.edu/wp-content/uploads/2016/11/eyeriss_jssc_2017.pdf#page=2)的系统、阵列和单元分层表达。图中拓扑、存储组织和数据位宽取自本仓库。后者调用 [compare.py](../analysis/fc1/compare.py)读取三次归档回归，先检查每项完整写回和传输量，再用统一纵轴绘制两个向量集。

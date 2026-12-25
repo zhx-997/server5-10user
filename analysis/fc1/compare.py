@@ -1,4 +1,4 @@
-"""Check two frozen GitHub Actions excerpts or compare a fresh run with P8."""
+"""Check archived P8.1 against P8.2 or a fresh full-system run."""
 import argparse
 from pathlib import Path
 import re
@@ -46,9 +46,11 @@ def parse(path):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("run", type=Path, nargs="?", default=HERE / "p81.log")
+    cli.add_argument("run", type=Path, nargs="?", default=HERE / "p82.log")
+    cli.add_argument("--baseline", type=Path, default=HERE / "p81.log",
+                     help="Archived reference log, e.g. analysis/fc1/p8.log")
     args = cli.parse_args()
-    before, after = parse(HERE / "p8.log"), parse(args.run)
+    before, after = parse(args.baseline), parse(args.run)
     old = new = 0
     for label in SETS:
         a, b = before[label], after[label]
