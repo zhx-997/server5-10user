@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/fc1-ppa]
-    paths: ['analysis/ppa/**', '.github/workflows/fc1-ppa.yml', 'soc/p8/rtl/**', 'v4.3/rtl/**']
+    paths: ['analysis/ppa/**', '!analysis/ppa/lane/**', '.github/workflows/fc1-ppa.yml', 'soc/p8/rtl/**', 'v4.3/rtl/**']
 permissions:
   contents: read
 jobs:

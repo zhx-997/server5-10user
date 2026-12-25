@@ -1,3 +1,6 @@
+set pdk orfs/flow/platforms/nangate45
+read_lef $pdk/lef/NangateOpenCellLibrary.tech.lef
+read_lef $pdk/lef/NangateOpenCellLibrary.macro.mod.lef
 read_liberty $::env(LIB)
 read_verilog build/lane/mapped.v
 link_design aligned
