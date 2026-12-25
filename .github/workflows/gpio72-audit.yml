@@ -33,3 +33,4 @@ jobs:
         run: |
           /usr/bin/python3 -B v4.3/py/scalar_vectors.py
           /usr/bin/python3 -B analysis/gpio72/fixed_x.py
+          /usr/bin/python3 -B analysis/gpio72/release.py
