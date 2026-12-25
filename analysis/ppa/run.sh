@@ -14,11 +14,13 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
   export TOP="$top" RUN="$out/$top"
   mkdir -p "$RUN"
   params=""
+  retop=""
   case "$top" in
     kwt_system_ingress) files="soc/p8/rtl/kwt_panel_release.sv soc/p8/rtl/$top.sv" ;;
     kwt_shared_sram) files="soc/p8/rtl/$top.sv" ;;
     kwt_nice_core)
       params="chparam -set MEM_BASE 32'hA0000000 -set MEM_BYTES 524288 kwt_nice_core;"
+      retop="rename -top kwt_nice_core;"
       files=""
       while read -r rel || [[ -n "$rel" ]]; do
         name="${rel##*/}"
@@ -33,7 +35,7 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
   yosys -ql "$RUN/synthesis.log" -p "
     read_liberty -lib $lib;
     read_verilog -sv -DSYNTHESIS analysis/ppa/memory.sv $files;
-    $params hierarchy -check -top $top;
+    $params hierarchy -check -top $top; $retop
     synth -top $top -noabc; check -assert;
     dfflibmap -liberty $lib;
     abc -D 6000 -constr $out/abc.constr -liberty $lib;
@@ -48,6 +50,9 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
   awk '/^PPA_REPORT/{p=1}p{print}/^END_REPORT/{p=0}' "$RUN/sta.log" | tee "$RUN/summary.rpt"
   head -8 "$RUN/coverage.rpt"
   head -12 "$RUN/electrical.rpt"
-  grep -E 'Startpoint:|Endpoint:|slack \(' "$RUN/"{max,min}.rpt | head -18
+  for mode in max min; do
+    grep -E 'Startpoint:|Endpoint:|slack \(' "$RUN/$mode.rpt"
+  done
+  grep 'Chip area' "$RUN/synthesis.log" | tail -1
   echo "PPA_END $top"
 done

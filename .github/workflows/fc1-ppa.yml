@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           curl -fsSL --retry 3 https://github.com/The-OpenROAD-Project/OpenROAD/releases/download/26Q4-4849-gaa87c1b836/openroad_26Q4-4849-gaa87c1b836_amd64.deb -o openroad.deb
           echo "aa9c0f418f9b674a783dc220bf4b35f321d0848591cbeee909e01b6a143aa1b2  openroad.deb" | sha256sum -c -
-          sudo apt-get update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=10 update -qq
           sudo apt-get install -y --no-install-recommends ./openroad.deb yosys
           openroad -version
           yosys -V

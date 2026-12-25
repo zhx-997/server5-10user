@@ -21,7 +21,7 @@ set_input_transition 0.100 $data
 set_input_delay -clock core -max 1.000 $data
 set_input_delay -clock core -min 0.100 $data
 set_output_delay -clock core -max 1.000 [all_outputs]
-set_output_delay -clock core -min 0.100 [all_outputs]
+set_output_delay -clock core -min -0.100 [all_outputs]
 set_load 3.898 [all_outputs]
 set_power_activity -input -activity 0.10 -duty 0.50
 set_power_activity -input_ports [get_ports $rst] -activity 0 -duty 1
@@ -31,6 +31,7 @@ foreach mode {max min} {
 }
 puts "PPA_REPORT $top"
 report_units
+report_design_area
 report_worst_slack -max -digits 6
 report_worst_slack -min -digits 6
 report_tns -max -digits 5
