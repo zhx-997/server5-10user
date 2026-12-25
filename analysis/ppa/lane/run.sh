@@ -26,8 +26,6 @@ yosys -ql "$out/cells.log" -p "read_liberty -ignore_miss_func $LIB; write_verilo
 iverilog -g2012 -s tb -o "$out/gate" "$out/cells.v" "$out/mapped.v" "$dir/tb.sv"
 (cd "$out" && vvp gate)
 openroad -no_init -no_splash -exit "$dir/power.tcl" | tee "$out/power.rpt"
-grep -Eq '^unannotated +0 * '^vcd +[1-9][0-9]{3,}' "$out/power.rpt"
-if grep -q STA-2402 "$out/power.rpt"; then exit 1; fi
- "$out/power.rpt"
+grep -Eq '^unannotated +0 *$' "$out/power.rpt"
 grep -Eiq '^vcd +[1-9][0-9]{3,}' "$out/power.rpt"
 if grep -q STA-2402 "$out/power.rpt"; then exit 1; fi

@@ -2,8 +2,8 @@ name: FC1 multiplier gate activity
 on:
   workflow_dispatch:
   push:
-    branches: [codex/fc1-ppa]
-    paths: ['analysis/ppa/lane/**', '.github/workflows/fc1-lane.yml']
+    branches: [main, codex/fc1-ppa]
+    paths: ['analysis/ppa/lane/**', 'soc/p8/rtl/kwt_mul16_pipe.sv', 'v4.3/rtl/kwt_mul16_pipe.sv', '.github/workflows/fc1-lane.yml']
 permissions:
   contents: read
 jobs:
