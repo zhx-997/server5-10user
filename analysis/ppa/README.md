@@ -2,6 +2,8 @@
 
 [项目首页](../../README.md) · [赛题要求](../../docs/requirements.md) · [开发指南](../../docs/development.md) · [脚本](run.sh)
 
+[28 宏 SRAM 对照实验](packed.md)在相同的 150 MHz 时钟、接口预算和公开库下，进一步比较存储字宽和深度。默认命令保留下文的 P8.3 基线，复现实验时传入 `--packed-sram`。
+
 ## 这次测了什么
 
 比较赛后 P8.2 与 P8.3，基线是 [88f4f11](https://github.com/zhx-997/server5-10user/tree/88f4f11addfd56655ec37b5a7402130cc65d3c3b)。两版均用公开的 Nangate45 典型角（1.1 V，25 °C）、同一批 45 nm 存储模型和同一份接口时序预算。综合范围分为 NICE 核、系统入口仲裁与共享存储子系统。各模块分别综合，跨模块路径须在赛用顶层另做 STA。
