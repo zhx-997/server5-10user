@@ -36,10 +36,15 @@ puts "END_BEFORE"
 initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 10 -site FreePDK45_38x28_10R_NP_162NW_34O
 set_wire_rc -layer metal3
 set_max_fanout 32 [current_design]
+# Keep the combinational arbiter's port-to-port paths controllable.
+if {$top eq "kwt_system_ingress"} {
+    buffer_ports -inputs
+    buffer_ports -outputs
+}
 repair_design -pre_placement
 report_worst_slack -max -digits 6
 report_worst_slack -min -digits 6
-repair_timing -hold -hold_margin 0.015 -max_buffer_percent 50
+repair_timing -hold -hold_margin 0.010 -max_buffer_percent 95
 report_worst_slack -max -digits 6
 report_worst_slack -min -digits 6
 check_setup -verbose > $out/coverage.rpt
