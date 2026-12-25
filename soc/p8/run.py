@@ -11,7 +11,10 @@ parser.add_argument("--iverilog", action="store_true")
 parser.add_argument("--restore-vectors", action="store_true")
 parser.add_argument("--samples", type=Path, help="Capture synchronous PPA input activity (Verilator)")
 parser.add_argument("--packed-sram", action="store_true", help="Use the optional 28-bank public 45 nm mapping")
+parser.add_argument("--gate-oracles", action="store_true", help="Also record output pins for mapped replay")
 args = parser.parse_args()
+if args.gate_oracles and not args.samples:
+    parser.error("--gate-oracles requires --samples")
 if args.samples:
     if args.iverilog:
         parser.error("--samples requires Verilator bind support")
@@ -61,6 +64,8 @@ for rel in (v43/'rtl.f').read_text().splitlines():
     sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
 if args.samples:
     sources.append(p8/'tb/fc1_sample.sv')
+    if args.gate_oracles:
+        sources.append(p8.parents[1]/'analysis/ppa/replay/oracle.sv')
 seen = {p.name for p in sources} | {'config.v'}
 inc = [build, p8/'tb', p7/'tb', v43/'rtl']
 for folder in ['core','general','subsys','perips','debug','mems','fab']:
@@ -106,6 +111,9 @@ if not args.compile_only:
         if 'SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2' not in output.stdout:
             raise RuntimeError('Incomplete SoC regression')
         if args.samples:
-            for block in ('kwt_nice_core','kwt_system_ingress','kwt_shared_sram'):
+            blocks = ['kwt_nice_core','kwt_system_ingress','kwt_shared_sram']
+            if args.gate_oracles:
+                blocks += [b+'_out' for b in blocks]
+            for block in blocks:
                 shutil.move(str(build/(block+'.samples')),
                             str(args.samples/(label+'-'+block+'.samples')))

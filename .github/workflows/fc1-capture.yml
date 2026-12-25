@@ -1,0 +1,61 @@
+name: FC1 replay vectors
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fc1-packed-sram]
+    paths: ['analysis/ppa/replay/oracle.sv', '.github/workflows/fc1-capture.yml']
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            v4.3/tb
+            v4.3/py
+            v2/vec
+            analysis
+      - uses: actions/checkout@v6
+        with:
+          repository: riscv-mcu/e203_hbirdv2
+          ref: 9f3e34f337f5d0a1236a285871ffa2032491617a
+          path: hbird
+          persist-credentials: false
+          sparse-checkout: rtl/e203
+      - run: sudo apt-get update -qq && sudo apt-get install -y verilator iverilog
+      - name: Check all 24 matrices, per-layer cycles and sampled inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          python3 -B soc/p8/run.py hbird/rtl/e203 --gate-oracles --packed-sram --restore-vectors --samples build/samples | tee build/packed.log
+          python3 analysis/fc1/compare.py build/packed.log
+          PYTHONPATH=analysis/fc1 python3 - <<'PY'
+          from pathlib import Path
+          from compare import parse
+          if parse(Path('analysis/fc1/p83.log')) != parse(Path('build/packed.log')):
+              raise SystemExit("P8.3 cycles or traffic changed")
+          print("P83_IDENTICAL cycles, reads and load counts for all layers")
+          PY
+          python3 analysis/ppa/activity.py build/packed.log build/samples
+          for block in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
+            cmp "analysis/ppa/activity/$block.csv" "build/samples/$block.csv"
+          done
+          test "$(find build/samples -name '*.samples' | wc -l)" -eq 12
+          cd build
+          sha256sum samples/*.samples packed.log > inputs.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fc1-replay
+          path: |
+            build/samples/*.samples
+            build/packed.log
+            build/inputs.sha256
+          retention-days: 7
