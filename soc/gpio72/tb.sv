@@ -112,6 +112,9 @@ module tb_gpio72;
     if(rst_n && nr && `NICE.nice_icb_rsp_err) $fatal(1,"ICB error");
     if(rst_n && fire && !dut.sysmem_icb_cmd_read && !measure) begin
       if(bd!==0 || dut.sysmem_icb_cmd_wmask!==15) $fatal(1,"bad clear");
+      if(ba!==(cleared<20480 ? X+4*cleared :
+               cleared<20736 ? B+4*(cleared-20480) :
+               cleared<37120 ? Y+4*(cleared-20736) : D+4*(cleared-37120)))$fatal(1,"clear address %h",ba);
       cleared<=cleared+1;
     end
     if(measure)begin
@@ -163,7 +166,7 @@ module tb_gpio72;
       until_pins(256);
       gpb=0;gpa=frame[0];
       for(integer i=1;i<=count;i++)begin
-        if(mode!=1 || (i-1)%32==0)begin
+        if(mode==3 ? i==1 : (mode!=1 || (i-1)%32==0))begin
           ack=!ack;
           while(pins[4]!==ack) @(negedge clk);
         end else repeat(period)@(negedge clk);
@@ -181,14 +184,11 @@ module tb_gpio72;
     $readmemh(fw,firmware);
     repeat(32)@(negedge lfclk);external_reset_n=1;
     wait(rst_n===1'b1);
-    @(negedge hfclk);external_reset_n=0;
-    wait(rst_n===1'b0);
-    repeat(32)@(negedge lfclk);external_reset_n=1;
-    wait(rst_n===1'b1);
     for(integer i=0;i<4096;i++)itcm_write(i,firmware[i]);
     @(negedge hfclk);external_reset_n=0;bootrom_n=0;
     repeat(32)@(negedge lfclk);external_reset_n=1;
     wait(rst_n===1'b1);
+    $display("BOOT start=%0d",cycles);
     limit=cycles+2000000;
     for(layer=first;layer<first+nlayers;layer++)begin
       make_frame();
@@ -205,7 +205,7 @@ module tb_gpio72;
       end else begin
         until_pins(1024);
         measure=0;
-        if(written!=count||greads!=count+1||acks!=(mode==1?(count+31)/32:count)||
+        if(written!=count||greads!=count+1||acks!=(mode==3?1:mode==1?(count+31)/32:count)||
            seen_y!=12672||y_pending||launched<=loaded||done_at<=launched)
            $fatal(1,"coverage %0d %0d %0d %0d %0d %0d %0d",written,greads,acks,seen_y,loaded,launched,done_at);
         for(integer i=0;i<16384;i++)begin
@@ -222,5 +222,5 @@ module tb_gpio72;
     $display("GPIO_PASS tasks=%0d words=%0d load=%0d cycles=%0d",nlayers,total_words,total_load,total);
     $finish;
   end
-  initial begin #2000000000; $fatal(1,"boot timeout"); end
+  initial begin #180000000; $fatal(1,"boot timeout"); end
 endmodule

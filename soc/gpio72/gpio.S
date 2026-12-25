@@ -32,10 +32,15 @@ poll:
     beq s3, t0, burst
     li t0, 4
     beq s3, t0, padded
+    li t0, 6
+    beq s3, t0, stream
     .insn r 0x7b, 6, 0x42, a0, s0, zero
     j loaded
 burst:
     .insn r 0x7b, 6, 0x43, a0, s0, zero
+    j loaded
+stream:
+    .insn r 0x7b, 6, 0x45, a0, s0, zero
     j loaded
 padded:
     .insn r 0x7b, 6, 0x44, a0, s0, zero

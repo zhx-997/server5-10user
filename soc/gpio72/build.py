@@ -24,6 +24,7 @@ shutil.copyfile(v43/'rtl/kwt_nice_core.sv',build/'kwt_nice_core.sv')
 call(['git','apply','--no-index','--whitespace=nowarn','--include=config.v',str(p8/'integration.patch')])
 call(['git','apply','--no-index','--whitespace=nowarn',str(here/'platform.patch')])
 top=(build/'kwt_e203_soc_top.v').read_text()
+assert 'assign sys_clk = hfextclk;' in top
 assert 'load_cmd' not in top and 'u_shared_arbiter' not in top and '.cmd_valid(sysmem_icb_cmd_valid)' in top
 assert 'output_keys()' in (build/'kwt43_core.sv').read_text()
 profiles=json.loads((v43/'py/profile42.json').read_text())['profiles']

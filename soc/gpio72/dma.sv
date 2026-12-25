@@ -15,11 +15,11 @@ module gpio72_dma(
   reg [15:0] index;
   reg [6:0] slot;
   reg [10:0] offset,last;
-  reg burst,full,phase,after_ack,clearing;
+  reg burst,stream,full,phase,after_ack,clearing;
   reg [31:0] sample,signature;
   wire [31:0] word_in=after_ack ? sample : rdata;
   wire x=slot<4, b=slot==68;
-  wire ack_this=!burst || index[4:0]==0;
+  wire ack_this=stream ? index==0 : (!burst || index[4:0]==0);
   wire bad_length=!full && !b && offset==0 &&
                   (word_in==0 || word_in>(x ? 32'd1000 : 32'd160));
   wire end_slot=full ? (offset==(x ? 1023 : 255)) :
@@ -53,13 +53,14 @@ module gpio72_dma(
   always @(posedge clk or negedge rst_n) begin
     if(!rst_n) begin
       op<=IDLE; index<=0; slot<=0; offset<=0; last<=0; phase<=0;
-      burst<=0; full<=0; after_ack<=0; signature<=0; status<=0; clearing<=0; sample<=0;
+      stream<=0; burst<=0; full<=0; after_ack<=0; signature<=0; status<=0; clearing<=0; sample<=0;
     end else if(ret_valid && ret_err) begin
       status<=32'h21; op<=FINISH;
     end else case(op)
       IDLE: if(start) begin
         op<=command==7'h41 ? ZERO : GET;
         clearing<=command==7'h41;
+        stream<=command==7'h45;
         burst<=command==7'h43;
         full<=command==7'h44;
         status<=0; index<=0; phase<=0; offset<=0; last<=0; slot<=0;

@@ -4,6 +4,9 @@ on:
   push:
     branches: [codex/fc1-gpio72]
     paths: ['soc/gpio72/**','.github/workflows/gpio72.yml']
+concurrency:
+  group: gpio72-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -50,6 +53,8 @@ jobs:
           awk '/^CADENCE /{print $2}' probe.log > period
           test -s period
           ./sim +VEC=worst +FW=fw.hex +MODE=0 +PERIOD=0 +FIRST=0 +LAYERS=1
+          ./sim +VEC=worst +FW=fw.hex +MODE=0 +PERIOD=0 +FIRST=0 +LAYERS=1 +BAD_CHECK | tee bad.log
+          grep -q '^BAD_CHECK_REJECTED' bad.log
       - uses: actions/upload-artifact@v4
         with:
           name: gpio72-sim
@@ -62,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [0,1,2]
+        mode: [0,1,2,3]
         suite: [worst,base]
     steps:
       - uses: actions/download-artifact@v4

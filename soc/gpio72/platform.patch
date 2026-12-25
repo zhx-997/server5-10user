@@ -232,7 +232,7 @@
 +  wire [9:0] scrub_addr;
 +  wire [31:0] d_addr,d_data,d_status;
 +  wire route_dma=state==DMA;
-+  wire dma_op=nice_req_inst[31:25]>=7'h41 && nice_req_inst[31:25]<=7'h44 &&
++  wire dma_op=nice_req_inst[31:25]>=7'h41 && nice_req_inst[31:25]<=7'h45 &&
 +      nice_req_inst[6:0]==7'h7b && nice_req_inst[14:12]==6 && nice_req_inst[24:20]==0;
    reg [31:0] descriptor,words[0:7];
    wire c_valid,c_ready,c_done,c_ret_ready,c_mem_valid,c_mem_ready,c_mem_read;
