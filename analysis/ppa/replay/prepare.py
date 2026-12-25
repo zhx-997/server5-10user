@@ -58,6 +58,20 @@ for name, val in [('zero_', '0'), ('one_', '1')]:
             fixed[bit] = val
         else:
             require(bit == val, name)
+if top == 'kwt_nice_core':
+    # OpenROAD can omit a continuous assignment that drives only output
+    # pins. Resolve the two undriven bits from the ICB master's RTL.
+    src = HERE.parents[2] / 'soc/p8/rtl/kwt43_icb_master.sv'
+    assert_size = re.findall(r"^\s*assign\s+cmd_size\s*=\s*2'b([01]{2})\s*;", src.read_text(), re.M)
+    require(assert_size == ['10'], 'not a fixed 32-bit ICB transfer')
+    pins = mod['ports']['nice_icb_cmd_size']['bits']
+    print('ICB_SIZE', pins, assert_size, flush=True)
+    require(len(pins)==2, 'ICB size port')
+    for bit, val in zip(pins, reversed(assert_size[0])):
+        if isinstance(bit, int):
+            require(fixed.setdefault(bit, val) == val, 'inconsistent tie')
+        else:
+            require(bit == val, 'ICB width mismatch')
 if fixed:
     print('IMPLICIT_CONSTANTS', fixed, flush=True)
     for cell in mod['cells'].values():
@@ -180,8 +194,9 @@ for depth, width, p in memories:
     require(not phase(p['clk'][0]), 'negative clock on SRAM')
     sources.update(p['rd_out'])
 require(sources.isdisjoint(gates), 'multiple drivers')
-for n,_ in out:
-    require(all(signal(b) in sources or signal(b) in gates for b in ports[n]['bits']), n)
+floating = {n:[b for b in ports[n]['bits'] if signal(b) not in sources and signal(b) not in gates]
+            for n,_ in out}
+require(not any(floating.values()), f'Undriven outputs: {floating}')
 
 # The falling edge needs only its transitive combinational fan-in. Evaluate
 # the whole circuit once per rising edge. Group same-level gates by function.
