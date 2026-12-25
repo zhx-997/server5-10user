@@ -14,17 +14,6 @@
    input itcm_cmd_valid, itcm_cmd_read,
    output itcm_cmd_ready,
    input [17:0] itcm_cmd_addr,
-@@ -103,9 +96,9 @@
-   output io_pads_aon_pmu_vddpaden_o_oval 
- );
- 
--  assign sys_clk = hfextclk;
- 
- 
-+
-  
-  wire sysper_icb_cmd_valid;
-  wire sysper_icb_cmd_ready;
 @@ -145,58 +138,15 @@
     else external_reset_release_n <= external_reset_sync[`E203_ASYNC_FF_LEVELS+1];
   end
