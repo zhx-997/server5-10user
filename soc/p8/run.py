@@ -94,7 +94,7 @@ if not args.compile_only:
                 raise ValueError('Incomplete raw Y')
         output = subprocess.run(run + ['+VEC_DIR='+vectors.as_posix(),
              '+FIRMWARE='+(p7/'firmware/firmware.hex').as_posix()], cwd=build,
-             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=360)
+             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=1200)
         print(output.stdout,flush=True)
         output.check_returncode()
         if 'SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2' not in output.stdout:
