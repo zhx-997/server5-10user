@@ -1,4 +1,4 @@
-name: P8.1 full E203 FC1
+name: E203 FC1 full-system regression
 on:
   workflow_dispatch:
   push:
@@ -38,7 +38,7 @@ jobs:
           vvp work/ingress
           iverilog -g2012 -s tb_writer -o work/writer tb/tb_writer.sv rtl/kwt43_writer.sv
           vvp work/writer
-      - name: Run both suites and compare against the archived P8 transactions
+      - name: Run both suites and compare with the archived P8.1 baseline
         shell: bash
         run: |
           set -euo pipefail
