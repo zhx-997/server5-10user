@@ -1,0 +1,46 @@
+name: FC1 open-library timing and power
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fc1-ppa]
+    paths: ['analysis/ppa/**', '.github/workflows/fc1-ppa.yml', 'soc/p8/rtl/**', 'v4.3/rtl/**']
+permissions:
+  contents: read
+jobs:
+  characterize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            analysis
+      - uses: actions/checkout@v6
+        with:
+          repository: The-OpenROAD-Project/OpenROAD-flow-scripts
+          ref: f18d8364c46bb0ae678444d3eb4195a6b0f81ba2
+          path: orfs
+          persist-credentials: false
+          sparse-checkout: flow/platforms/nangate45
+      - name: Install pinned OpenROAD and Ubuntu Yosys
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/The-OpenROAD-Project/OpenROAD/releases/download/26Q4-4849-gaa87c1b836/openroad_26Q4-4849-gaa87c1b836_amd64.deb -o openroad.deb
+          echo "aa9c0f418f9b674a783dc220bf4b35f321d0848591cbeee909e01b6a143aa1b2  openroad.deb" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ./openroad.deb yosys
+          openroad -version
+          yosys -V
+      - run: bash analysis/ppa/run.sh orfs/flow/platforms/nangate45
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing-power
+          path: |
+            build/ppa/**/*.rpt
+            build/ppa/**/*.log
+          retention-days: 14
