@@ -65,3 +65,36 @@ for m,rows in totals.items():
         print('Idealized bound for unchanged transport and FC1, all framing removed',
               f'{3.6e9/(vals[0]*13+vals[4]):.2f} tasks/s')
 print('GPIO72_ARCHIVE_PASS modes=4 tasks=96 raw_writes=1216512')
+
+# Same GPIO loader and firmware, stock IFU/LSU/TCM control.
+upstream = (here/'upstream.log').read_text()
+assert upstream.count('UPSTREAM ')==9 and 'CADENCE 13' in upstream
+assert 'BAD_CHECK_REJECTED' in upstream
+assert upstream.count('GPIO_TASK ')==48 and upstream.count('GPIO_PASS ')==4
+assert upstream.count('FIRST_READY ')==24
+for mode in (0,3):
+    pooled = 0
+    for suite in suites:
+        def extract(text):
+            return text.split(f'BEGIN {suite} {mode} ')[1].split('END')[0].splitlines()
+        lines = extract(upstream)
+        old = [fields(line) for line in extract(log) if line.startswith('GPIO_TASK ')]
+        tasks = [fields(line) for line in lines if line.startswith('GPIO_TASK ')]
+        assert len(tasks)==len(old)==12
+        for a,b in zip(old,tasks):
+            assert all(a[k]==b[k] for k in ('layer','mode','words','acks','reads','writes'))
+            assert b['load']+b['dispatch']+b['compute']==b['cycles']
+        summary, = [fields(line) for line in lines if line.startswith('GPIO_PASS ')]
+        assert summary['tasks']==12
+        for k in ('load','words','cycles'):
+            assert sum(t[k] for t in tasks)==summary[k]
+        c = summary['cycles']
+        print(f"upstream {suite} {modes[mode]} cycles={c} tasks/s={1.8e9/c:.2f}")
+        pooled += c
+    print(f"upstream both {modes[mode]} cycles={pooled} tasks/s={3.6e9/pooled:.2f}")
+first = [fields(line) for line in upstream.splitlines() if line.startswith('FIRST_READY ')]
+assert all(0<t['grouped']<t['current']==t['frame']-240 for t in first)
+assert sum(t['frame'] for t in first)==161518
+assert sum(t['current'] for t in first)==155758
+assert sum(t['grouped'] for t in first)==54028
+print('UPSTREAM_ARCHIVE_PASS tasks=48 raw_writes=608256')
