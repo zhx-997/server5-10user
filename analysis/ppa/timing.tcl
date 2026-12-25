@@ -29,10 +29,12 @@ check_setup -verbose > $out/coverage.rpt
 foreach mode {max min} {
     report_checks -path_delay $mode -group_path_count 3 -fields {slew cap input fanout} -digits 5 > $out/$mode.rpt
 }
-report_units > $out/summary.rpt
-report_worst_slack -max -digits 6 >> $out/summary.rpt
-report_worst_slack -min -digits 6 >> $out/summary.rpt
-report_tns -max -digits 5 >> $out/summary.rpt
-report_tns -min -digits 5 >> $out/summary.rpt
-report_power -digits 6 >> $out/summary.rpt
+puts "PPA_REPORT $top"
+report_units
+report_worst_slack -max -digits 6
+report_worst_slack -min -digits 6
+report_tns -max -digits 5
+report_tns -min -digits 5
+report_power -digits 6
+puts "END_REPORT"
 report_check_types -max_slew -max_capacitance -violators > $out/electrical.rpt

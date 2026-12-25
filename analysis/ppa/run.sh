@@ -45,7 +45,9 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
   grep -E 'Chip area|fakeram45_.*x32 +[0-9]+$' "$RUN/synthesis.log" | tail -5
   openroad -no_init -no_splash -exit analysis/ppa/timing.tcl > "$RUN/sta.log" 2>&1 ||
     { tail -40 "$RUN/sta.log"; exit 1; }
-  cat "$RUN/summary.rpt"
+  awk '/^PPA_REPORT/{p=1}p{print}/^END_REPORT/{p=0}' "$RUN/sta.log" | tee "$RUN/summary.rpt"
+  head -8 "$RUN/coverage.rpt"
+  head -12 "$RUN/electrical.rpt"
   grep -E 'Startpoint:|Endpoint:|slack \(' "$RUN/"{max,min}.rpt | head -18
   echo "PPA_END $top"
 done

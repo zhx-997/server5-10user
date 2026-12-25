@@ -8,6 +8,10 @@ permissions:
   contents: read
 jobs:
   characterize:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [p82, current]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -35,12 +39,31 @@ jobs:
           sudo apt-get install -y --no-install-recommends ./openroad.deb yosys
           openroad -version
           yosys -V
-      - run: bash analysis/ppa/run.sh orfs/flow/platforms/nangate45
+      - name: Select archived P8.2 sources for paired synthesis
+        if: matrix.variant == 'p82'
+        uses: actions/checkout@v6
+        with:
+          ref: 88f4f11addfd56655ec37b5a7402130cc65d3c3b
+          persist-credentials: false
+          path: baseline
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+      - name: Run block timing
+        run: |
+          if [[ "${{ matrix.variant }}" == p82 ]]; then
+            cp -r analysis baseline/
+            cd baseline
+            bash analysis/ppa/run.sh ../orfs/flow/platforms/nangate45
+          else
+            bash analysis/ppa/run.sh orfs/flow/platforms/nangate45
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: timing-power
+          name: timing-power-${{ matrix.variant }}
           path: |
-            build/ppa/**/*.rpt
-            build/ppa/**/*.log
+            **/build/ppa/**/*.rpt
+            **/build/ppa/**/*.log
           retention-days: 14
