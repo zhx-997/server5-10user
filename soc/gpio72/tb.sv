@@ -223,7 +223,7 @@ module tb_gpio72;
         gpa=0;gpb=1;until_pins(2048);gpb=0;
       end
     end
-    $display("GPIO_PASS tasks=%0d words=%0d load=%0d cycles=%0d",nlayers,total_words,total_load,total);
+    if(!bad_check) $display("GPIO_PASS tasks=%0d words=%0d load=%0d cycles=%0d",nlayers,total_words,total_load,total);
     $finish;
   end
   initial begin #180000000; $fatal(1,"boot timeout"); end

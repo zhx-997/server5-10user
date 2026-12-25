@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/fc1-gpio72]
-    paths: ['analysis/gpio72/**','soc/gpio72/*.sv','soc/gpio72/*.patch','.github/workflows/gpio72-audit.yml']
+    paths: ['analysis/gpio72/*.py','analysis/gpio72/*.log','analysis/gpio72/*.sv','soc/gpio72/*.sv','soc/gpio72/*.patch','.github/workflows/gpio72-audit.yml']
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,7 @@ jobs:
             v4.3/py
             v2/vec
             analysis
+      - run: python3 -B analysis/gpio72/verify.py
       - run: sudo apt-get update -qq && sudo apt-get install -y yosys iverilog python3-numpy
       - run: python3 -B analysis/gpio72/macros.py
       - name: Check ICB backpressure, payload bounds and response errors

@@ -1,6 +1,12 @@
 name: GPIO72 full-system test
 on:
   workflow_dispatch:
+    inputs:
+      integration:
+        description: E203 controller selection
+        type: choice
+        options: [upstream, p7]
+        default: upstream
   push:
     branches: [codex/fc1-gpio72]
     paths: ['soc/gpio72/**','.github/workflows/gpio72.yml']
@@ -9,6 +15,8 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  INTEGRATION: ${{ inputs.integration || 'upstream' }}
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -39,8 +47,11 @@ jobs:
           set -euo pipefail
           python3 -B v4.3/py/scalar_vectors.py > vectors.log &
           vpid=$!
-          python3 -B soc/gpio72/build.py hbird/rtl/e203 > compile.log 2>&1 || { tail -80 compile.log; exit 1; }
+          flags=()
+          if [[ "$INTEGRATION" == upstream ]]; then flags+=(--upstream); fi
+          python3 -B soc/gpio72/build.py hbird/rtl/e203 "${flags[@]}" > compile.log 2>&1 || { tail -80 compile.log; exit 1; }
           wait "$vpid"
+          if [[ "$INTEGRATION" == upstream ]]; then grep '^UPSTREAM ' compile.log; fi
           tail -3 vectors.log
           mkdir -p build/run
           cp build/gpio72/{fw.hex,sim} build/run/
@@ -49,7 +60,13 @@ jobs:
         working-directory: build/run
         run: |
           set -euo pipefail
-          echo 13 > period
+          if [[ "$INTEGRATION" == upstream ]]; then
+            ./sim +VEC=worst +FW=fw.hex +MODE=1 +PERIOD=13 +FIRST=0 +LAYERS=1 +PROBE | tee probe.log
+            awk '/^CADENCE /{print $2}' probe.log > period
+            test -s period
+          else
+            echo 13 > period
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: gpio72-sim
@@ -75,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [0,1,2,3]
+        mode: ${{ fromJSON(inputs.integration == 'p7' && '[0,1,2,3]' || '[0,3]') }}
         suite: [worst,base]
     steps:
       - uses: actions/download-artifact@v4
@@ -85,4 +102,5 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x sim
-          ./sim +VEC=${{ matrix.suite }} +FW=fw.hex +MODE=${{ matrix.mode }} +PERIOD="$(cat period)" +FIRST=0 +LAYERS=12
+          ./sim +VEC=${{ matrix.suite }} +FW=fw.hex +MODE=${{ matrix.mode }} +PERIOD="$(cat period)" +FIRST=0 +LAYERS=12 | tee task.log
+          grep -q '^GPIO_PASS tasks=12 ' task.log

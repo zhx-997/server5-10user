@@ -7,6 +7,7 @@ from pathlib import Path
 
 parser=argparse.ArgumentParser()
 parser.add_argument('e203',type=Path)
+parser.add_argument('--upstream',action='store_true',help='Use upstream IFU, LSU and TCM controllers')
 args=parser.parse_args()
 up=args.e203.resolve(strict=True)
 here=Path(__file__).resolve().parent
@@ -39,10 +40,11 @@ assert len(b)%4==0 and len(b)<16384
 sources=[here/'tb.sv',here/'dma.sv',v43/'tb/kwt_sram_sim.sv',p8/'tb/kwt_banked_sram.sv',
          build/'kwt_e203_soc_top.v',p7/'rtl/e203_subsys_top.v']
 sources+=[p8/'rtl'/s for s in ['kwt_shared_sram.sv','kwt43_icb_master.sv','kwt43_writer.sv','kwt_mul16_pipe.sv']]
-for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_ctrl.v',
-             'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v',
-             'e203_subsys_nice_core.v']:
-    sources.append(p7/'rtl'/name)
+sources.append(p7/'rtl/e203_subsys_nice_core.v')
+if not args.upstream:
+    for name in ['e203_ifu.v','e203_ifu_ift2icb.v','e203_lsu_ctrl.v','e203_itcm_ctrl.v',
+                 'kwt_itcm_sram_icb_ctrl.sv','sirv_sram_icb_ctrl.v']:
+        sources.append(p7/'rtl'/name)
 for rel in (v43/'rtl.f').read_text().splitlines():
     name = Path(rel).name
     if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv', 'kwt_mul16_pipe.sv']:
@@ -53,6 +55,14 @@ inc = [build, p8/'tb', p7/'tb', v43/'rtl']
 for folder in ['core','general','subsys','perips','debug','mems','fab']:
     inc.extend(sorted({p.parent for p in (up/folder).rglob('*.v')}))
     sources.extend(p for p in sorted((up/folder).rglob('*.v')) if p.name not in seen)
+if args.upstream:
+    for name in ('e203_ifu.v','e203_ifu_ift2icb.v','e203_lsu_ctrl.v','e203_itcm_ctrl.v',
+                 'sirv_sram_icb_ctrl.v','e203_subsys_main.v','e203_subsys_mems.v',
+                 'e203_subsys_perips.v','apb_gpio.v'):
+        chosen = [p for p in sources if p.name==name]
+        assert len(chosen)==1 and up in chosen[0].parents, (name,chosen)
+        print('UPSTREAM',chosen[0].relative_to(up))
+    assert not any(p.name=='kwt_itcm_sram_icb_ctrl.sv' for p in sources)
 flags = ['-I'+str(p) for p in inc] + ['-DDISABLE_SV_ASSERTION',
          "-DKWT_MEM_BASE=32'hA0000000", '-DKWT_MEM_BYTES=524288']
 
