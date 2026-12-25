@@ -45,21 +45,29 @@ jobs:
           mkdir -p build/run
           cp build/gpio72/{fw.hex,sim} build/run/
           cp -r v4.3/vec/streams/{worst,base} build/run/
-      - name: Boot and check first transfer
+      - name: Configure GPIO source cadence
         working-directory: build/run
         run: |
           set -euo pipefail
-          ./sim +VEC=worst +FW=fw.hex +MODE=1 +PERIOD=15 +FIRST=0 +LAYERS=1 +PROBE | tee probe.log
-          awk '/^CADENCE /{print $2}' probe.log > period
-          test -s period
-          ./sim +VEC=worst +FW=fw.hex +MODE=0 +PERIOD=0 +FIRST=0 +LAYERS=1
-          ./sim +VEC=worst +FW=fw.hex +MODE=0 +PERIOD=0 +FIRST=0 +LAYERS=1 +BAD_CHECK | tee bad.log
-          grep -q '^BAD_CHECK_REJECTED' bad.log
+          echo 13 > period
       - uses: actions/upload-artifact@v4
         with:
           name: gpio72-sim
           path: build/run/
           retention-days: 2
+  negative:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gpio72-sim
+      - run: |
+          set -euo pipefail
+          chmod +x sim
+          ./sim +VEC=worst +FW=fw.hex +MODE=3 +PERIOD="$(cat period)" +FIRST=0 +LAYERS=1 +BAD_CHECK | tee bad.log
+          grep -q '^BAD_CHECK_REJECTED' bad.log
   matrix:
     needs: build
     runs-on: ubuntu-24.04

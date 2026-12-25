@@ -41,7 +41,10 @@ write_json cells.json
 """
     (work/'count.ys').write_text(script)
     subprocess.run(['yosys','-q','-s','count.ys'], cwd=work, check=True)
-    cells = json.loads((work/'cells.json').read_text())['modules']['kwt_nice_core']['cells']
+    modules = json.loads((work/'cells.json').read_text())['modules']
+    print('Elaborated modules',list(modules))
+    top, = [m for m in modules.values() if any(c['type']=='RAMSP1024X16' for c in m['cells'].values())]
+    cells = top['cells']
     by_bank = Counter()
     for name, cell in cells.items():
         kind = cell['type']
