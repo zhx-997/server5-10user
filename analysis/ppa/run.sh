@@ -3,7 +3,13 @@
 set -euo pipefail
 export PDK="$(realpath "${1:?nangate45 directory}")"
 lib="$PDK/lib/NangateOpenCellLibrary_typical.lib"
+export PACKED_SRAM=0
 out=build/ppa
+case "${2:-}" in
+  "") ;;
+  --packed-sram) export PACKED_SRAM=1; out=build/ppa-packed ;;
+  *) echo "Unrecognized mapping: $2" >&2; exit 2 ;;
+esac
 mkdir -p "$out"
 cp soc/p7/rtl/kwt43_core.sv "$out/"
 awk '/^--- a\// { take = ($2 == "a/kwt43_core.sv") } take' soc/p8/integration.patch |
@@ -22,9 +28,11 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
       params="chparam -set MEM_BASE 32'hA0000000 -set MEM_BYTES 524288 kwt_nice_core;"
       retop="rename -top kwt_nice_core;"
       files=""
+      if [[ "$PACKED_SRAM" == 1 ]]; then files="analysis/ppa/packed/banks.sv"; fi
       while read -r rel || [[ -n "$rel" ]]; do
         name="${rel##*/}"
         [[ -n "$name" && "$name" != kwt_rice_pack.sv ]] || continue
+        if [[ "$PACKED_SRAM" == 1 && "$name" =~ ^kwt43_[xwy]ram\.sv$ ]]; then continue; fi
         if [[ "$name" == kwt43_core.sv ]]; then files+=" $out/kwt43_core.sv"
         elif [[ -f "soc/p8/rtl/$name" ]]; then files+=" soc/p8/rtl/$name"
         elif [[ -f "soc/p7/rtl/$name" ]]; then files+=" soc/p7/rtl/$name"
@@ -44,7 +52,10 @@ for top in kwt_system_ingress kwt_shared_sram kwt_nice_core; do
     stat -liberty $lib;
     write_verilog -noattr -noexpr -nohex -simple-lhs $RUN/mapped.v" ||
     { tail -40 "$RUN/synthesis.log"; exit 1; }
-  grep -E 'Chip area|fakeram45_.*x32 +[0-9]+$' "$RUN/synthesis.log" | tail -5
+  grep -E 'Chip area|fakeram45_.*x(32|64) +[0-9]+$' "$RUN/synthesis.log" | tail -5
+  if [[ "$PACKED_SRAM" == 1 && "$top" == kwt_nice_core ]]; then
+    python3 analysis/ppa/packed/count.py "$RUN/mapped.v" "$PDK/lib"
+  fi
   openroad -no_init -no_splash -exit analysis/ppa/timing.tcl > "$RUN/sta.log" 2>&1 ||
     { tail -70 "$RUN/sta.log"; exit 1; }
   awk '/^PPA_REPORT/{p=1}p{print}/^END_REPORT/{p=0}' "$RUN/sta.log" | tee "$RUN/summary.rpt"

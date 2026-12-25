@@ -4,7 +4,11 @@ set out $::env(RUN)
 read_lef $pdk/lef/NangateOpenCellLibrary.tech.lef
 read_lef $pdk/lef/NangateOpenCellLibrary.macro.mod.lef
 read_liberty $pdk/lib/NangateOpenCellLibrary_typical.lib
-foreach ram {fakeram45_128x32 fakeram45_1024x32} {
+set memories {fakeram45_128x32 fakeram45_1024x32}
+if {[info exists ::env(PACKED_SRAM)] && $::env(PACKED_SRAM) && $top eq "kwt_nice_core"} {
+    lappend memories fakeram45_64x32 fakeram45_128x64
+}
+foreach ram $memories {
     read_lef $pdk/lef/$ram.lef
     read_liberty $pdk/lib/$ram.lib
 }

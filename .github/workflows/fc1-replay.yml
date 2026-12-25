@@ -1,0 +1,142 @@
+name: FC1 SAIF gate replay
+on:
+  push:
+    paths:
+      - '.github/workflows/fc1-replay.yml'
+      - 'analysis/ppa/verify_replay.py'
+      - 'analysis/ppa/verify_packed.py'
+      - 'analysis/ppa/reports/replay.log'
+      - 'analysis/ppa/reports/packed.log'
+      - 'analysis/ppa/reports/p83.log'
+      - 'analysis/fc1/packed.log'
+      - 'analysis/fc1/p83.log'
+      - 'analysis/fc1/compare.py'
+  workflow_dispatch:
+    inputs:
+      netlists:
+        description: 'Completed FC1 replay netlists run ID'
+        required: true
+      vectors:
+        description: 'Completed FC1 replay vectors run ID'
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: analysis
+      - uses: actions/checkout@v6
+        with:
+          repository: The-OpenROAD-Project/OpenROAD-flow-scripts
+          ref: f18d8364c46bb0ae678444d3eb4195a6b0f81ba2
+          path: orfs
+          persist-credentials: false
+          sparse-checkout: flow/platforms/nangate45/lib
+      - name: Verify archived energy, areas, activity coverage and SRAM clock terms
+        run: |
+          set -euo pipefail
+          lib=orfs/flow/platforms/nangate45/lib
+          python3 -B analysis/ppa/verify_packed.py "$lib"
+          python3 -B analysis/ppa/verify_replay.py --lib "$lib"
+  gate:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: p83, top: kwt_system_ingress}
+          - {variant: p83, top: kwt_shared_sram}
+          - {variant: p83, top: kwt_nice_core}
+          - {variant: packed, top: kwt_nice_core}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      MAP_ID: ${{ inputs.netlists }}
+      TRACE_ID: ${{ inputs.vectors }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/p7
+            soc/p8
+            v4.3/rtl
+            analysis
+      - uses: actions/checkout@v6
+        with:
+          repository: The-OpenROAD-Project/OpenROAD-flow-scripts
+          ref: f18d8364c46bb0ae678444d3eb4195a6b0f81ba2
+          path: orfs
+          persist-credentials: false
+          sparse-checkout: flow/platforms/nangate45
+      - name: Install pinned OpenROAD and Ubuntu Yosys
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/The-OpenROAD-Project/OpenROAD/releases/download/26Q4-4849-gaa87c1b836/openroad_26Q4-4849-gaa87c1b836_amd64.deb -o openroad.deb
+          echo "aa9c0f418f9b674a783dc220bf4b35f321d0848591cbeee909e01b6a143aa1b2  openroad.deb" | sha256sum -c -
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=10 update -qq
+          sudo apt-get install -y --no-install-recommends ./openroad.deb yosys
+          openroad -version
+          yosys -V
+      - name: Verify producer workflow and branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in "$MAP_ID:fc1-netlists" "$TRACE_ID:fc1-capture"; do
+            id="${pair%:*}"
+            [[ "$id" =~ ^[0-9]+$ ]]
+            info=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id")
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg path ".github/workflows/${pair#*:}.yml" --arg ref "$GITHUB_REF_NAME" '
+              .head_repository.full_name == $repo and .path == $path and .head_branch == $ref and
+              (.event == "push" or .event == "workflow_dispatch")
+            ' <<< "$info"
+          done
+          for i in {1..40}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$MAP_ID" --jq '.conclusion // "waiting"')
+            if [[ "$result" == success ]]; then exit 0; fi
+            [[ "$result" == waiting ]] || exit 1
+            sleep 10
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: netlists-${{ matrix.variant }}
+          path: build/netlists
+          github-token: ${{ github.token }}
+          run-id: ${{ env.MAP_ID }}
+      - name: Compile the repaired netlist
+        run: bash analysis/ppa/replay/run.sh ${{ matrix.variant }} ${{ matrix.top }} prepare
+      - name: Wait for the full E203 regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in {1..60}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TRACE_ID" --jq '.conclusion // "waiting"')
+            if [[ "$result" == success ]]; then exit 0; fi
+            [[ "$result" == waiting ]] || exit 1
+            sleep 20
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: fc1-replay
+          path: build/vectors
+          github-token: ${{ github.token }}
+          run-id: ${{ env.TRACE_ID }}
+      - name: Replay and check pin coverage
+        run: bash analysis/ppa/replay/run.sh ${{ matrix.variant }} ${{ matrix.top }} measure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-${{ matrix.variant }}-${{ matrix.top }}
+          path: build/replay/**/*.rpt
+          if-no-files-found: ignore
+          retention-days: 14

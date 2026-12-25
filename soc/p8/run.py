@@ -10,7 +10,11 @@ parser.add_argument("--compile-only", action="store_true")
 parser.add_argument("--iverilog", action="store_true")
 parser.add_argument("--restore-vectors", action="store_true")
 parser.add_argument("--samples", type=Path, help="Capture synchronous PPA input activity (Verilator)")
+parser.add_argument("--packed-sram", action="store_true", help="Use the optional 28-bank public 45 nm mapping")
+parser.add_argument("--gate-oracles", action="store_true", help="Also record output pins for mapped replay")
 args = parser.parse_args()
+if args.gate_oracles and not args.samples:
+    parser.error("--gate-oracles requires --samples")
 if args.samples:
     if args.iverilog:
         parser.error("--samples requires Verilator bind support")
@@ -48,13 +52,20 @@ for name in ['e203_ifu.v', 'e203_ifu_ift2icb.v', 'e203_lsu_ctrl.v', 'e203_itcm_c
              'kwt_itcm_sram_icb_ctrl.sv', 'sirv_sram_icb_ctrl.v',
              'e203_subsys_nice_core.v']:
     sources.append(p7/'rtl'/name)
+if args.packed_sram:
+    packed = p8.parents[1] / 'analysis/ppa/packed'
+    sources.extend([packed/'sim.sv', packed/'banks.sv'])
 for rel in (v43/'rtl.f').read_text().splitlines():
     name = Path(rel).name
+    if args.packed_sram and name in ('kwt43_xram.sv', 'kwt43_wram.sv', 'kwt43_yram.sv'):
+        continue
     if name in ['kwt43_writer.sv', 'kwt_rice_pack.sv', 'kwt43_icb_master.sv', 'kwt_mul16_pipe.sv']:
         continue
     sources.append(next(d/name for d in [build, p7/'rtl', v43/'rtl'] if (d/name).is_file()))
 if args.samples:
     sources.append(p8/'tb/fc1_sample.sv')
+    if args.gate_oracles:
+        sources.append(p8.parents[1]/'analysis/ppa/replay/oracle.sv')
 seen = {p.name for p in sources} | {'config.v'}
 inc = [build, p8/'tb', p7/'tb', v43/'rtl']
 for folder in ['core','general','subsys','perips','debug','mems','fab']:
@@ -100,6 +111,10 @@ if not args.compile_only:
         if 'SOC_EXECUTION_ALL_PASS tasks=12 checked_words=152064 boots=2' not in output.stdout:
             raise RuntimeError('Incomplete SoC regression')
         if args.samples:
-            for block in ('kwt_nice_core','kwt_system_ingress','kwt_shared_sram'):
+            blocks = ['kwt_nice_core','kwt_system_ingress','kwt_shared_sram']
+            if args.gate_oracles:
+                blocks += [b+'_out' for b in blocks]
+                blocks += ['kwt_system_ingress_warm','kwt_shared_sram_warm']
+            for block in blocks:
                 shutil.move(str(build/(block+'.samples')),
                             str(args.samples/(label+'-'+block+'.samples')))
