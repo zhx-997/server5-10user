@@ -18,9 +18,9 @@ work = p8 / 'work'
 work.mkdir(exist_ok=True)
 build = Path(tempfile.mkdtemp(dir=work))
 print('Build', build, flush=True)
-# Check the two P8.1 replacements against the public memory model and
+# Check the P8.2 interfaces against the public memory model and
 # the existing ICB stress tests before compiling the full E203.
-for bench in ['tb_shared', 'tb_icb_elastic', 'tb_icb_turnover']:
+for bench in ['tb_shared', 'tb_icb_elastic', 'tb_icb_turnover', 'tb_icb_forward']:
     if bench == 'tb_shared':
         units = [p8/'tb/tb_shared.sv', p8/'rtl/kwt_shared_sram.sv',
                  p8/'tb/kwt_banked_sram.sv']

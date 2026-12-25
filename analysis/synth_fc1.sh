@@ -43,7 +43,7 @@ for top in kwt43_icb_master kwt_shared_sram kwt_system_ingress kwt_nice_core; do
   echo "SYNTH_PASS $top"
   tail -100 "$out/$top.log" | grep -E 'Number of cells:|problems|kwt_sram_sim|kwt_banked_sram|cells$' || true
   case "$top" in
-    kwt43_icb_master) benches="tb_icb_elastic tb_icb_turnover"; extra="" ;;
+    kwt43_icb_master) benches="tb_icb_elastic tb_icb_turnover tb_icb_forward"; extra="" ;;
     kwt_shared_sram) benches="tb_shared"; extra="$p8/tb/kwt_banked_sram.sv" ;;
     kwt_system_ingress) benches="tb_ingress"; extra="" ;;
     *) continue ;;
