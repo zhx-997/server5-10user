@@ -30,3 +30,5 @@ Thumbs.db
 # Transfer scratch archives/screenshots are local evidence, not source dependencies.
 /03_过程与分析/05_工具/服务器整理_20261102/*.zip
 /03_过程与分析/05_工具/服务器整理_20261102/*.png
+/build/
+/v4.3/vec/streams/
