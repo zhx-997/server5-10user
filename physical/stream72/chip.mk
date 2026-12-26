@@ -21,7 +21,11 @@ export SKIP_FLOORPLAN_REPAIR_TIMING = 1
 export POST_FLOORPLAN_TCL = $(FC1_ROOT)/physical/stream72/fanout.tcl
 export HOLD_SLACK_MARGIN = 0.035
 export SETUP_SLACK_MARGIN = 0.050
+export CTS_ARGS = -sink_clustering_enable -repair_clock_nets -obstruction_aware -no_insertion_delay \
+  -sink_clustering_size 20 -sink_clustering_max_diameter 170 -distance_between_buffers 370 \
+  -buf_list {BUF_X4 BUF_X8 BUF_X16} -root_buf BUF_X16 -tree_buf BUF_X8
 export SKIP_CTS_REPAIR_TIMING = 1
-export PRE_CTS_TCL = $(FC1_ROOT)/physical/stream72/antennas.tcl
+export PRE_CTS_TCL = $(FC1_ROOT)/physical/stream72/chip_clock.tcl
 export POST_CTS_TCL = $(FC1_ROOT)/physical/stream72/cts_repair.tcl
+export PRE_GLOBAL_ROUTE_TCL = $(FC1_ROOT)/physical/stream72/chip_route.tcl
 export POST_GLOBAL_ROUTE_TCL = $(FC1_ROOT)/physical/stream72/interconnect.tcl

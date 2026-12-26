@@ -38,6 +38,13 @@ check -assert
 techmap -map $::env(PDK)/cells_latch.v
 dfflibmap -liberty $lib
 abc -D 6000 -constr [file join [file dirname [info script]] load.constr] -liberty $lib
+# Function-local aliases can include source paths and line numbers. Let
+# the Verilog writer number them like other internal wires so that SAIF
+# readers do not mistake part of a net name for a hierarchy separator.
+if {$::env(TARGET) eq "soc"} {
+    yosys rename -hide {w:*$func$*}
+    select -assert-none {w:*$func$*}
+}
 write_verilog -noattr -noexpr -nohex -simple-lhs hierarchical.v
 flatten
 opt_clean -purge
@@ -46,6 +53,8 @@ if {$::env(TARGET) eq "chip"} {
     select -assert-count 1 t:fc1_bridge
     select -assert-count 256 t:fakeram45_1024x32
     hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z
+} elseif {$::env(TARGET) eq "shared"} {
+    select -assert-count 128 t:fakeram45_1024x32
 } else {
     select -assert-count 64 t:fakeram45_128x32
     if {$top eq "fc1_bridge"} {

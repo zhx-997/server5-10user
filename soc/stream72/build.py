@@ -17,10 +17,12 @@ def rtl():
             v43 / "rtl/kwt43_dot.sv", p8 / "rtl/kwt_mul16_pipe.sv"]
 
 
-def platform(up):
+def platform(up, write_ack="commit"):
+    memory = {"registered": p8/"rtl/kwt_shared_sram.sv",
+              "commit": here/"platform/kwt_shared_sram.sv"}[write_ack]
     design = [here / "platform/kwt_e203_soc_top.v", here / "platform/e203_subsys_main.v",
               here / "platform/apb_uart.v", p7 / "rtl/e203_subsys_top.v",
-              p8 / "rtl/kwt_shared_sram.sv"]
+              memory]
     inc = [here / "platform", here / "tb", p8 / "tb", p7 / "tb", v43 / "rtl"]
     local = {p.name for p in design} | {"config.v"}
     for folder in ["core", "general", "subsys", "perips", "debug", "mems", "fab"]:
@@ -58,6 +60,7 @@ if __name__ == "__main__":
     args.add_argument("e203", type=Path)
     args.add_argument("out", type=Path)
     args.add_argument("--rows", type=int, choices=(2, 4, 8), default=4)
+    args.add_argument("--write-ack", choices=("registered", "commit"), default="commit")
     args.add_argument("--jobs", type=int, default=3)
     mode = args.add_mutually_exclusive_group()
     mode.add_argument("--lint", action="store_true")
@@ -66,7 +69,7 @@ if __name__ == "__main__":
     out = a.out.resolve()
     out.mkdir(exist_ok=True, parents=True)
     firmware(out)
-    soc, inc = platform(a.e203.resolve(strict=True))
+    soc, inc = platform(a.e203.resolve(strict=True), a.write_ack)
     sources = [here / "tb/stream_tb.sv", v43 / "tb/kwt_sram_sim.sv",
                p8 / "tb/kwt_banked_sram.sv", *rtl(), *soc]
     options = ["--lint-only"] if a.lint else ["--binary"]

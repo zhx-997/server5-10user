@@ -2,6 +2,9 @@ set -euo pipefail
 out=$(realpath -m "$1")
 vectors=$(realpath "$2")
 mkdir -p "$out"
+iverilog -g2012 -s shared_tb -o "$out/shared.vvp" \
+  soc/p8/tb/kwt_banked_sram.sv soc/stream72/platform/kwt_shared_sram.sv soc/stream72/tb/shared_tb.sv
+vvp "$out/shared.vvp"
 iverilog -g2012 -s tb_mul_fc1 -o "$out/multiply.vvp" \
   soc/p8/rtl/kwt_mul16_pipe.sv soc/p8/tb/tb_mul_fc1.sv
 vvp "$out/multiply.vvp"

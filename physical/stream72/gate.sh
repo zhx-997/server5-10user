@@ -20,4 +20,4 @@ for suite in worst base; do
        | tee "$out/$suite.log"
     grep -q '^STREAM_PASS tasks=12 ' "$out/$suite.log"
 done
-python3 -B analysis/stream72/check_gate.py "$out/worst.log" "$out/base.log"
+python3 -B analysis/stream72/check_gate.py "$out/worst.log" "$out/base.log" --write-ack "${6:-commit}"

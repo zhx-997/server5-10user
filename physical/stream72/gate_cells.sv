@@ -1,6 +1,6 @@
-// The synthesized nets already carry each gate's input and output activity.
-// Exclude duplicate internals of the imported cell definitions from tracing.
+// Trace the connected gate nets once. Keep explicit SRAM and clock-gate
+// terminals visible even when a buffer splits the net during timing repair.
 /* verilator tracing_off */
 `include "cells.v"
-`include "models.sv"
 /* verilator tracing_on */
+`include "models.sv"

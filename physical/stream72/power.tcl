@@ -20,4 +20,11 @@ set memories [get_cells -hierarchical -filter {ref_name =~ fakeram45*} *]
 if {[llength $memories]!=328} {error "SoC SRAM inventory mismatch"}
 report_power -digits 9 > $out/total.rpt
 report_power -instances $memories -digits 9 > $out/memories.rpt
+set leaves [get_cells -hierarchical -filter {is_hierarchical == 0} *]
+set inst_count [llength [[ord::get_db_block] getInsts]]
+if {[llength $leaves] != $inst_count} {
+  error "Leaf count differs from the physical database: [llength $leaves] vs $inst_count"
+}
+puts "POWER_INSTANCES $inst_count"
+report_power -instances $leaves -digits 9 > $out/instances.rpt
 report_design_area
