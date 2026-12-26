@@ -7,14 +7,32 @@ from verify import here, require
 args = argparse.ArgumentParser()
 args.add_argument("worst", type=Path)
 args.add_argument("base", type=Path)
+args.add_argument("--speech", type=Path, nargs=2, metavar=("RTL", "GATE"))
 args.add_argument("--record", type=Path)
 a = args.parse_args()
 with (here / "cycles.csv").open(encoding="utf-8", newline="") as f:
     rtl = [r for r in csv.DictReader(f) if r["design"] == "stream72"
            and r["mode"] == "3" and r["rows"] == "4" and r["period"] == "5"]
 require(len(rtl) == 24, "RTL workload count")
+workloads = [("worst", a.worst), ("base", a.base)]
+if a.speech:
+    waveform, gate = a.speech
+    raw = [line for line in waveform.read_text().splitlines()
+           if line.startswith(("STREAM_TASK ", "STREAM_PASS ", "%Error", "%Fatal"))]
+    require(len(raw) == 13 and raw[-1].startswith("STREAM_PASS tasks=12 "), waveform)
+    for i, line in enumerate(raw[:12]):
+        row = dict(item.split("=") for item in line.split()[1:])
+        require(int(row["layer"]) == i and int(row["writes"]) == 12672 and
+                row["reads"] == row["words"] and row["mode"] == "3" and row["rows"] == "4"
+                and row["period"] == "5" and row["acks"] == "33", line)
+        require(0 < int(row["first_read"]) < int(row["load_end"]) < int(row["cycles"]), line)
+        rtl.append(dict(suite="audio", **row))
+    summary = dict(item.split("=") for item in raw[-1].split()[1:])
+    for k, field in (("words", "words"), ("cycles", "cycles"), ("load", "load_end")):
+        require(int(summary[k]) == sum(int(row[field]) for row in rtl[-12:]), raw[-1])
+    workloads.append(("audio", gate))
 records = []
-for name, path in (("worst", a.worst), ("base", a.base)):
+for name, path in workloads:
     trace = [line for line in path.read_text().splitlines()
              if line.startswith(("STREAM_TASK ", "STREAM_PASS ", "%Error", "%Fatal"))]
     require(len(trace) == 13 and trace[-1].startswith("STREAM_PASS tasks=12 "), path)

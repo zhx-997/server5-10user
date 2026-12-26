@@ -2,7 +2,7 @@
 
 **2026 全国大学生嵌入式芯片与系统设计竞赛 · 芯片设计赛道 · 本科生组**
 
-[Stream72 设计与复现](soc/stream72/README.md) · [赛题与评分](docs/requirements.md) · [逐层周期](analysis/stream72/cycles.csv) · [两个开源设计的复现](analysis/refs/README.md) · [参赛材料](docs/archive/README.md)
+[Stream72 设计与复现](soc/stream72/README.md) · [赛题与评分](docs/requirements.md) · [逐层周期](analysis/stream72/cycles.csv) · [综合与物理设计](physical/stream72/README.md) · [两个开源设计的复现](analysis/refs/README.md) · [参赛材料](docs/archive/README.md)
 
 蜂鸟 E203 通过内存映射寄存器启动 **4 × 16 乘加阵列**。每项任务计算 KWT-1 前馈网络的第一层线性变换 `Y = XW + b`，执行 1,622,016 次有效乘加，向 512 KiB 共享 SRAM 写回完整的 99 × 256 输出矩阵。
 
@@ -24,6 +24,18 @@
 按冻结的自选验证集重新运行指定的 KWT-1 浮点模型和本项目数值模型，550 条不同的验证集录音及 50 条静音输入共得到 7,200 个 FC1 矩阵。按实际写回的 INT16 原值除以 2048，[12 层汇总结果](analysis/stream72/accuracy.json)中最大的逐层 NRMSE 为 **0.111691%**，单项最大值为 0.148193%。官方评测使用组委会独立抽样。
 
 在仓库根目录运行 `python3 -B analysis/stream72/verify.py` 可复核七组共 168 项任务。运行 `python3 -B analysis/stream72/precision.py` 可复算精度和核对模型文件。[硬件入口](soc/stream72/rtl/fc1_bridge.sv) · [驱动](soc/stream72/firmware/stream.S) · [整机检查器](soc/stream72/tb/stream_tb.sv)
+
+### 从语音到门级结果
+
+按 12 个类别各取第一条验证输入，类别 i 对应第 i 层。12 项语音任务的最大单项误差为 0.121680%，共用 720,474 拍，按 150 MHz 折算为 2,498.36 任务/秒。这组任务单独统计。连同两组固定任务，[整机门级仿真](analysis/stream72/gate.csv)共检查 36 项任务、456,192 个写回字，逐层周期和结果与 RTL 一致。
+
+| 公开 45 nm 典型角 | 建立余量 | 保持余量 |
+|---|---:|---:|
+| E203 整机，综合后自动修复，布局前 | +0.798737 ns | +0.003130 ns |
+| 四路乘加列，布线后 | +3.980110 ns | +0.027660 ns |
+| 16 个乘加列、72 个存储宏与总线接口，布线后 | +3.199100 ns | +0.028327 ns |
+
+[时钟、工艺模型与统计范围](physical/stream72/README.md) · [数据及文件摘要](analysis/stream72/implementation.json)。赛用接口检查清点到 72 个内部 SRAM 和 32 个平台存储宏。公开工艺测量使用 Nangate45 与 fakeram45。赛方 SMIC40 的认证和官方抽样成绩需由赛用环境给出。
 
 ## 历史实现
 

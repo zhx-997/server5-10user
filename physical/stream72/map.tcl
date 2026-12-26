@@ -1,0 +1,59 @@
+yosys -import
+set lib $::env(PDK)/lib/NangateOpenCellLibrary_typical.lib
+set top $::env(TOP)
+set args [list -sv -DSYNTHESIS -DDISABLE_SV_ASSERTION -DFC1_ROWS=$::env(ROWS)]
+if {$top eq "kwt_e203_soc_top"} { lappend args -defer }
+if {$::env(TARGET) eq "chip"} {
+    read_verilog -sv -lib $::env(BRIDGE_PORTS)
+    lappend args -DFC1_HARD_BRIDGE
+}
+foreach dir [split $::env(INC) :] {lappend args -I$dir}
+if {$::env(TARGET) in {macros contest}} {
+    lappend args -DKWT_USE_FOUNDRY_SRAM
+}
+if {$::env(TARGET) ni {macros contest}} {read_liberty -lib $lib}
+read_verilog {*}$args {*}[split $::env(SRC) :]
+if {$top eq "fc1_bridge"} {
+    chparam -set ROWS $::env(ROWS) $top
+}
+hierarchy -check -top $top
+if {$::env(TARGET) in {macros contest}} {
+    synth -top $top -noabc
+    check -assert
+    flatten
+    opt_clean
+    scc -expect 0
+    select -assert-count 8 t:RAMSP1024X16
+    select -assert-count 64 t:RAMSP128X16
+    if {$::env(TARGET) eq "contest"} {
+        select -assert-count 24 t:RAMSP8KX32
+        select -assert-count 8 t:RAMSP4KX64
+    }
+    tee -o macros.json stat -json
+    check -assert
+    exit
+}
+synth -top $top -noabc
+check -assert
+techmap -map $::env(PDK)/cells_latch.v
+dfflibmap -liberty $lib
+abc -D 6000 -constr [file join [file dirname [info script]] load.constr] -liberty $lib
+write_verilog -noattr -noexpr -nohex -simple-lhs hierarchical.v
+flatten
+opt_clean -purge
+check -assert
+if {$::env(TARGET) eq "chip"} {
+    select -assert-count 1 t:fc1_bridge
+    select -assert-count 256 t:fakeram45_1024x32
+    hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z
+} else {
+    select -assert-count 64 t:fakeram45_128x32
+    if {$top eq "fc1_bridge"} {
+        select -assert-count 8 t:fakeram45_1024x32
+    } else {
+        select -assert-count 264 t:fakeram45_1024x32
+    }
+}
+stat -liberty $lib
+tee -o mapped.json stat -json -liberty $lib
+write_verilog -noattr -noexpr -nohex -simple-lhs mapped.v

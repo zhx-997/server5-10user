@@ -459,7 +459,11 @@ module e203_subsys_main(
   wire amv,amr,amrd,amrv,amrr,amre,apv,apr,aprd,aprv,aprr,apre;
   wire [31:0] ama,amd,amq,apa,apd,apq;
   wire [3:0] amm,apm;
+`ifdef FC1_HARD_BRIDGE
+  fc1_bridge u_stream (
+`else
   fc1_bridge #(.ROWS(`FC1_ROWS)) u_stream (
+`endif
     .clk(hfclk),.rst_n(bus_rst_n),
     .c_valid(mem_icb_cmd_valid),.c_ready(mem_icb_cmd_ready),.c_addr(mem_icb_cmd_addr),
     .c_read(mem_icb_cmd_read),.c_data(mem_icb_cmd_wdata),.c_mask(mem_icb_cmd_wmask),
