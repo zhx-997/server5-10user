@@ -185,22 +185,33 @@ build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=
 
 这一步用软件数值模型算了 7,200 个矩阵。为了在电路上也能检查实际语音输入，脚本取每类的第一条样本，让类别 $i$ 对应第 $i$ 层。12 项任务各有 X、W、偏置和完整输出四个文件，最后一条命令用这 48 个文件做整机仿真。
 
-### 把其余输入也送进整机
+### 把 600 条输入的 12 层逐项送进 E203
 
-如果你改的是解码器或者写回地址，最好再多试一些输入。同一层的权重相同，每条录音生成的 X 长度却会变，下一组参数到达的时间也会跟着变。可以在模型环境中用一个新目录导出所有样本的 12 层数据。导出后约需 2.2 GB 空间。
+同一层的权重相同，每条录音生成的 X 压缩后却未必一样长，下一组参数到达的时间也会跟着变。只看一条录音，容易把输入的差别算成电路的改进。这里让两种写应答电路各算一遍全部 7,200 项，再用相同的样本号和层号一一配对。
+
+先在模型环境中用一个新目录导出所有样本的 12 层数据。导出后约需 2.2 GB 空间。
 
 ```bash
 python3 -B soc/stream72/accuracy.py --data build/commands --out build/full600 --export-rtl
 ```
 
-然后用 Python 3.11 或更新版本调用第四节编译出的仿真程序。每一个进程模拟一套独立的 E203，`--jobs` 只决定同时运行几个进程。
+接下来回到第四节的硬件仿真环境，使用 Python 3.11 或更新版本，配对脚本另需 NumPy 1.23 或更新版本。第四节编译的 `r4` 采用写入当拍应答，这里再编译一份下一拍应答的 `registered`。每个进程模拟一套独立的 E203，`--jobs` 只决定同时运行几个进程。
 
 ```bash
+python3 -B soc/stream72/build.py build/hbird/rtl/e203 build/registered --rows 4 --write-ack registered
+python3 -B analysis/stream72/speech_rtl.py build/registered/sim build/registered/fw.hex \
+  build/full600 build/speech_registered --write-ack registered --jobs 5
 python3 -B analysis/stream72/speech_rtl.py build/r4/sim build/r4/fw.hex \
-  build/full600 build/speech_rtl --jobs 5
+  build/full600 build/speech_commit --write-ack commit --jobs 5
+python3 -B analysis/stream72/compare_speech.py build/full600 \
+  build/speech_registered build/speech_commit build/paired.json --builds build/registered build/r4
 ```
 
-每项开始前，脚本先核对各文件的校验值。仿真时，测试台检查每一个写地址和写入值，最后再读回完整的结果区。对于前面选出的 12 项语音任务，脚本还会与门级记录逐项比较。每条输入的明细保存在 `tasks.csv`，按层汇总的结果保存在 `speech_rtl.json`。
+每项开始前，脚本先核对各文件的校验值。仿真时，测试台检查每一个写地址和写入值，最后再读回完整的结果区。对于前面选出的 12 项语音任务，脚本还会与各自的门级记录逐项比较。每条输入的明细保存在 `tasks.csv`，按层汇总的结果保存在 `speech_rtl.json`。在已完成的仿真命令末尾加上 `--check-only`，可以只核对已有的输入、日志和两份结果文件。
+
+拿第 0 条输入的第 0 层来看。两版都在第 6,241 拍开始读取，都读了 6,013 个字，写回 12,672 个字。收到最后一个写应答时，下一拍应答的版本用了 54,649 拍，写入当拍应答的版本用了 38,826 拍。
+
+把[全部 7,200 对任务](../../analysis/stream72/paired.json)放在一起，两边各读了 48,927,517 个字，写回 91,238,400 个字。总周期从 433,325,396 降到 320,619,081，减少 26.01%。同样的任务数除以两次的总用时，吞吐量从每秒 2,492.35 项提高到 3,368.48 项，提高 35.15%。
 
 <details>
 <summary>修改文中的 LaTeX 插图</summary>
