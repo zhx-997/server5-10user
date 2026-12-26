@@ -1,0 +1,74 @@
+{
+  "pins": {
+    "saif": 696217,
+    "unannotated": 450362
+  },
+  "groups": {
+    "buffer": {
+      "saif": 78009,
+      "unannotated": 117497
+    },
+    "clock_gate": {
+      "saif": 45,
+      "unannotated": 0
+    },
+    "combinational": {
+      "saif": 494455,
+      "unannotated": 252985
+    },
+    "input": {
+      "saif": 136,
+      "unannotated": 0
+    },
+    "memory": {
+      "saif": 35560,
+      "unannotated": 0
+    },
+    "output": {
+      "saif": 181,
+      "unannotated": 0
+    },
+    "sequential": {
+      "saif": 87831,
+      "unannotated": 72944
+    },
+    "tie": {
+      "saif": 0,
+      "unannotated": 6936
+    }
+  },
+  "memory_pins": {
+    "addr_in": {
+      "saif": 3088,
+      "unannotated": 0
+    },
+    "ce_in": {
+      "saif": 328,
+      "unannotated": 0
+    },
+    "clk": {
+      "saif": 328,
+      "unannotated": 0
+    },
+    "rd_out": {
+      "saif": 10496,
+      "unannotated": 0
+    },
+    "w_mask_in": {
+      "saif": 10496,
+      "unannotated": 0
+    },
+    "wd_in": {
+      "saif": 10496,
+      "unannotated": 0
+    },
+    "we_in": {
+      "saif": 328,
+      "unannotated": 0
+    }
+  },
+  "inputs": 136,
+  "inputs_direct": 136,
+  "flip_flops": 37595,
+  "flip_flops_with_q_or_qn": 37595
+}
