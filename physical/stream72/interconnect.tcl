@@ -1,9 +1,10 @@
 # Re-evaluate load after CTS and the first set of global routes. Budget for
 # the extra detours and via capacitance introduced by the detail router.
+set wire_limit [expr {$::env(DESIGN_NAME) eq "kwt_e203_soc_top" ? 400 : 240}]
 for {set pass 0} {$pass < 2} {incr pass} {
   estimate_parasitics -global_routing
   global_route -start_incremental
-  repair_design -max_wire_length 240 -slew_margin 24 -cap_margin 25
+  repair_design -max_wire_length $wire_limit -slew_margin 24 -cap_margin 25
   detailed_placement_helper -quiet
   global_route -end_incremental
 }

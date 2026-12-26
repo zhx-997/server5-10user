@@ -1,20 +1,20 @@
 \input{figure.tex}
-% cycles.csv: stream72, worst, layer 0, 4 rows, period 5, modes 2 and 3.
+% commit.csv: stream72_commit, worst, layer 0, 4 rows, period 5, modes 2 and 3.
 % One horizontal unit is 1,000 core cycles. The intervals share one axis.
 \begin{document}
 \begin{tikzpicture}
   \sheet{(-5,-10)}{(212,54)}
-  \node[anchor=west] at (0,44) {Load all groups};
-  \node[anchor=west] at (0,20) {Load by group};
-  \begin{scope}[shift={(32,0)},x=2.33mm]
-    \draw[wire] (0,0) -- (75,0);
-    \foreach \t in {0,10,...,70}{
+  \node[anchor=west] at (0,44) {Wait for all};
+  \node[anchor=west] at (0,20) {Read by group};
+  \begin{scope}[shift={(32,0)},x=2.69mm]
+    \draw[wire] (0,0) -- (65,0);
+    \foreach \t in {0,10,...,60}{
       \draw[thin] (\t,0) -- ++(0,-1.1) node[below=1pt,tag] {\t};
     }
-    \node[anchor=west,tag] at (-13.73,-4) {Cycles ($10^3$)};
+    \node[anchor=west,tag] at (-11.90,-4) {Cycles ($10^3$)};
     \foreach \y/\loaded/\first/\done/\startlabel/\endlabel in
-       {44/30.383/30.392/70.265/{30,392}/{70,265},
-        20/30.433/6.241/54.649/{6,241}/{54,649}}{
+       {44/30.383/30.392/60.281/{30,392}/{60,281},
+        20/30.393/6.241/38.826/{6,241}/{38,826}}{
       \draw[fill=black!7] (0,\y-3.6) rectangle (\loaded,\y+3.6);
       \node at ({.5*\loaded},\y) {GPIO to shared SRAM};
       \draw (\first,\y-13.3) rectangle (\done,\y-6.1);
@@ -22,10 +22,10 @@
       \draw[thin] (\first,\y-13.3) -- ++(0,-1.3) node[below,tag] {\startlabel};
       \draw[thin] (\done,\y-13.3) -- ++(0,-1.3) node[below,tag] {\endlabel};
     }
-    \draw[writeback,densely dashed] (70.265,24) -- (70.265,8);
-    \draw[writeback,densely dashed] (54.649,24) -- (54.649,14.1);
+    \draw[writeback,densely dashed] (60.281,24) -- (60.281,8);
+    \draw[writeback,densely dashed] (38.826,24) -- (38.826,14.1);
     \draw[writeback,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}]
-      (54.649,19) -- node[above=1pt,text=writeback] {15,616 cycles} (70.265,19);
+      (38.826,19) -- node[above=1pt,text=writeback] {21,455 cycles} (60.281,19);
   \end{scope}
 \end{tikzpicture}
 \end{document}

@@ -1,41 +1,45 @@
 {
   "platform": "Nangate45 TT with full-width fakeram45 area",
   "clock_MHz": 150,
+  "write_ack": "commit",
   "tasks": {
     "worst": {
-      "cycles": 683723,
+      "cycles": 494760,
       "tasks": 12,
       "words": 152064,
-      "tasks_per_s": 2632.645092
+      "tasks_per_s": 3638.127577
     },
     "base": {
-      "cycles": 749641,
+      "cycles": 562481,
       "tasks": 12,
       "words": 152064,
-      "tasks_per_s": 2401.14935
+      "tasks_per_s": 3200.108093
     },
     "audio": {
-      "cycles": 720474,
+      "cycles": 532492,
       "tasks": 12,
       "words": 152064,
-      "tasks_per_s": 2498.355249
+      "tasks_per_s": 3380.332474
     }
   },
   "mapping": {
     "32": {
       "stdcell_um2": 173543.72,
       "macro_um2": 342176.016,
-      "total_mm2": 0.515719736
+      "bridge_mm2": 0.515719736,
+      "total_mm2": 0.520177364
     },
     "64": {
       "stdcell_um2": 303453.864,
       "macro_um2": 342176.016,
-      "total_mm2": 0.64562988
+      "bridge_mm2": 0.64562988,
+      "total_mm2": 0.650087508
     },
     "128": {
       "stdcell_um2": 562207.758002,
       "macro_um2": 342176.016,
-      "total_mm2": 0.904383774
+      "bridge_mm2": 0.904383774,
+      "total_mm2": 0.908841402
     }
   },
   "layout": {
@@ -53,6 +57,10 @@
       },
       "macros": 0,
       "route_markers": 0,
+      "klayout": {
+        "rule_categories": 129,
+        "default_markers": {}
+      },
       "sha256": {
         "6_final.gds": "848479b0e4428cdb4fdd40f1e38abd52211ed7695379090a499fee6cf42a08ae",
         "6_final.v": "6e643f6d3c81ccd9e1dadcf38c9cbca019453fab8b88b94cc35bfc9c361ff7b5",
@@ -76,6 +84,42 @@
       },
       "macros": 88,
       "route_markers": 0,
+      "klayout": {
+        "rule_categories": 129,
+        "default_markers": {
+          "WELL.4": 79
+        },
+        "intact_markers": {},
+        "wells": {
+          "top": "fc1_bridge",
+          "gds_sha256": "001665db05fd5ddec291b138d96a2320c94ffd4c7f1adc8592a533a7e4b2e5f1",
+          "dbu_um": 0.0001,
+          "threshold_um": 0.2,
+          "checks": {
+            "flat": {
+              "well4": 0,
+              "width": 0,
+              "notch": 0,
+              "overlap": 0,
+              "area": 168361538270000
+            },
+            "deep": {
+              "well4": 79,
+              "width": 0,
+              "notch": 0,
+              "overlap": 0,
+              "area": 168361538270000
+            },
+            "intact": {
+              "well4": 0,
+              "width": 0,
+              "notch": 0,
+              "overlap": 0,
+              "area": 168361538270000
+            }
+          }
+        }
+      },
       "sha256": {
         "6_final.gds": "001665db05fd5ddec291b138d96a2320c94ffd4c7f1adc8592a533a7e4b2e5f1",
         "6_final.v": "24101b294cdac8789a902724f2dc1e542c04911f2f62426f9fd8104e76de50f6",
@@ -92,7 +136,7 @@
     "RAMSP8KX32": 24,
     "RAMSP4KX64": 8
   },
-  "mapped_soc_sha256": "8f100923c5b9a0191cebad9fa8dc4ef377461f0d2c7ef2c34e70c7ec379ac777",
+  "mapped_soc_sha256": "3172c68b966836db0dc278ecd4f625f2ab555fd4c051d5b2a990a6c68e67bee2",
   "soc_preplacement_ns": {
     "worst slack max": 0.798737,
     "worst slack min": 0.00313,
@@ -100,16 +144,20 @@
     "tns min": 0.0
   },
   "soc_buffered_sha256": {
-    "buffered.odb": "052a341d2d4c22e10d27fa7db0ced9a29d1fac703119eeec877a61001c4a76c1",
+    "buffered.odb": "bdf3c6e5ba2dd15816ce2b70b6a109ef93ab1fc882edf605936770b246303892",
     "buffered.sdc": "55c9ecaaf710d352dcf3e6f0c5e20b437f2ad1873b55f5615951bc9c5f2ede29",
-    "buffered.v": "07302c64af6839cb7242ba459aa3fb2f66689d77da7ca9e6529f70a67a4e9caf"
+    "buffered.v": "02f3156bf659286b876b1f459aee843cc131124793b9c8b630769cf68fb4712d"
   },
   "soc_mapping": {
-    "stdcell_um2": 436742.208002,
+    "stdcell_um2": 436745.400002,
     "memory_macros": 328,
     "shared_KiB": 512,
     "itcm_KiB": 256,
     "dtcm_KiB": 256
   },
-  "firmware_binary_sha256": "659ebf5c18615ab53adac3c5d7643f48e50da4a135d65b7dddf171d39d123628"
+  "firmware_binary_sha256": "659ebf5c18615ab53adac3c5d7643f48e50da4a135d65b7dddf171d39d123628",
+  "shared_controller_stdcell_um2": {
+    "registered": 4460.554,
+    "commit": 4457.628
+  }
 }

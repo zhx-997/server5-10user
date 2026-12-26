@@ -18,17 +18,19 @@
 
 [整机约束](soc.sdc)给主时钟留出 6.666666667 ns 的周期，建立和保持不确定度分别取 0.300 ns 和 0.100 ns。常开时钟为 32.768 kHz，JTAG 时钟按 10 MHz 约束。这三个时钟域互相独立。调试模式选择脚和仿真一样固定为高电平，以便 GPIOA[30:31] 传递数据。
 
-## 二、0.646 mm² 包含了什么
+## 二、0.650 mm² 包含了什么
 
 从 `fc1_bridge` 往下统计，命令寄存器、总线选择、外设接口、DMA、解码器、阵列、写回器和局部存储器都包括在内。公开库里用的是 8 块 1024 × 32 和 64 块 128 × 32 的存储宏。虽然电路只用低 16 位，一块宏占用的硅面积仍要按整块算。两种宏每块分别占 16,406.082 和 3,295.740 µm²，合计 342,176.016 µm²。
 
-| MAC 数 | 标准单元 µm² | 合计 mm² | 24 项吞吐，任务/秒 |
-|---:|---:|---:|---:|
-| 32 | 173,543.720 | 0.515720 | 2,085.77 |
-| 64 | 303,453.864 | 0.645630 | 2,511.57 |
-| 128 | 562,207.758 | 0.904384 | 2,527.53 |
+| 乘加单元数 | 加速器标准单元（µm²） | 加上 72 块局部 SRAM（mm²） | 再加共享存储控制器（mm²） | 24 项吞吐量（任务/秒） |
+|---:|---:|---:|---:|---:|
+| 32 | 173,543.720 | 0.515720 | 0.520177 | 2,212.79 |
+| 64 | 303,453.864 | 0.645630 | 0.650088 | 3,405.09 |
+| 128 | 562,207.758 | 0.904384 | 0.908841 | 3,568.89 |
 
-以 64 路为例，Yosys 和 ABC 映射出的标准单元占 303,453.864 µm²，加上存储宏后是 645,629.880 µm²。换算过来，就是首页的 0.645630 mm²。
+以 64 路为例，Yosys 和 ABC 映射出的标准单元占 303,453.864 µm²，加上局部存储宏后是 645,629.880 µm²。写应答的逻辑在 `fc1_bridge` 外面，统计到这里还会漏掉这部分电路。
+
+为此又单独综合了 `kwt_shared_sram`。从下一拍应答改到写入当拍应答，共享存储控制器的标准单元面积从 4,460.554 变为 4,457.628 µm²。首页把后者整个计入，包括本来就需要的分块译码和返回数据选择。两项合计 650,087.508 µm²，换算成 0.650088 mm²。复用的 512 KiB 共享存储阵列没有重复计入。
 
 版图外框则是 1,480 µm × 1,480 µm，其中还留有走线、供电和时钟树的空间。公开 SRAM 通过 LEF 提供外形与引脚，用 Liberty 描述时序和功耗。GDS 里没有存储阵列内部的工艺图形，版图检查也只覆盖实际提供的图形。计分面积要在赛用库下按新增的逻辑和存储重新统计。
 
@@ -36,7 +38,7 @@
 
 先按[硬件说明的第四、五节](../../soc/stream72/README.md)准备固件、两套固定向量、12 项语音任务和 `build/hbird`。回到仓库根目录，把 `ORFS_ROOT` 指向带有 `env.sh` 的 OpenROAD-flow-scripts（ORFS）安装目录。以下命令在同一个 Bash 会话中执行，路径里避开空格。
 
-本次使用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、ORFS、KLayout Python、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。
+本次使用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、ORFS、KLayout Python、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。版图和功耗复核脚本用 Python 3.11 或更高版本。
 
 ### 综合三种阵列，检查整机时序
 
@@ -55,6 +57,9 @@ test "$(git -C build/hbird rev-parse HEAD)" = 9f3e34f337f5d0a1236a285871ffa20324
 for rows in 2 4 8; do
   python3 -B physical/stream72/map.py "$e203" "$PDK" "build/bridge$rows" --target bridge --rows "$rows"
 done
+for ack in registered commit; do
+  python3 -B physical/stream72/map.py "$e203" "$PDK" "build/shared_$ack" --target shared --write-ack "$ack"
+done
 python3 -B physical/stream72/map.py "$e203" "$PDK" build/contest --target contest
 python3 -B physical/stream72/map.py "$e203" "$PDK" build/soc --target soc
 export RUN="$PWD/build/soc" TOP=kwt_e203_soc_top REPAIR=1
@@ -64,11 +69,11 @@ test ! -s "$RUN/coverage.rpt"
 test ! -s "$RUN/limits.rpt"
 ```
 
-Yosys 先写出层次网表 `hierarchical.v`，再展开层次统计存储器和标准单元。原处理器的 ITCM 错误返回和取指复位标志的 D 输入固定为零。综合后用 `hilomap` 和 `repair_tie_fanout` 连接常量驱动，再插入缓冲器并调整单元尺寸。修复后的网表、约束和设计数据库分别是 `buffered.v`、`buffered.sdc` 和 `buffered.odb`。
+Yosys 给函数内部的临时信号编号，避免将源文件路径带进活动文件。先写出层次网表 `hierarchical.v`，再展开层次统计存储器和标准单元。原处理器的 ITCM 错误返回和取指复位标志的 D 输入固定为零。综合后用 `hilomap` 和 `repair_tie_fanout` 连接常量驱动，再插入缓冲器并调整单元尺寸。修复后的网表、约束和设计数据库分别是 `buffered.v`、`buffered.sdc` 和 `buffered.odb`。
 
 ### 用同一批数据检查门级网表
 
-下面用 `hierarchical.v` 做零延迟功能仿真。测试台会检查每一笔写回的地址和数据。最后的脚本再逐项比对 RTL 与门级仿真的周期、传输字数和应答次数。36 项任务合计应得到 2,153,838 拍、456,192 个结果字。
+下面用 `hierarchical.v` 做零延迟功能仿真。测试台会检查每一笔写回的地址和数据。最后的脚本再逐项比对 RTL 与门级仿真的周期、传输字数和应答次数。按 24 项固定输入和 12 项语音输入的 RTL 记录，36 项合计应得到 1,589,733 拍、456,192 个结果字。
 
 ```bash
 bash physical/stream72/gate.sh "$RUN/hierarchical.v" "$PDK" build/r4/fw.hex \
@@ -76,7 +81,7 @@ bash physical/stream72/gate.sh "$RUN/hierarchical.v" "$PDK" build/r4/fw.hex \
 build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee build/audio-rtl.log
 build/gate/obj/Vstream_tb +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee build/audio-gate.log
 python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.log \
-  --speech build/audio-rtl.log build/audio-gate.log --record build/gate.csv
+  --write-ack commit --speech build/audio-rtl.log build/audio-gate.log --record build/gate.csv
 ```
 
 ### 先布一列，再布整个加速器
@@ -87,11 +92,13 @@ python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.
 bash physical/stream72/route.sh build/column column
 bash physical/stream72/route.sh build/accelerator bridge build/column
 gds=build/accelerator/results/nangate45/fc1_bridge/base/6_final.gds
-python3 physical/stream72/wells.py "$gds"
+python3 physical/stream72/wells.py "$gds" --report build/wells.json
 python3 physical/stream72/check_layout.py "$ORFS_ROOT/flow" "$gds" build/intact.lyrdb
 python3 -B analysis/stream72/measure.py --arrays build/bridge2 build/bridge4 build/bridge8 \
   --contest build/contest --soc build/soc --column build/column --bridge build/accelerator \
-  --firmware build/r4/stream.bin --sta build/soc --sta-log build/sta.log --dest build/implementation.json
+  --firmware build/r4/stream.bin --sta build/soc --sta-log build/sta.log \
+  --shared build/shared_registered build/shared_commit --gate build/gate.csv \
+  --intact build/intact.lyrdb --wells build/wells.json --dest build/implementation.json
 ```
 
 OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 SRAM 输出接收端使用库内的 `ANTENNA_X1` 保护单元。全局布线过程中插入缓冲器会把原来的一条网络分开，因此插入后还要再查一次源端。
@@ -108,14 +115,37 @@ OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 
 
 ## 四、每项任务消耗多少能量
 
-功耗统计使用的起止信号由[整机检查器](../../soc/stream72/tb/stream_tb.sv)产生。每项从 GPIO 发出任务信息起，到共享 SRAM 应答最后一个结果字所在周期结束。采集器在相邻任务之间停止累计时间，启动、任务前清零和事后检查均在窗口外。近似周期为 6,666,666 fs，仿真时检查每个窗口均为整数拍。吞吐与能耗换算使用赛题的 150 MHz。
+读功耗报告时，先看活动文件记录了哪段时间。[整机测试台](../../soc/stream72/tb/stream_tb.sv)从 GPIO 发出任务信息开始计时，直到共享 SRAM 应答最后一个结果字的那个周期结束。两项之间暂停记录，这样就能把固件启动、任务前清零和事后检查排除在外。每项的参数传输、CPU 调度、总线等待和写回都计入其中。
+
+[采集程序](activity.cpp)按仿真时间精度把时钟周期取为 6,666,666 fs，逐项检查活动时间是否为整数拍。换算实际的吞吐量和能耗时使用 150 MHz。Verilator 5.048 从综合网表采集开关活动，保存成 SAIF 文件。OpenROAD 把活动映射到同一份网表经时序修复后得到的设计数据库。
 
 ```bash
 bash physical/stream72/gate_activity.sh build/soc "$PDK" build/r4/fw.hex \
   v4.3/vec/streams build/power build/validation600/tasks
+python3 -B analysis/stream72/energy.py build/power build/soc build/power.json \
+  --implementation build/implementation.json --gate build/gate.csv
 ```
 
-该命令用 Verilator 5.048 对综合网表生成 SAIF，用 OpenROAD 读取相同综合网表对应的时序修复数据库，分别输出标注数量、整机功耗和 328 个存储宏的分项。单任务能耗按总功耗乘以该套件总周期，再除以 12 和时钟频率计算。两套固定任务合并时按周期加权。单独查看 `coverage.rpt`、`total.rpt` 与工具日志，区分直接标注与活动传播。
+`total.rpt` 给出整机和各类单元的功耗，`memories.rpt` 逐块列出 328 个存储宏。计算每项平均能耗时，把这套输入的平均功耗乘以总运行时间，再除以 12。两套固定输入的执行时间不同，合并计算时用各自的时长加权。
+
+自己核对报告时，可能会发现各类功耗相加，末几位和工具给出的总计有出入。可以看一下 OpenSTA 的[累加过程](https://github.com/The-OpenROAD-Project/OpenSTA/blob/ff625de5abdf33e1e771495e7a44aadcb1c8ba68/power/Power.cc#L513-L532)和[功耗数据类型](https://github.com/The-OpenROAD-Project/OpenSTA/blob/ff625de5abdf33e1e771495e7a44aadcb1c8ba68/include/sta/PowerClass.hh#L91-L108)。分组和整机分别用单精度累加，顺序不同就会产生舍入差异。[能耗脚本](../../analysis/stream72/energy.py)从 `instances.rpt` 逐个核对单元，分别用 `math.fsum` 累加内部功耗、开关功耗和漏电功耗，再用三者之和算能耗。结果文件中保留了原报告的总计和两种加总方式的差值。
+
+<details>
+<summary>怎样检查活动文件映射到了哪些引脚</summary>
+
+在 `coverage.rpt` 中，`saif` 是从文件直接读到活动的引脚数，`unannotated` 是没有直接标注的引脚数。后者包括时序修复添加的缓冲器和常量驱动。估计功耗时，工具还要根据单元功能和电路连接传播活动。读这两个数时，可以接着检查外部输入和触发器输出，这两处决定了组合逻辑从哪里取得活动信息。
+
+```bash
+export SOC_DB="$PWD/build/soc/buffered.odb"
+export ACTIVITY="$PWD/build/power/worst.saif"
+export POWER_DIR="$PWD/build/pin_audit"
+openroad -no_init -no_splash -threads 2 -exit physical/stream72/audit_pins.tcl
+python3 -B analysis/stream72/pin_coverage.py build/pin_audit build/pin_coverage.json
+```
+
+这两条命令逐个检查主输入，以及每个触发器的 Q 或反相输出 QN。SRAM 的时钟、片选、读写使能、地址和数据端也分开统计。检查时还要看 `total.rpt` 和工具日志里有没有活动传播未收敛的警告。
+
+</details>
 
 ## 五、换到赛题指定的 SMIC40 工艺
 

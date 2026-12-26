@@ -153,6 +153,8 @@ module stream_tb(output wire activity,output wire high_clock);
       end
       if(`LINK.active && `LINK.m_valid && `LINK.m_ready)issued<=issued+1;
       if(rsp)begin
+        if(response_count==accepted && (!fire || dut.sysmem_icb_cmd_read))
+          $fatal(1,"response without a matching operation");
         response_count<=response_count+1;
         if(y_pending)begin done_at<=cycles; y_pending<=0;end
       end
@@ -176,7 +178,11 @@ module stream_tb(output wire activity,output wire high_clock);
           if(ba>=Y)begin
             if(ba>=Y+50688 || bd!==yy[(ba-Y)>>2])$fatal(1,"bad result %h data=%h",ba,bd);
             seen_y<=seen_y+1;
-            if(seen_y==12671)y_pending<=1;
+            if(seen_y==12671)begin
+              if(accepted!=2*count+12671) $fatal(1,"unexpected final write position");
+              if(rsp && response_count==accepted) done_at<=cycles;
+              else y_pending<=1;
+            end
           end else if(ba>=X)begin
             if(written>=count || ba!==dest[written] || bd!==frame[written])
               $fatal(1,"LOAD index=%0d got=%h:%h expected=%h:%h gap=%0d",written,ba,bd,dest[written],frame[written],cycles-prev_get);

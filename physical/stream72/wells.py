@@ -1,14 +1,18 @@
 import argparse
+import hashlib
+import json
 from pathlib import Path
 
 import klayout.db as db
 
 parser = argparse.ArgumentParser()
 parser.add_argument("gds", type=Path)
+parser.add_argument("--report", type=Path)
 a = parser.parse_args()
 layout = db.Layout()
 layout.read(str(a.gds))
 top = layout.top_cell()
+result = {}
 for depth in ["flat", "deep", "intact"]:
     store = db.DeepShapeStore()
     store.threads = 2
@@ -21,5 +25,19 @@ for depth in ["flat", "deep", "intact"]:
     u = n | p
     limit = round(0.2/layout.dbu)
     rule = u.separation_check(u, limit)
-    print(f"{depth} top={top.name} well4={rule.size()} width={u.width_check(limit).size()} "
-          f"notch={u.notch_check(limit).size()} overlap={(n & p).size()} area={u.area()}", flush=True)
+    numbers = dict(well4=rule.size(), width=u.width_check(limit).size(),
+                   notch=u.notch_check(limit).size(), overlap=(n & p).size(), area=u.area())
+    result[depth] = numbers
+    print(depth, f"top={top.name}", *(f"{k}={v}" for k, v in numbers.items()), flush=True)
+if len({entry["area"] for entry in result.values()}) != 1 or result["flat"]["area"] <= 0:
+    raise ValueError("Inconsistent well area")
+for mode, counts in result.items():
+    if any(counts[k] for k in ("width", "notch", "overlap")) or (mode != "deep" and counts["well4"]):
+        raise ValueError((mode, counts))
+if a.report:
+    with a.gds.open("rb") as src:
+        fingerprint = hashlib.file_digest(src, "sha256").hexdigest()
+    with a.report.open("x", encoding="utf-8") as dest:
+        json.dump(dict(top=top.name, gds_sha256=fingerprint, dbu_um=layout.dbu,
+                       threshold_um=limit*layout.dbu, checks=result), dest, indent=2)
+        dest.write("\n")

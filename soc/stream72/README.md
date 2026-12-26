@@ -42,6 +42,14 @@ $$
 
 每组写 99 × 8 = 792 个字，16 组正好是 12,672 个。写回器允许前一笔应答还没回来就发出下一笔。计时终点取最后一个写应答，仍在等待应答的时钟周期也算在内。
 
+### 写请求和写应答可以在同一拍完成吗
+
+看[共享 SRAM 控制器](platform/kwt_shared_sram.sv)的 `accept` 和 `pending` 就比较清楚。写命令被接收时，地址和写掩码已经确定，存储器会在这个上升沿写入选中的字节。如果主设备也准备好了，应答就在这个沿被接收，下一拍可以接着写。主设备暂时接不住时，控制器记下应答及错误状态，暂停接收新命令。即便主设备等了好几拍，存储器也只写一次。
+
+读操作要等存储器给出数据，仍然在下一拍返回。这里保留了蜂鸟 E203 原有的存储译码器。它一次只允许一笔请求等待应答，所以写回器可以往前排队，真正到达 SRAM 的仍然是同一个 32 位端口上的逐笔访问。
+
+要单独比较这一点，用同一份固件、同一个发送速度和同一个 `+MODE=3`。第四节的默认配置在写入当拍应答，在构建命令里另加 `--write-ack registered` 并换一个输出目录，就可以观察[下一拍应答](../p8/rtl/kwt_shared_sram.sv)的情况。
+
 ### 共享 SRAM 的地址分配
 
 | 用途 | 字节首址 | 布局 |
@@ -98,8 +106,8 @@ done
 
 | 模式 | 首次读请求 `first_read` | 最后一次装载写请求 `load_end` | 末笔写回应答 `cycles` |
 |---|---:|---:|---:|
-| 2 | 30,392 | 30,383 | 70,265 |
-| 3 | 6,241 | 30,433 | 54,649 |
+| 2 | 30,392 | 30,383 | 60,281 |
+| 3 | 6,241 | 30,393 | 38,826 |
 
 两个模式写回的内容应该完全相同。接着把两套输入各算 12 层，最后故意破坏第一个包的校验字。正常任务会打印 `STREAM_PASS`，损坏的包应得到 `BAD_CHECK_REJECTED`。
 
@@ -111,10 +119,40 @@ build/r4/sim +VEC=v4.3/vec/streams/worst +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +
 python3 -B analysis/stream72/verify.py
 ```
 
-想换成 32 或 128 个乘加单元，把 `--rows` 改成 2 或 8，并换一个构建目录。最后一条命令复核的是仓库里的[逐层记录](../../analysis/stream72/cycles.csv)。如果传输节拍会变，另用 `+MODE=1` 测试逐字应答。
+想换成 32 或 128 个乘加单元，把 `--rows` 改成 2 或 8，并换一个构建目录。最后一条命令会复核两份记录，分别对应[写入当拍应答](../../analysis/stream72/commit.csv)和[下一拍应答及 GPIO72](../../analysis/stream72/cycles.csv)。如果发送节拍会变，另用 `+MODE=1` 测试 GPIO 逐字应答。
+
+<details>
+<summary>从整机仿真重新生成首页的五组数据</summary>
+
+保留前面编译好的 `build/r4`，另外编译两种行数。每个日志先记录 `worst`，再记录 `base`。每组包含 24 项任务。
+
+```bash
+set -euo pipefail
+for rows in 2 8; do
+  python3 -B soc/stream72/build.py build/hbird/rtl/e203 "build/r$rows" --rows "$rows"
+done
+for pair in 2-3 4-3 8-3 4-1 4-2; do
+  rows=${pair%-*}
+  mode=${pair#*-}
+  for suite in worst base; do
+    "build/r$rows/sim" +VEC="v4.3/vec/streams/$suite" +FW="build/r$rows/fw.hex" \
+      +MODE="$mode" +PERIOD=5 +FIRST=0 +LAYERS=12
+  done > "build/$pair.log"
+done
+python3 -B analysis/stream72/verify.py --commit-logs \
+  build/2-3.log build/4-3.log build/8-3.log build/4-1.log build/4-2.log \
+  --commit-csv build/rebuilt.csv
+cmp analysis/stream72/commit.csv build/rebuilt.csv
+```
+
+最后一条命令直接比较两份表。两张表相同时，`cmp` 没有输出，退出码为 0。改了电路后如果周期发生变化，可以按层号先看第一次读、最后一次装载和最后一次写应答分别变了多少拍。
+
+</details>
 
 <details>
 <summary>处理器版本和组件测试覆盖了哪些情况</summary>
+
+[共享存储器测试](tb/shared_tb.sv)连续写完 512 KiB 的全部 131,072 个地址，再逐个读回。接下来改变字节掩码、插入越界访问和应答停顿，最后再读一遍整个存储区。共发出 425,984 笔命令，收到同样多的应答。另测了一次写入完成、应答还没被接收时复位的情况，复位后检查已经写入的数据仍然保留。
 
 工程基于 [E203 9f3e34f3](https://github.com/riscv-mcu/e203_hbirdv2/tree/9f3e34f337f5d0a1236a285871ffa2032491617a)，保留原 GPIO、系统存储译码器、访存单元、总线接口和取指单元。时钟、复位和两个 256 KiB 紧耦合存储器沿用 GPIO72 的接法，关闭 NICE 扩展。串口模块给无效发送数据赋默认值，并将未使用的 RBR 字节复位为零。实际读 RBR 仍取接收队列的数据。[串口测试](tb/uart.sh)给上游版本和本版施加相同激励，逐拍比对读数据、中断、串行输出、队列计数和发送使能。
 
@@ -146,6 +184,23 @@ build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=
 算一层的 NRMSE 时，先把 600 条输入的 15,206,400 个输出元素放在一起，分别求误差和浮点参考的均方根，再用前者除以后者，分母下限为 $10^{-8}$。[结果文件](../../analysis/stream72/accuracy.json)中 `layers` 依次给出层号、该层汇总误差和最大单项误差，后两列都是比值，换成百分数要乘 100。
 
 这一步用软件数值模型算了 7,200 个矩阵。为了在电路上也能检查实际语音输入，脚本取每类的第一条样本，让类别 $i$ 对应第 $i$ 层。12 项任务各有 X、W、偏置和完整输出四个文件，最后一条命令用这 48 个文件做整机仿真。
+
+### 把其余输入也送进整机
+
+如果你改的是解码器或者写回地址，最好再多试一些输入。同一层的权重相同，每条录音生成的 X 长度却会变，下一组参数到达的时间也会跟着变。可以在模型环境中用一个新目录导出所有样本的 12 层数据。导出后约需 2.2 GB 空间。
+
+```bash
+python3 -B soc/stream72/accuracy.py --data build/commands --out build/full600 --export-rtl
+```
+
+然后用 Python 3.11 或更新版本调用第四节编译出的仿真程序。每一个进程模拟一套独立的 E203，`--jobs` 只决定同时运行几个进程。
+
+```bash
+python3 -B analysis/stream72/speech_rtl.py build/r4/sim build/r4/fw.hex \
+  build/full600 build/speech_rtl --jobs 5
+```
+
+每项开始前，脚本先核对各文件的校验值。仿真时，测试台检查每一个写地址和写入值，最后再读回完整的结果区。对于前面选出的 12 项语音任务，脚本还会与门级记录逐项比较。每条输入的明细保存在 `tasks.csv`，按层汇总的结果保存在 `speech_rtl.json`。
 
 <details>
 <summary>修改文中的 LaTeX 插图</summary>

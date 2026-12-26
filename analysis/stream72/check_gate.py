@@ -9,9 +9,12 @@ args.add_argument("worst", type=Path)
 args.add_argument("base", type=Path)
 args.add_argument("--speech", type=Path, nargs=2, metavar=("RTL", "GATE"))
 args.add_argument("--record", type=Path)
+args.add_argument("--write-ack", choices=("registered", "commit"), default="commit")
 a = args.parse_args()
-with (here / "cycles.csv").open(encoding="utf-8", newline="") as f:
-    rtl = [r for r in csv.DictReader(f) if r["design"] == "stream72"
+table, design = {"registered": ("cycles.csv", "stream72"),
+                 "commit": ("commit.csv", "stream72_commit")}[a.write_ack]
+with (here / table).open(encoding="utf-8", newline="") as f:
+    rtl = [r for r in csv.DictReader(f) if r["design"] == design
            and r["mode"] == "3" and r["rows"] == "4" and r["period"] == "5"]
 require(len(rtl) == 24, "RTL workload count")
 workloads = [("worst", a.worst), ("base", a.base)]
