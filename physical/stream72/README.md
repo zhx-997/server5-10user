@@ -1,10 +1,12 @@
-# Stream72 综合与物理实现
+# Stream72 的综合、时序分析与版图
 
 [RTL 和驱动](../../soc/stream72/README.md) · [网表与版图校验值](../../analysis/stream72/implementation.json) · [36 项门级测试记录](../../analysis/stream72/gate.csv)
 
-冻结配置为 4 行 × 16 列，64 个乘加单元，72 个内部单端口 SRAM，32 位 System Bus，定速源每 5 拍一字，按组放行。主时钟周期 6.666666667 ns，建立与保持不确定度分别为 0.300 ns 和 0.100 ns。常开域使用 32.768 kHz，JTAG 预算为 10 MHz。调试模式选择脚与整机仿真一样固定为高电平，GPIOA[30:31] 因而传递 GPIO 数据。主时钟、常开时钟和 JTAG 为三个独立时钟域。
+打开版图会看到 16 个相同的乘加列。每一列里有四个乘加单元，共用一个权重和一个偏置。版图也是按这个顺序做的。先把一列布好线，提取它的引脚位置和时序，再把 16 列、72 块单端口 SRAM 和控制逻辑放到一起，接上 32 位系统总线。
 
-## 实现结果
+## 一、150 MHz 下，哪条路径最紧
+
+同一份工程有三个层次的时序报告。比如要查某个乘加器内部的进位路径，就得看单列的报告。到了加速器这一层，工具只看到这个列模块的对外时序。再往外，处理器、外设和共享 SRAM 之间的路径要在整机里查。
 
 | 对象 | 数据来源 | 建立余量 ns | 保持余量 ns |
 |---|---|---:|---:|
@@ -12,9 +14,13 @@
 | 单个四路乘加列 | 时钟树、详细布线和寄生参数提取后 | +3.980110 | +0.027660 |
 | 加速器及总线桥 | 16 个乘加列与 72 个 SRAM 的层次版图，提取寄生参数后 | +3.199100 | +0.028327 |
 
-三项均使用 Nangate45 典型角。建立和保持总负裕量均为零，扇出、最大电容和最大转换时间检查均为零项违例。整机布局前模型使用库线负载估计。乘加列和桥接器由 OpenRCX 从各自布线结果提取寄生参数。层次分析用四路乘加列的 Liberty 时序模型，桥接器的时序还要结合列内部检查一起看。
+表中三项使用 Nangate45 典型角。建立和保持的总负余量均为零，扇出、负载电容和转换时间检查均无违例。第一行按库里的线负载模型估计互连延迟，后两行用 OpenRCX 从布线结果提取寄生参数。第一行的保持余量只有约 3 ps，整机布线后还要用实际时钟树和互连重新检查。
 
-面积按与接口相连的 `fc1_bridge` 统计，包含命令寄存器、总线选择、PPI 接入、DMA、解码、算术、写回和全部局部宏。三个版本各使用 8 个公开 1024×32 与 64 个公开 128×32，实际只接低 16 位，按整块面积计。公开库中两个型号的面积分别为 16,406.082 和 3,295.740 µm²，合计 342,176.016 µm²。
+[整机约束](soc.sdc)给主时钟留出 6.666666667 ns 的周期，建立和保持不确定度分别取 0.300 ns 和 0.100 ns。常开时钟为 32.768 kHz，JTAG 时钟按 10 MHz 约束。这三个时钟域互相独立。调试模式选择脚和仿真一样固定为高电平，以便 GPIOA[30:31] 传递数据。
+
+## 二、0.646 mm² 包含了什么
+
+从 `fc1_bridge` 往下统计，命令寄存器、总线选择、外设接口、DMA、解码器、阵列、写回器和局部存储器都包括在内。公开库里用的是 8 块 1024 × 32 和 64 块 128 × 32 的存储宏。虽然电路只用低 16 位，一块宏占用的硅面积仍要按整块算。两种宏每块分别占 16,406.082 和 3,295.740 µm²，合计 342,176.016 µm²。
 
 | MAC 数 | 标准单元 µm² | 合计 mm² | 24 项吞吐，任务/秒 |
 |---:|---:|---:|---:|
@@ -22,11 +28,17 @@
 | 64 | 303,453.864 | 0.645630 | 2,511.57 |
 | 128 | 562,207.758 | 0.904384 | 2,527.53 |
 
-标准单元为 Yosys 与 ABC 映射面积。版图中为走线、供电和时钟树保留了空间，加速器外框为 1,480 µm × 1,480 µm。不能把外框面积或含整机存储的总面积当作指南的新增面积。公开 SRAM 提供 LEF 和 Liberty 抽象，GDS 中没有存储阵列内部的工艺图形。赛用面积与功耗需要授权平台的标准单元和实体宏。
+以 64 路为例，Yosys 和 ABC 映射出的标准单元占 303,453.864 µm²，加上存储宏后是 645,629.880 µm²。换算过来，就是首页的 0.645630 mm²。
 
-## 复现实验
+版图外框则是 1,480 µm × 1,480 µm，其中还留有走线、供电和时钟树的空间。公开 SRAM 通过 LEF 提供外形与引脚，用 Liberty 描述时序和功耗。GDS 里没有存储阵列内部的工艺图形，版图检查也只覆盖实际提供的图形。计分面积要在赛用库下按新增的逻辑和存储重新统计。
 
-采用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、OpenROAD-flow-scripts（ORFS）、KLayout Python、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。目录名应避免空格。先按[前端命令](../../soc/stream72/README.md)准备固件、向量和 `build/hbird`，再从仓库根目录执行。环境变量 `ORFS_ROOT` 指向带有 `env.sh` 的 ORFS 安装根目录。仿真与综合各自显式装入所需的技术库。
+## 三、从 RTL 得到网表和版图
+
+先按[硬件说明的第四、五节](../../soc/stream72/README.md)准备固件、两套固定向量、12 项语音任务和 `build/hbird`。回到仓库根目录，把 `ORFS_ROOT` 指向带有 `env.sh` 的 OpenROAD-flow-scripts（ORFS）安装目录。以下命令在同一个 Bash 会话中执行，路径里避开空格。
+
+本次使用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、ORFS、KLayout Python、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。
+
+### 综合三种阵列，检查整机时序
 
 ```bash
 set -eo pipefail
@@ -50,6 +62,15 @@ export RUN="$PWD/build/soc" TOP=kwt_e203_soc_top REPAIR=1
 openroad -no_init -no_splash -threads 2 -exit physical/stream72/sta.tcl | tee build/sta.log
 test ! -s "$RUN/coverage.rpt"
 test ! -s "$RUN/limits.rpt"
+```
+
+Yosys 先写出层次网表 `hierarchical.v`，再展开层次统计存储器和标准单元。原处理器的 ITCM 错误返回和取指复位标志的 D 输入固定为零。综合后用 `hilomap` 和 `repair_tie_fanout` 连接常量驱动，再插入缓冲器并调整单元尺寸。修复后的网表、约束和设计数据库分别是 `buffered.v`、`buffered.sdc` 和 `buffered.odb`。
+
+### 用同一批数据检查门级网表
+
+下面用 `hierarchical.v` 做零延迟功能仿真。测试台会检查每一笔写回的地址和数据。最后的脚本再逐项比对 RTL 与门级仿真的周期、传输字数和应答次数。36 项任务合计应得到 2,153,838 拍、456,192 个结果字。
+
+```bash
 bash physical/stream72/gate.sh "$RUN/hierarchical.v" "$PDK" build/r4/fw.hex \
   v4.3/vec/streams build/gate
 build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee build/audio-rtl.log
@@ -58,9 +79,9 @@ python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.
   --speech build/audio-rtl.log build/audio-gate.log --record build/gate.csv
 ```
 
-Yosys 先写出 `hierarchical.v`，再展开层次复核存储器数量和单元种类。门级仿真直接使用前者，综合时序分析从同一个文件开始，使用库中的常量驱动、缓冲及尺寸优化。原处理器的 ITCM 错误返回和取指复位标志 D 输入固定为零，常量驱动由 `hilomap` 和 `repair_tie_fanout` 处理。时序修复后的结果在 `buffered.v`、`buffered.sdc` 和 `buffered.odb`。所有周期与逐字对照都采用零延迟功能仿真。
+### 先布一列，再布整个加速器
 
-独立乘加列和加速器的物理设计使用新建输出目录。脚本自动运行综合、布局规划、放置、时钟树、全局与详细布线、寄生参数提取、GDS 合并、规则检查与抽象导出。
+这里用两个新目录保存结果。第二条命令要读取第一条命令导出的 LEF、Liberty 和 GDS。每次都执行布局规划、单元放置、时钟树综合、全局布线与详细布线，再提取寄生参数、合并版图并检查设计规则。
 
 ```bash
 bash physical/stream72/route.sh build/column column
@@ -73,9 +94,19 @@ python3 -B analysis/stream72/measure.py --arrays build/bridge2 build/bridge4 bui
   --firmware build/r4/stream.bin --sta build/soc --sta-log build/sta.log --dest build/implementation.json
 ```
 
-保护单元使用库内的 `ANTENNA_X1`。第一次在端口及 SRAM 输出的接收侧连接，第二次在全局布线插入缓冲后检查源端是否仍受保护。OpenROAD 的 `5_route_drc.rpt` 检查详细布线。KLayout 使用 FreePDK45 的 FEOL、BEOL、制造网格与天线规则。默认层次计算与保留长多边形的计算各自输出报告。两次使用同一份 GDS 和同一个规则文件。对 WELL.4 另用平面展开、默认层次和保留长多边形三种表示核对面积、宽度、缺口及重叠。
+OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 SRAM 输出接收端使用库内的 `ANTENNA_X1` 保护单元。全局布线过程中插入缓冲器会把原来的一条网络分开，因此插入后还要再查一次源端。
 
-## 活动与功耗
+用 KLayout 打开默认的 `6_drc.lyrdb`，会看到 79 处 `WELL.4` 标记。要判断这些位置是否真的有阱间距问题，可以在同一份 GDS 上执行上面的两个 Python 脚本。
+
+| 阱区几何的处理方法 | WELL.4 标记数 | 宽度、缺口、重叠标记总数 |
+|---|---:|---:|
+| 默认层次切分 | 79 | 0 |
+| 展开为平面图形 | 0 | 0 |
+| 层次保留，避免切开完整阱区 | 0 | 0 |
+
+三次得到的阱区面积相同。差别出在大多边形切分后引入的边界。[完整检查脚本](check_layout.py)将层次几何的顶点上限调到 4,096，关闭按面积比切分，沿用 FreePDK45 原有的前端、后端、制造网格和天线规则。这次完整检查的结果为 `KLAYOUT_MARKERS 0`。想单独复核阱区，可以看 [wells.py](wells.py)。
+
+## 四、每项任务消耗多少能量
 
 功耗统计使用的起止信号由[整机检查器](../../soc/stream72/tb/stream_tb.sv)产生。每项从 GPIO 发出任务信息起，到共享 SRAM 应答最后一个结果字所在周期结束。采集器在相邻任务之间停止累计时间，启动、任务前清零和事后检查均在窗口外。近似周期为 6,666,666 fs，仿真时检查每个窗口均为整数拍。吞吐与能耗换算使用赛题的 150 MHz。
 
@@ -86,7 +117,7 @@ bash physical/stream72/gate_activity.sh build/soc "$PDK" build/r4/fw.hex \
 
 该命令用 Verilator 5.048 对综合网表生成 SAIF，用 OpenROAD 读取相同综合网表对应的时序修复数据库，分别输出标注数量、整机功耗和 328 个存储宏的分项。单任务能耗按总功耗乘以该套件总周期，再除以 12 和时钟频率计算。两套固定任务合并时按周期加权。单独查看 `coverage.rpt`、`total.rpt` 与工具日志，区分直接标注与活动传播。
 
-## 赛题工艺接口
+## 五、换到赛题指定的 SMIC40 工艺
 
 `--target contest` 使用项目保存的标准端口定义，检查 8 个 RAMSP1024X16、64 个 RAMSP128X16、24 个 RAMSP8KX32、8 个 RAMSP4KX64。前两项构成新增存储，后两项组成共享 SRAM 和两个 TCM。计数在综合及展开层次后执行，要求 0 个组合强连通分量并通过结构检查。处理器上游的看门狗保留原异步复位反馈，平台移植时需核对复位脉冲及恢复和移除时间。
 

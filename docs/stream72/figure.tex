@@ -1,0 +1,20 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{mathptmx}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{writeback}{RGB}{189,27,35}
+\tikzset{
+  x=1mm,y=1mm,line width=.68pt,
+  every node/.style={font=\fontsize{10.5}{11.7}\selectfont,inner sep=1.1pt},
+  unit/.style={draw,rectangle,minimum height=14mm,align=center,fill=white},
+  register/.style={draw,minimum width=3.5mm,minimum height=19mm,fill=black!6},
+  wire/.style={-{Stealth[length=1.65mm,width=1.25mm]},line width=.56pt},
+  feedback/.style={wire,draw=writeback,dash pattern=on 2.6pt off 2.1pt,
+                   line width=.84pt},
+  tag/.style={font=\fontsize{10}{11}\selectfont},
+}
+% Keep the page white in both light and dark Markdown themes.
+\newcommand{\sheet}[2]{%
+  \begin{scope}[on background layer]
+    \fill[white] #1 rectangle #2;
+  \end{scope}%
+}
