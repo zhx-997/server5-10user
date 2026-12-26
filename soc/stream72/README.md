@@ -205,7 +205,7 @@ python3 -B analysis/stream72/speech_rtl.py build/r4/sim build/r4/fw.hex \
 <details>
 <summary>修改文中的 LaTeX 插图</summary>
 
-三张图共用 [figure.tex](../../docs/stream72/figure.tex) 里的字体、线宽和箭头样式。数据通路、计时和点积单元分别画在 [system.tex](../../docs/stream72/system.tex)、[schedule.tex](../../docs/stream72/schedule.tex) 和 [dot.tex](../../docs/stream72/dot.tex) 里。要改计时图，先在逐层记录里核对第 0 层对应的三列数据，横坐标以千拍为单位。
+四张图共用 [figure.tex](../../docs/stream72/figure.tex) 里的字体、线宽和箭头样式。数据通路、计时和点积单元分别画在 [system.tex](../../docs/stream72/system.tex)、[schedule.tex](../../docs/stream72/schedule.tex) 和 [dot.tex](../../docs/stream72/dot.tex) 里。要改计时图，先在逐层记录里核对第 0 层对应的三列数据，横坐标以千拍为单位。[布局图](../../docs/stream72/floorplan.tex)用微米作坐标单位，左右两图的比例不同。
 
 安装含有 TikZ、standalone 和 mathptmx 的 LaTeX 环境及 dvisvgm 后，在仓库根目录执行以下命令。导出的 SVG 直接供 GitHub 显示，文字和线条可以在对应的 TeX 源文件中分别修改。
 
@@ -213,7 +213,7 @@ python3 -B analysis/stream72/speech_rtl.py build/r4/sim build/r4/fw.hex \
 set -euo pipefail
 mkdir -p build/figures
 cd docs/stream72
-for name in system schedule dot; do
+for name in system schedule dot floorplan; do
   latex -no-shell-escape -halt-on-error -interaction=nonstopmode -output-directory=../../build/figures "$name.tex"
   dvisvgm --no-fonts --exact --bbox=papersize --output="$name.svg" "../../build/figures/$name.dvi"
 done

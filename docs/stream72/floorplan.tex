@@ -1,0 +1,63 @@
+\input{figure.tex}
+\begin{document}
+\begin{tikzpicture}[
+  bank/.style={draw,line width=.38pt,fill=black!12},
+  guide/.style={draw=writeback,line width=.66pt,dash pattern=on 2.6pt off 2.1pt},
+  dim/.style={{Stealth[length=1.65mm,width=1.25mm]}-{Stealth[length=1.65mm,width=1.25mm]},thin}
+]
+  \sheet{(-11,-12)}{(215,102)}
+  % Positions in micrometres, from chip_place.tcl. Each panel is 92 mm wide.
+  \begin{scope}[x=.02643678mm,y=.02643678mm]
+    \draw (0,0) rectangle (3480,3480);
+    \foreach \ybase in {55,2890}
+      \foreach \row in {0,...,3}
+        \foreach \col in {0,...,15}
+          \draw[bank,fill=black!32] ({78+211*\col},{\ybase+138*\row})
+            rectangle ++(152.19,107.8);
+    \foreach \ybase in {630,1790}
+      \foreach \row in {0,...,7}
+        \foreach \col in {0,...,7}
+          \draw[bank] ({90+197*\col},{\ybase+134*\row})
+            rectangle ++(152.19,107.8);
+    \draw (1830,1000) rectangle (3310,2480);
+    \node[align=center] at (2570,1740) {FC1\\$4\times16$ MACs\\72 SRAMs};
+    \coordinate (nw) at (3310,2480);
+    \coordinate (sw) at (3310,1000);
+    \foreach \y/\labeltext in {316/Shared,1153/DTCM,2313/ITCM,3151/Shared}
+      \node[rotate=90] at (-148,\y) {\labeltext};
+  \end{scope}
+  \draw[guide] (nw) -- (116,92);
+  \draw[guide] (sw) -- (116,0);
+  % Enlarge the 1.48 mm bridge. Each physical column contains four MACs.
+  \begin{scope}[shift={(116,0)},x=.06216216mm,y=.06216216mm]
+    \draw (0,0) rectangle (1480,1480);
+    \foreach \i in {0,...,7} {
+      \draw[bank] (95,{82+167*\i}) rectangle ++(152.19,107.8);
+      \node at (171,{135.9+167*\i}) {$X_{\i}$};
+    }
+    \foreach \row in {0,...,3}
+      \foreach \col in {0,...,3} {
+        \pgfmathtruncatemacro{\idx}{4*\row+\col}
+        \pgfmathsetmacro{\xa}{298+300*\col}
+        \pgfmathsetmacro{\ya}{114+345*\row}
+        \draw (\xa,\ya) rectangle ++(197.78,197.78);
+        \node at ({\xa+98.89},{\ya+98.89}) {$C_{\idx}$};
+        \foreach \pageidx in {0,1} {
+          \draw[bank,fill=black!38] ({\xa+5+109*\pageidx},{\ya+222}) rectangle ++(78.47,42);
+          \draw[bank,fill=white] ({\xa+5+109*\pageidx},{\ya-65}) rectangle ++(78.47,42);
+        }
+      }
+  \end{scope}
+  \foreach \leftx/\side in {0/3.48,116/1.48} {
+    \draw[thin] (\leftx,93.4) -- ++(0,5.5);
+    \draw[thin] ({\leftx+92},93.4) -- ++(0,5.5);
+    \draw[dim] (\leftx,96) -- node[fill=white,inner xsep=2mm] {\side\ mm} ++(92,0);
+  }
+  \node at (46,-5.8) {(a) E203 SoC};
+  \node at (138,-5.8) {(b) FC1};
+  \draw[bank,fill=black!38] (153,-7.1) rectangle ++(4.9,2.6);
+  \node[right] at (159,-5.8) {$W$};
+  \draw[bank,fill=white] (173,-7.1) rectangle ++(4.9,2.6);
+  \node[right] at (179,-5.8) {$Y$};
+\end{tikzpicture}
+\end{document}
