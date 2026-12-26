@@ -1,0 +1,175 @@
+# GitHub Actions run 51775214816
+# RTL and firmware a26f4e0a72779959cc4dad8526dd8bd5b57762e9
+BAD_CHECK_REJECTED
+BEGIN worst 2 job=160062106724
+GPIO_TASK layer=0 mode=2 words=20736 acks=20736 reads=6021 writes=12672 load=414780 dispatch=107 compute=112807 cycles=527694
+GPIO_TASK layer=1 mode=2 words=20736 acks=20736 reads=5880 writes=12672 load=414780 dispatch=107 compute=111951 cycles=526838
+GPIO_TASK layer=2 mode=2 words=20736 acks=20736 reads=6260 writes=12672 load=414780 dispatch=107 compute=114244 cycles=529131
+GPIO_TASK layer=3 mode=2 words=20736 acks=20736 reads=6317 writes=12672 load=414780 dispatch=107 compute=114581 cycles=529468
+GPIO_TASK layer=4 mode=2 words=20736 acks=20736 reads=5969 writes=12672 load=414780 dispatch=107 compute=112502 cycles=527389
+GPIO_TASK layer=5 mode=2 words=20736 acks=20736 reads=5773 writes=12672 load=414780 dispatch=107 compute=111315 cycles=526202
+GPIO_TASK layer=6 mode=2 words=20736 acks=20736 reads=5894 writes=12672 load=414780 dispatch=107 compute=112059 cycles=526946
+GPIO_TASK layer=7 mode=2 words=20736 acks=20736 reads=6363 writes=12672 load=414780 dispatch=107 compute=114863 cycles=529750
+GPIO_TASK layer=8 mode=2 words=20736 acks=20736 reads=6384 writes=12672 load=414780 dispatch=107 compute=114985 cycles=529872
+GPIO_TASK layer=9 mode=2 words=20736 acks=20736 reads=6503 writes=12672 load=414780 dispatch=107 compute=115697 cycles=530584
+GPIO_TASK layer=10 mode=2 words=20736 acks=20736 reads=6904 writes=12672 load=414780 dispatch=107 compute=118105 cycles=532992
+GPIO_TASK layer=11 mode=2 words=20736 acks=20736 reads=7913 writes=12672 load=414780 dispatch=107 compute=124154 cycles=539041
+GPIO_PASS tasks=12 words=248832 load=4977360 cycles=6355907
+END
+BEGIN worst 0 job=160062106758
+GPIO_TASK layer=0 mode=0 words=6013 acks=6013 reads=6021 writes=12672 load=120322 dispatch=107 compute=112807 cycles=233236
+GPIO_TASK layer=1 mode=0 words=5872 acks=5872 reads=5880 writes=12672 load=117502 dispatch=107 compute=111951 cycles=229560
+GPIO_TASK layer=2 mode=0 words=6252 acks=6252 reads=6260 writes=12672 load=125102 dispatch=107 compute=114244 cycles=239453
+GPIO_TASK layer=3 mode=0 words=6309 acks=6309 reads=6317 writes=12672 load=126242 dispatch=107 compute=114581 cycles=240930
+GPIO_TASK layer=4 mode=0 words=5961 acks=5961 reads=5969 writes=12672 load=119282 dispatch=107 compute=112502 cycles=231891
+GPIO_TASK layer=5 mode=0 words=5765 acks=5765 reads=5773 writes=12672 load=115362 dispatch=107 compute=111315 cycles=226784
+GPIO_TASK layer=6 mode=0 words=5886 acks=5886 reads=5894 writes=12672 load=117782 dispatch=107 compute=112059 cycles=229948
+GPIO_TASK layer=7 mode=0 words=6355 acks=6355 reads=6363 writes=12672 load=127162 dispatch=107 compute=114863 cycles=242132
+GPIO_TASK layer=8 mode=0 words=6376 acks=6376 reads=6384 writes=12672 load=127582 dispatch=107 compute=114985 cycles=242674
+GPIO_TASK layer=9 mode=0 words=6495 acks=6495 reads=6503 writes=12672 load=129962 dispatch=107 compute=115697 cycles=245766
+GPIO_TASK layer=10 mode=0 words=6896 acks=6896 reads=6904 writes=12672 load=137982 dispatch=107 compute=118105 cycles=256194
+GPIO_TASK layer=11 mode=0 words=7905 acks=7905 reads=7913 writes=12672 load=158162 dispatch=107 compute=124154 cycles=282423
+GPIO_PASS tasks=12 words=76085 load=1522444 cycles=2900991
+END
+BEGIN worst 1 job=160062106710
+GPIO_TASK layer=0 mode=1 words=6013 acks=188 reads=6021 writes=12672 load=79538 dispatch=107 compute=112807 cycles=192452
+GPIO_TASK layer=1 mode=1 words=5872 acks=184 reads=5880 writes=12672 load=77677 dispatch=107 compute=111951 cycles=189735
+GPIO_TASK layer=2 mode=1 words=6252 acks=196 reads=6260 writes=12672 load=82701 dispatch=107 compute=114244 cycles=197052
+GPIO_TASK layer=3 mode=1 words=6309 acks=198 reads=6317 writes=12672 load=83456 dispatch=107 compute=114581 cycles=198144
+GPIO_TASK layer=4 mode=1 words=5961 acks=187 reads=5969 writes=12672 load=78855 dispatch=107 compute=112502 cycles=191464
+GPIO_TASK layer=5 mode=1 words=5765 acks=181 reads=5773 writes=12672 load=76265 dispatch=107 compute=111315 cycles=187687
+GPIO_TASK layer=6 mode=1 words=5886 acks=184 reads=5894 writes=12672 load=77859 dispatch=107 compute=112059 cycles=190025
+GPIO_TASK layer=7 mode=1 words=6355 acks=199 reads=6363 writes=12672 load=84061 dispatch=107 compute=114863 cycles=199031
+GPIO_TASK layer=8 mode=1 words=6376 acks=200 reads=6384 writes=12672 load=84341 dispatch=107 compute=114985 cycles=199433
+GPIO_TASK layer=9 mode=1 words=6495 acks=203 reads=6503 writes=12672 load=85909 dispatch=107 compute=115697 cycles=201713
+GPIO_TASK layer=10 mode=1 words=6896 acks=216 reads=6904 writes=12672 load=91213 dispatch=107 compute=118105 cycles=209425
+GPIO_TASK layer=11 mode=1 words=7905 acks=248 reads=7913 writes=12672 load=104554 dispatch=107 compute=124154 cycles=228815
+GPIO_PASS tasks=12 words=76085 load=1006429 cycles=2384976
+END
+BEGIN worst 3 job=160062106739
+GPIO_TASK layer=0 mode=3 words=6013 acks=1 reads=6021 writes=12672 load=78243 dispatch=107 compute=112807 cycles=191157
+GPIO_TASK layer=1 mode=3 words=5872 acks=1 reads=5880 writes=12672 load=76410 dispatch=107 compute=111951 cycles=188468
+GPIO_TASK layer=2 mode=3 words=6252 acks=1 reads=6260 writes=12672 load=81350 dispatch=107 compute=114244 cycles=195701
+GPIO_TASK layer=3 mode=3 words=6309 acks=1 reads=6317 writes=12672 load=82091 dispatch=107 compute=114581 cycles=196779
+GPIO_TASK layer=4 mode=3 words=5961 acks=1 reads=5969 writes=12672 load=77567 dispatch=107 compute=112502 cycles=190176
+GPIO_TASK layer=5 mode=3 words=5765 acks=1 reads=5773 writes=12672 load=75019 dispatch=107 compute=111315 cycles=186441
+GPIO_TASK layer=6 mode=3 words=5886 acks=1 reads=5894 writes=12672 load=76592 dispatch=107 compute=112059 cycles=188758
+GPIO_TASK layer=7 mode=3 words=6355 acks=1 reads=6363 writes=12672 load=82689 dispatch=107 compute=114863 cycles=197659
+GPIO_TASK layer=8 mode=3 words=6376 acks=1 reads=6384 writes=12672 load=82962 dispatch=107 compute=114985 cycles=198054
+GPIO_TASK layer=9 mode=3 words=6495 acks=1 reads=6503 writes=12672 load=84509 dispatch=107 compute=115697 cycles=200313
+GPIO_TASK layer=10 mode=3 words=6896 acks=1 reads=6904 writes=12672 load=89722 dispatch=107 compute=118105 cycles=207934
+GPIO_TASK layer=11 mode=3 words=7905 acks=1 reads=7913 writes=12672 load=102839 dispatch=107 compute=124154 cycles=227100
+GPIO_PASS tasks=12 words=76085 load=989993 cycles=2368540
+END
+BEGIN base 2 job=160062106684
+GPIO_TASK layer=0 mode=2 words=20736 acks=20736 reads=7179 writes=12672 load=414780 dispatch=107 compute=119753 cycles=534640
+GPIO_TASK layer=1 mode=2 words=20736 acks=20736 reads=6939 writes=12672 load=414780 dispatch=107 compute=118302 cycles=533189
+GPIO_TASK layer=2 mode=2 words=20736 acks=20736 reads=7288 writes=12672 load=414780 dispatch=107 compute=120408 cycles=535295
+GPIO_TASK layer=3 mode=2 words=20736 acks=20736 reads=7307 writes=12672 load=414780 dispatch=107 compute=120522 cycles=535409
+GPIO_TASK layer=4 mode=2 words=20736 acks=20736 reads=6903 writes=12672 load=414780 dispatch=107 compute=118104 cycles=532991
+GPIO_TASK layer=5 mode=2 words=20736 acks=20736 reads=6700 writes=12672 load=414780 dispatch=107 compute=116877 cycles=531764
+GPIO_TASK layer=6 mode=2 words=20736 acks=20736 reads=6768 writes=12672 load=414780 dispatch=107 compute=117303 cycles=532190
+GPIO_TASK layer=7 mode=2 words=20736 acks=20736 reads=6610 writes=12672 load=414780 dispatch=107 compute=116344 cycles=531231
+GPIO_TASK layer=8 mode=2 words=20736 acks=20736 reads=6592 writes=12672 load=414780 dispatch=107 compute=116233 cycles=531120
+GPIO_TASK layer=9 mode=2 words=20736 acks=20736 reads=7348 writes=12672 load=414780 dispatch=107 compute=120767 cycles=535654
+GPIO_TASK layer=10 mode=2 words=20736 acks=20736 reads=7748 writes=12672 load=414780 dispatch=107 compute=123169 cycles=538056
+GPIO_TASK layer=11 mode=2 words=20736 acks=20736 reads=8147 writes=12672 load=414780 dispatch=107 compute=125557 cycles=540444
+GPIO_PASS tasks=12 words=248832 load=4977360 cycles=6411983
+END
+BEGIN base 0 job=160062106691
+GPIO_TASK layer=0 mode=0 words=7171 acks=7171 reads=7179 writes=12672 load=143482 dispatch=107 compute=119753 cycles=263342
+GPIO_TASK layer=1 mode=0 words=6931 acks=6931 reads=6939 writes=12672 load=138682 dispatch=107 compute=118302 cycles=257091
+GPIO_TASK layer=2 mode=0 words=7280 acks=7280 reads=7288 writes=12672 load=145662 dispatch=107 compute=120408 cycles=266177
+GPIO_TASK layer=3 mode=0 words=7299 acks=7299 reads=7307 writes=12672 load=146042 dispatch=107 compute=120522 cycles=266671
+GPIO_TASK layer=4 mode=0 words=6895 acks=6895 reads=6903 writes=12672 load=137962 dispatch=107 compute=118104 cycles=256173
+GPIO_TASK layer=5 mode=0 words=6692 acks=6692 reads=6700 writes=12672 load=133902 dispatch=107 compute=116877 cycles=250886
+GPIO_TASK layer=6 mode=0 words=6760 acks=6760 reads=6768 writes=12672 load=135262 dispatch=107 compute=117303 cycles=252672
+GPIO_TASK layer=7 mode=0 words=6602 acks=6602 reads=6610 writes=12672 load=132102 dispatch=107 compute=116344 cycles=248553
+GPIO_TASK layer=8 mode=0 words=6584 acks=6584 reads=6592 writes=12672 load=131742 dispatch=107 compute=116233 cycles=248082
+GPIO_TASK layer=9 mode=0 words=7340 acks=7340 reads=7348 writes=12672 load=146862 dispatch=107 compute=120767 cycles=267736
+GPIO_TASK layer=10 mode=0 words=7740 acks=7740 reads=7748 writes=12672 load=154862 dispatch=107 compute=123169 cycles=278138
+GPIO_TASK layer=11 mode=0 words=8139 acks=8139 reads=8147 writes=12672 load=162842 dispatch=107 compute=125557 cycles=288506
+GPIO_PASS tasks=12 words=85433 load=1709404 cycles=3144027
+END
+BEGIN base 1 job=160062106661
+GPIO_TASK layer=0 mode=1 words=7171 acks=225 reads=7179 writes=12672 load=94851 dispatch=107 compute=119753 cycles=214711
+GPIO_TASK layer=1 mode=1 words=6931 acks=217 reads=6939 writes=12672 load=91675 dispatch=107 compute=118302 cycles=210084
+GPIO_TASK layer=2 mode=1 words=7280 acks=228 reads=7288 writes=12672 load=96289 dispatch=107 compute=120408 cycles=216804
+GPIO_TASK layer=3 mode=1 words=7299 acks=229 reads=7307 writes=12672 load=96543 dispatch=107 compute=120522 cycles=217172
+GPIO_TASK layer=4 mode=1 words=6895 acks=216 reads=6903 writes=12672 load=91200 dispatch=107 compute=118104 cycles=209411
+GPIO_TASK layer=5 mode=1 words=6692 acks=210 reads=6700 writes=12672 load=88519 dispatch=107 compute=116877 cycles=205503
+GPIO_TASK layer=6 mode=1 words=6760 acks=212 reads=6768 writes=12672 load=89417 dispatch=107 compute=117303 cycles=206827
+GPIO_TASK layer=7 mode=1 words=6602 acks=207 reads=6610 writes=12672 load=87328 dispatch=107 compute=116344 cycles=203779
+GPIO_TASK layer=8 mode=1 words=6584 acks=206 reads=6592 writes=12672 load=87087 dispatch=107 compute=116233 cycles=203427
+GPIO_TASK layer=9 mode=1 words=7340 acks=230 reads=7348 writes=12672 load=97083 dispatch=107 compute=120767 cycles=217957
+GPIO_TASK layer=10 mode=1 words=7740 acks=242 reads=7748 writes=12672 load=102367 dispatch=107 compute=123169 cycles=225643
+GPIO_TASK layer=11 mode=1 words=8139 acks=255 reads=8147 writes=12672 load=107645 dispatch=107 compute=125557 cycles=233309
+GPIO_PASS tasks=12 words=85433 load=1130004 cycles=2564627
+END
+BEGIN base 3 job=160062106685
+GPIO_TASK layer=0 mode=3 words=7171 acks=1 reads=7179 writes=12672 load=93297 dispatch=107 compute=119753 cycles=213157
+GPIO_TASK layer=1 mode=3 words=6931 acks=1 reads=6939 writes=12672 load=90177 dispatch=107 compute=118302 cycles=208586
+GPIO_TASK layer=2 mode=3 words=7280 acks=1 reads=7288 writes=12672 load=94714 dispatch=107 compute=120408 cycles=215229
+GPIO_TASK layer=3 mode=3 words=7299 acks=1 reads=7307 writes=12672 load=94961 dispatch=107 compute=120522 cycles=215590
+GPIO_TASK layer=4 mode=3 words=6895 acks=1 reads=6903 writes=12672 load=89709 dispatch=107 compute=118104 cycles=207920
+GPIO_TASK layer=5 mode=3 words=6692 acks=1 reads=6700 writes=12672 load=87070 dispatch=107 compute=116877 cycles=204054
+GPIO_TASK layer=6 mode=3 words=6760 acks=1 reads=6768 writes=12672 load=87954 dispatch=107 compute=117303 cycles=205364
+GPIO_TASK layer=7 mode=3 words=6602 acks=1 reads=6610 writes=12672 load=85900 dispatch=107 compute=116344 cycles=202351
+GPIO_TASK layer=8 mode=3 words=6584 acks=1 reads=6592 writes=12672 load=85666 dispatch=107 compute=116233 cycles=202006
+GPIO_TASK layer=9 mode=3 words=7340 acks=1 reads=7348 writes=12672 load=95494 dispatch=107 compute=120767 cycles=216368
+GPIO_TASK layer=10 mode=3 words=7740 acks=1 reads=7748 writes=12672 load=100694 dispatch=107 compute=123169 cycles=223970
+GPIO_TASK layer=11 mode=3 words=8139 acks=1 reads=8147 writes=12672 load=105881 dispatch=107 compute=125557 cycles=231545
+GPIO_PASS tasks=12 words=85433 load=1111517 cycles=2546140
+END
+# audit job 160064819569
+MACRO_PASS X=8x1024x16 W=32x128x16 Y=32x128x16 macros=72 bytes=32768
+DMA_STALL_PASS cases=9 stalls=15918 wait_cycles=116946
+FIXED_X suite=worst layer=0 nrmse_pct=0.12119826
+FIXED_X suite=worst layer=1 nrmse_pct=0.13993992
+FIXED_X suite=worst layer=2 nrmse_pct=0.08688269
+FIXED_X suite=worst layer=3 nrmse_pct=0.10505196
+FIXED_X suite=worst layer=4 nrmse_pct=0.14027244
+FIXED_X suite=worst layer=5 nrmse_pct=0.14777247
+FIXED_X suite=worst layer=6 nrmse_pct=0.13291587
+FIXED_X suite=worst layer=7 nrmse_pct=0.12564537
+FIXED_X suite=worst layer=8 nrmse_pct=0.13630344
+FIXED_X suite=worst layer=9 nrmse_pct=0.08001186
+FIXED_X suite=worst layer=10 nrmse_pct=0.08424182
+FIXED_X suite=worst layer=11 nrmse_pct=0.10591356
+FIXED_X_MAX suite=worst layer=5 nrmse_pct=0.14777247
+FIXED_X suite=base layer=0 nrmse_pct=0.15869132
+FIXED_X suite=base layer=1 nrmse_pct=0.15485095
+FIXED_X suite=base layer=2 nrmse_pct=0.09816467
+FIXED_X suite=base layer=3 nrmse_pct=0.10295671
+FIXED_X suite=base layer=4 nrmse_pct=0.14472890
+FIXED_X suite=base layer=5 nrmse_pct=0.15419065
+FIXED_X suite=base layer=6 nrmse_pct=0.13502224
+FIXED_X suite=base layer=7 nrmse_pct=0.14933086
+FIXED_X suite=base layer=8 nrmse_pct=0.14460875
+FIXED_X suite=base layer=9 nrmse_pct=0.08628152
+FIXED_X suite=base layer=10 nrmse_pct=0.08465182
+FIXED_X suite=base layer=11 nrmse_pct=0.10701901
+FIXED_X_MAX suite=base layer=0 nrmse_pct=0.15869132
+# timing job 160062585618, public Nangate45 proxy only
+PPA_REPORT kwt_nice_core
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1nW
+ distance 1um
+Design area 974467 um^2 37% utilization.
+worst slack max 1.562369
+worst slack min 0.010236
+tns max 0.00000
+tns min 0.00000
+END_REPORT
+BEFORE_REPAIR kwt_nice_core
+worst slack max 1.513752
+worst slack min -0.319437
+tns max 0.00000
+tns min -816.74500
+END_BEFORE
+ELECTRICAL_ISSUES 0
+CHECK_SETUP_LINES 0

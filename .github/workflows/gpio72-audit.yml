@@ -1,0 +1,36 @@
+name: GPIO72 structure
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fc1-gpio72]
+    paths: ['analysis/gpio72/*.py','analysis/gpio72/*.log','analysis/gpio72/*.sv','soc/gpio72/*.sv','soc/gpio72/*.patch','.github/workflows/gpio72-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            soc/gpio72
+            soc/p7/rtl
+            soc/p8/rtl
+            v4.3/rtl
+            v4.3/py
+            v2/vec
+            analysis
+      - run: python3 -B analysis/gpio72/verify.py
+      - run: sudo apt-get update -qq && sudo apt-get install -y yosys iverilog python3-numpy
+      - run: python3 -B analysis/gpio72/macros.py
+      - name: Check ICB backpressure, payload bounds and response errors
+        run: |
+          iverilog -g2012 -s dma_stalls -o "$RUNNER_TEMP/check.vvp" analysis/gpio72/stalls.sv soc/gpio72/dma.sv soc/p8/rtl/kwt43_icb_master.sv
+          vvp "$RUNNER_TEMP/check.vvp"
+      - name: Check all 24 fixed inputs against the floating weights and biases
+        run: |
+          /usr/bin/python3 -B v4.3/py/scalar_vectors.py
+          /usr/bin/python3 -B analysis/gpio72/fixed_x.py
+          /usr/bin/python3 -B analysis/gpio72/release.py

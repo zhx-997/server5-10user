@@ -11,3 +11,7 @@ v4/** -text
 v4.1/** -text
 v4.2/** -text
 v4.3/** -text
+soc/stream72/** text eol=lf
+analysis/refs/** text eol=lf
+analysis/stream72/** text eol=lf
+physical/stream72/** text eol=lf

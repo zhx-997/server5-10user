@@ -1,0 +1,5 @@
+`verilator_config
+hier_block -module "*fc1_column*"
+hier_block -module "e203_subsys_perips"
+hier_block -module "e203_exu_regfile"
+hier_block -module "*fc1_reader*"

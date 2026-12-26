@@ -1,0 +1,27 @@
+\input{figure.tex}
+\begin{document}
+\begin{tikzpicture}
+  \sheet{(-5,-22)}{(212,27)}
+  \node[unit,minimum width=16mm] (gpio) at (8,0) {GPIOA\\(32 bit)};
+  \node[unit,minimum width=18mm] (load) at (33,0) {Load\\DMA};
+  \node[unit,minimum width=26mm] (mem) at (66,0) {Shared SRAM\\(512 KiB)};
+  \node[unit,minimum width=19mm] (read) at (99,0) {Read \&\\Decode};
+  \node[unit,minimum width=16mm] (banks) at (125,0) {$X,\,W$\\SRAM};
+  \node[unit,minimum width=20mm] (array) at (151,0) {$4\times 16$\\MACs};
+  \node[unit,minimum width=16mm] (y) at (177,0) {$Y$\\SRAM};
+  \node[unit,minimum width=14mm] (wb) at (200,0) {Write\\DMA};
+  \foreach \a/\b in {gpio/load,load/mem,mem/read,read/banks,banks/array,array/y,y/wb}
+    \draw[wire] (\a.east) -- (\b.west);
+  \node[tag,above] at (20,1) {PPI};
+  \node[tag,above] at (47.5,1) {32};
+  \node[tag,above] at (84.25,1) {32};
+  \node[tag,above] at (165,1) {256};
+  \node[tag,above] at (189,1) {256};
+  \draw[wire] (load.north) -- ++(0,10) -| (read.north);
+  \node[above] at (66,17.8) {Ready after checksum and write responses};
+  \draw[wire] (read.north east) ++(-2,0) -- ++(0,10) -| (array.north);
+  \node[above] at (129,17.8) {Bias $b$ ($16\times32$ bit)};
+  \draw[feedback] (wb.south) -- ++(0,-8) -| (mem.south);
+  \node[below,text=writeback] at (133,-15.8) {Write back $Y$ over the same 32-bit System Bus};
+\end{tikzpicture}
+\end{document}
