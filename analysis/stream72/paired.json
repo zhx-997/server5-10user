@@ -1,0 +1,290 @@
+{
+  "samples": 600,
+  "layers": 12,
+  "clock_MHz": 150,
+  "rows": 4,
+  "period": 5,
+  "mode": 3,
+  "firmware_sha256": "659ebf5c18615ab53adac3c5d7643f48e50da4a135d65b7dddf171d39d123628",
+  "accuracy_sha256": "e90577b11451ecdad764ed9f52acfe4efa1605dd306bd44ecb596ba948071480",
+  "registered": {
+    "tasks": 7200,
+    "cycles": 433325396,
+    "min_cycles": 53828,
+    "max_cycles": 65508,
+    "reads": 48927517,
+    "writes": 91238400,
+    "tasks_per_s": 2492.353345,
+    "csv_sha256": "30693f5a31c17767618fdbe3a42782ef261dcb80a8dd41dd4da20ddbbf7d00ff"
+  },
+  "commit": {
+    "tasks": 7200,
+    "cycles": 320619081,
+    "min_cycles": 38447,
+    "max_cycles": 48272,
+    "reads": 48927517,
+    "writes": 91238400,
+    "tasks_per_s": 3368.483238,
+    "csv_sha256": "97420cd9051780c79b89be1016395cdb42fa66e5796d63a86c701f58de518424"
+  },
+  "faster": 7200,
+  "tied": 0,
+  "slower": 0,
+  "min_saved_cycles": 14828,
+  "max_saved_cycles": 17253,
+  "throughput_ratio": 1.3515271600444765,
+  "by_layer": [
+    {
+      "layer": 0,
+      "registered": {
+        "tasks": 600,
+        "cycles": 36040316,
+        "min_cycles": 54649,
+        "max_cycles": 61503,
+        "reads": 4069483,
+        "writes": 7603200,
+        "tasks_per_s": 2497.20341
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 26664210,
+        "min_cycles": 38826,
+        "max_cycles": 45907,
+        "reads": 4069483,
+        "writes": 7603200,
+        "tasks_per_s": 3375.310951
+      }
+    },
+    {
+      "layer": 1,
+      "registered": {
+        "tasks": 600,
+        "cycles": 35542945,
+        "min_cycles": 54472,
+        "max_cycles": 60471,
+        "reads": 3927936,
+        "writes": 7603200,
+        "tasks_per_s": 2532.148082
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 26377797,
+        "min_cycles": 39035,
+        "max_cycles": 45277,
+        "reads": 3927936,
+        "writes": 7603200,
+        "tasks_per_s": 3411.960445
+      }
+    },
+    {
+      "layer": 2,
+      "registered": {
+        "tasks": 600,
+        "cycles": 36426682,
+        "min_cycles": 55971,
+        "max_cycles": 61991,
+        "reads": 4156600,
+        "writes": 7603200,
+        "tasks_per_s": 2470.716383
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 26975272,
+        "min_cycles": 40064,
+        "max_cycles": 46271,
+        "reads": 4156600,
+        "writes": 7603200,
+        "tasks_per_s": 3336.388971
+      }
+    },
+    {
+      "layer": 3,
+      "registered": {
+        "tasks": 600,
+        "cycles": 36542978,
+        "min_cycles": 56333,
+        "max_cycles": 62132,
+        "reads": 4176057,
+        "writes": 7603200,
+        "tasks_per_s": 2462.853465
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 26950852,
+        "min_cycles": 40249,
+        "max_cycles": 46151,
+        "reads": 4176057,
+        "writes": 7603200,
+        "tasks_per_s": 3339.412053
+      }
+    },
+    {
+      "layer": 4,
+      "registered": {
+        "tasks": 600,
+        "cycles": 35280017,
+        "min_cycles": 54524,
+        "max_cycles": 59881,
+        "reads": 3942662,
+        "writes": 7603200,
+        "tasks_per_s": 2551.019179
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 25988733,
+        "min_cycles": 38917,
+        "max_cycles": 44419,
+        "reads": 3942662,
+        "writes": 7603200,
+        "tasks_per_s": 3463.039156
+      }
+    },
+    {
+      "layer": 5,
+      "registered": {
+        "tasks": 600,
+        "cycles": 34844839,
+        "min_cycles": 53828,
+        "max_cycles": 59134,
+        "reads": 3820454,
+        "writes": 7603200,
+        "tasks_per_s": 2582.878916
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 25737089,
+        "min_cycles": 38447,
+        "max_cycles": 43943,
+        "reads": 3820454,
+        "writes": 7603200,
+        "tasks_per_s": 3496.898969
+      }
+    },
+    {
+      "layer": 6,
+      "registered": {
+        "tasks": 600,
+        "cycles": 35466333,
+        "min_cycles": 55120,
+        "max_cycles": 60133,
+        "reads": 3868530,
+        "writes": 7603200,
+        "tasks_per_s": 2537.617859
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 26538259,
+        "min_cycles": 40152,
+        "max_cycles": 45304,
+        "reads": 3868530,
+        "writes": 7603200,
+        "tasks_per_s": 3391.33023
+      }
+    },
+    {
+      "layer": 7,
+      "registered": {
+        "tasks": 600,
+        "cycles": 34729205,
+        "min_cycles": 54035,
+        "max_cycles": 58888,
+        "reads": 3776830,
+        "writes": 7603200,
+        "tasks_per_s": 2591.478843
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 25675126,
+        "min_cycles": 38840,
+        "max_cycles": 43810,
+        "reads": 3776830,
+        "writes": 7603200,
+        "tasks_per_s": 3505.338202
+      }
+    },
+    {
+      "layer": 8,
+      "registered": {
+        "tasks": 600,
+        "cycles": 34721085,
+        "min_cycles": 54082,
+        "max_cycles": 58919,
+        "reads": 3773284,
+        "writes": 7603200,
+        "tasks_per_s": 2592.084896
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 25645478,
+        "min_cycles": 38896,
+        "max_cycles": 43847,
+        "reads": 3773284,
+        "writes": 7603200,
+        "tasks_per_s": 3509.390622
+      }
+    },
+    {
+      "layer": 9,
+      "registered": {
+        "tasks": 600,
+        "cycles": 37240741,
+        "min_cycles": 58121,
+        "max_cycles": 63123,
+        "reads": 4231802,
+        "writes": 7603200,
+        "tasks_per_s": 2416.708089
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 27898490,
+        "min_cycles": 42445,
+        "max_cycles": 47546,
+        "reads": 4231802,
+        "writes": 7603200,
+        "tasks_per_s": 3225.981048
+      }
+    },
+    {
+      "layer": 10,
+      "registered": {
+        "tasks": 600,
+        "cycles": 37790870,
+        "min_cycles": 59035,
+        "max_cycles": 64000,
+        "reads": 4471968,
+        "writes": 7603200,
+        "tasks_per_s": 2381.527602
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 27811779,
+        "min_cycles": 42384,
+        "max_cycles": 47385,
+        "reads": 4471968,
+        "writes": 7603200,
+        "tasks_per_s": 3236.038946
+      }
+    },
+    {
+      "layer": 11,
+      "registered": {
+        "tasks": 600,
+        "cycles": 38699385,
+        "min_cycles": 60539,
+        "max_cycles": 65508,
+        "reads": 4711911,
+        "writes": 7603200,
+        "tasks_per_s": 2325.618353
+      },
+      "commit": {
+        "tasks": 600,
+        "cycles": 28355996,
+        "min_cycles": 43307,
+        "max_cycles": 48272,
+        "reads": 4711911,
+        "writes": 7603200,
+        "tasks_per_s": 3173.931891
+      }
+    }
+  ]
+}

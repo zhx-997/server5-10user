@@ -147,7 +147,7 @@ OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 
 | 展开为平面图形 | 0 | 0 |
 | 层次保留，避免切开完整阱区 | 0 | 0 |
 
-三次得到的阱区面积相同。差别出在大多边形切分后引入的边界。[完整检查脚本](check_layout.py)将层次几何的顶点上限调到 4,096，关闭按面积比切分，沿用 FreePDK45 原有的前端、后端、制造网格和天线规则。这次完整检查的结果为 `KLAYOUT_MARKERS 0`。想单独复核阱区，可以看 [wells.py](wells.py)。
+三次得到的阱区面积相同。差别出在大多边形切分后引入的边界。[完整检查脚本](check_layout.py)将层次几何的顶点上限调到 4,096，关闭按面积比切分，沿用 FreePDK45 已实现的前端、后端和天线规则。这次加速器检查的结果为 `KLAYOUT_MARKERS 0`。想单独复核阱区，可以看 [wells.py](wells.py)。
 
 ### 把加速器接回 E203，再看整机
 
@@ -208,6 +208,28 @@ done
 `gold.outputs` 和 `gate.outputs` 分别列出两边的端口名。一个端口可能有多位。比如共享 SRAM 的写数据端口只有一个名字，实际要比 32 位。
 
 </details>
+
+### 图形有没有偏离制造网格
+
+在这版 ORFS 里，KLayout 日志会打印 `Off-grid checks`，打开 `FreePDK45_drc.py` 却能看到下面计算网格偏差的代码被注释掉了。实际网格间距要查技术文件。`NangateOpenCellLibrary.tech.lef` 中写的是 `MANUFACTURINGGRID 0.0050`，单位为微米，换算成纳米就是 5 nm。
+
+为此单独做了[网格检查](grid.py)。先在每个单元内部检查原始多边形的顶点，避免合并图形时丢掉中间的顶点。再查单元放到上一层时有没有偏离网格。旋转 90° 或镜像后，原来落在方格交点上的顶点仍在交点上，只要再核对平移量和阵列间距，就能逐层检查到整机。
+
+| GDS | 各单元定义内的多边形总数 | 偏离网格的顶点 | 偏离网格的实例变换 |
+|---|---:|---:|---:|
+| 单个乘加列 | 58,861 | 0 | 0 |
+| 加速器及总线桥 | 338,445 | 0 | 0 |
+| 整机 | 1,404,473 | 0 | 0 |
+
+同一个单元被调用多次，表中只统计一次它内部的图形。下面检查 GDS 中第 1 到 29 层、数据类型为 0 的图形，以及各层的实例变换。
+
+```bash
+for item in column:fc1_column accelerator:fc1_bridge chip:kwt_e203_soc_top; do
+  part=${item%:*}
+  final="build/$part/results/nangate45/${item#*:}/base"
+  python3 -B physical/stream72/grid.py "$final/6_final.gds" --report "build/$part/grid.json"
+done
+```
 
 ## 四、每项任务消耗多少能量
 
