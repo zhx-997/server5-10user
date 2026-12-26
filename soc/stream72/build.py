@@ -59,7 +59,9 @@ if __name__ == "__main__":
     args.add_argument("out", type=Path)
     args.add_argument("--rows", type=int, choices=(2, 4, 8), default=4)
     args.add_argument("--jobs", type=int, default=3)
-    args.add_argument("--lint", action="store_true")
+    mode = args.add_mutually_exclusive_group()
+    mode.add_argument("--lint", action="store_true")
+    mode.add_argument("--activity", action="store_true")
     a = args.parse_args()
     out = a.out.resolve()
     out.mkdir(exist_ok=True, parents=True)
@@ -67,7 +69,12 @@ if __name__ == "__main__":
     soc, inc = platform(a.e203.resolve(strict=True))
     sources = [here / "tb/stream_tb.sv", v43 / "tb/kwt_sram_sim.sv",
                p8 / "tb/kwt_banked_sram.sv", *rtl(), *soc]
-    subprocess.run(["verilator", "--lint-only" if a.lint else "--binary", "--timing",
+    options = ["--lint-only"] if a.lint else ["--binary"]
+    if a.activity:
+        options = ["--cc", "--exe", "--build", "--trace-saif", "--trace-underscore",
+                   "--trace-max-array", "64", "--trace-max-width", "1024",
+                   root / "physical/stream72/activity.cpp"]
+    subprocess.run(["verilator", *options, "--timing",
                     "--assert", "--top-module", "stream_tb", "-j", str(a.jobs),
                     "--Mdir", out / "obj", "-o", out / "sim", "-Wno-fatal", "-Wno-WIDTH",
                     "-Wno-TIMESCALEMOD", "-Wno-PINMISSING", "-DDISABLE_SV_ASSERTION",

@@ -21,9 +21,9 @@
 
 固定 64 路阵列和发送节拍，分组放行使吞吐提高 **26.06%**。在分组模式下从 64 路增至 128 路，吞吐再提高 0.64%。按 Nangate45 典型角的映射结果，计入接口与 72 个公开存储宏，64 路约 0.646 mm²，128 路约 0.904 mm²。因此选用 64 路进行物理实现。与 GPIO72 的 3.42 倍吞吐比包含接口、发送节拍、调度和阵列的共同变化。
 
-按冻结的自选验证集重新运行指定的 KWT-1 浮点模型和本项目数值模型，550 条不同的验证集录音及 50 条静音输入共得到 7,200 个 FC1 矩阵。[12 层汇总结果](analysis/stream72/accuracy.json)中最大的逐层 NRMSE 为 **0.141813%**，单项最大值为 0.193862%。官方评测使用组委会独立抽样。
+按冻结的自选验证集重新运行指定的 KWT-1 浮点模型和本项目数值模型，550 条不同的验证集录音及 50 条静音输入共得到 7,200 个 FC1 矩阵。按实际写回的 INT16 原值除以 2048，[12 层汇总结果](analysis/stream72/accuracy.json)中最大的逐层 NRMSE 为 **0.111691%**，单项最大值为 0.148193%。官方评测使用组委会独立抽样。
 
-在仓库根目录运行 `python3 -B analysis/stream72/verify.py` 可复核七组共 168 项任务。[硬件入口](soc/stream72/rtl/fc1_bridge.sv) · [驱动](soc/stream72/firmware/stream.S) · [整机检查器](soc/stream72/tb/stream_tb.sv)
+在仓库根目录运行 `python3 -B analysis/stream72/verify.py` 可复核七组共 168 项任务。运行 `python3 -B analysis/stream72/precision.py` 可复算精度和核对模型文件。[硬件入口](soc/stream72/rtl/fc1_bridge.sv) · [驱动](soc/stream72/firmware/stream.S) · [整机检查器](soc/stream72/tb/stream_tb.sv)
 
 ## 历史实现
 

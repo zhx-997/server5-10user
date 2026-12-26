@@ -40,6 +40,7 @@ git clone --filter=blob:none --sparse https://github.com/riscv-mcu/e203_hbirdv2.
 git -C build/hbird switch --detach 9f3e34f337f5d0a1236a285871ffa2032491617a
 git -C build/hbird sparse-checkout set rtl/e203
 python3 -B v4.3/py/scalar_vectors.py
+bash soc/stream72/tb/components.sh build/components v4.3/vec/streams
 bash soc/stream72/tb/uart.sh build/hbird/rtl/e203 build/uart
 python3 -B soc/stream72/build.py build/hbird/rtl/e203 build/r4 --rows 4
 for suite in worst base; do
@@ -51,15 +52,22 @@ python3 -B analysis/stream72/verify.py
 
 更改 `--rows` 为 2 或 8 时采用独立构建目录。各层计时、读写量与断言可查[逐层记录](../../analysis/stream72/cycles.csv)和[整机测试台](tb/stream_tb.sv)。交叉核查采用 [MGPR 和 KSE 的原始 RTL](../../analysis/refs/README.md)。
 
+[组件测试](tb/components.sh)检查 331,694 个有效乘积、1,277 次流水线冲刷、64 个连续点积和 13 项误差公式边界。每套输入还检查清零、正常分组、零长度、外设错误、校验字损坏、错过发送拍和超长输入，包含随机命令阻塞及应答延迟。UART 测试对未改动的上游版本和本版分别执行相同激励，逐拍比较读数据、中断、串行输出、FIFO 计数以及发送使能。
+
 ## 语音精度复现
 
 采用 ARM 指定模型及 `best_weights`。下载使用 Python 3.10 或更新版本，模型运行环境使用 Python 3.8.20、TensorFlow CPU 2.4.0、TensorFlow Addons 0.12.1、NumPy 1.19.5、SciPy 1.7.3 和 protobuf 3.20.3。两条命令分别在相应环境中执行。
 
 ```bash
 python3 -B v2/py/download_speech_commands.py --out build/commands
-python3 -B v4.3/py/qualify_speech.py --data build/commands --out build/validation600
+python3 -B soc/stream72/accuracy.py --data build/commands --out build/validation600
+python3 -B analysis/stream72/precision.py --report build/validation600/accuracy.json \
+  --tasks build/validation600/tasks --cases build/validation600/cases.json
+build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12
 ```
 
 样本取自 Speech Commands V2 验证划分，按 [原名单](../../v4.3/results/accuracy_provenance.json)核对。种子 59185，每类 50 条，静音为全零波形。脚本比较 162 个检查点张量，逐样本执行原始推理。对每层、每条语音从注意力后的第一次归一化输出取输入，定点编码后计算 FC1，再将结果还原为浮点数。每层分别累加误差平方和和浮点参考平方和，除以该层全部 15,206,400 个元素后开方。误差 RMS 除以参考 RMS，分母下限为 1e-8。
 
-[实测结果](../../analysis/stream72/accuracy.json)的 `layers` 依次记录层号、汇总误差与最大单项误差，均为比值。层号从 0 开始，第 3 层的汇总误差最高。精度验证执行软件数值模型。RTL 的独立逐字比较使用两组固定任务。
+数值模型直接使用最近偶数舍入、饱和后的 INT16 输出，除以 2048 恢复物理数值。参数表中的 `sy` 字段保留在控制字内，完整写回器不执行额外输出移位。逐元素另用双精度最近偶数舍入核对结果，40 位累加整数可以精确表示。
+
+[实测结果](../../analysis/stream72/accuracy.json)的 `layers` 依次记录层号、汇总误差与最大单项误差，均为比值。层号从 0 开始，第 4 层的汇总误差最高。精度验证执行软件数值模型。脚本还按固定规则选每类第一条语音，类别 i 对应第 i 层，导出 12 项硬件任务以及输入、权重、偏置和完整输出的摘要。48 个文件由测试台和独立复核脚本共同使用。
