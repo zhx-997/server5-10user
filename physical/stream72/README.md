@@ -84,6 +84,40 @@ python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.
   --write-ack commit --speech build/audio-rtl.log build/audio-gate.log --record build/gate.csv
 ```
 
+<details>
+<summary>用 Icarus 再测首页那一层</summary>
+
+写请求和写应答可以在同一拍握手，最后一个结果就尤其容易多算或少算一拍。这里另用 Icarus Verilog 做了一次四态仿真。仍然加载同一个驱动，用同一份综合网表和 SRAM 模型，输入选 `worst` 第 0 层。
+
+```bash
+iverilog -g2012 -s stream_tb -DFC1_MAPPED -DFC1_ROWS=4 -o build/gate/check.vvp \
+  soc/stream72/tb/stream_tb.sv physical/stream72/models.sv \
+  build/gate/cells.v build/soc/hierarchical.v
+vvp build/gate/check.vvp +VEC=v4.3/vec/streams/worst +FW=build/r4/fw.hex \
+  +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=1
+```
+
+这次检查了 6,013 笔装载写、6,013 笔读和 12,672 笔结果写。两种仿真器启动固件所用的周期有差别，从开始装载算起，第一次读都在第 6,241 拍，最后一次装载写都在第 30,393 拍，最后一次结果写应答都在第 38,826 拍。
+
+</details>
+
+<details>
+<summary>怎样判断网表里有没有组合环</summary>
+
+Verilator 处理门级网表时，在装载器、乘法器和量化器中给出了 `UNOPTFLAT` 提示。遇到这样的提示，可以先把那条赋值语句的左右两边展开到位。比如量化器把 `rounded[24]` 复制到 `rounded[39:25]` 做符号扩展。左右两边都出现了 `rounded`，但读的是第 24 位，写的是第 25 到 39 位。
+
+要查清这几位还有没有经过其他单元绕回来，可以把仿真用的标准单元逻辑也读进 Yosys，再逐个模块检查。下面三次结构检查均为 0 个问题，组合环数均为 0。
+
+```bash
+for top in fc1_loader kwt_mul16_pipe kwt_quantize; do
+  yosys -Q -T -p "read_verilog -sv -defer build/soc/hierarchical.v; \
+    read_verilog -sv build/gate/cells.v; hierarchy -check -top $top; \
+    proc; flatten; check -assert; scc -expect 0"
+done
+```
+
+</details>
+
 ### 先布一列，再布整个加速器
 
 这里用两个新目录保存结果。第二条命令要读取第一条命令导出的 LEF、Liberty 和 GDS。每次都执行布局规划、单元放置、时钟树综合、全局布线与详细布线，再提取寄生参数、合并版图并检查设计规则。
@@ -113,7 +147,41 @@ OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 
 
 三次得到的阱区面积相同。差别出在大多边形切分后引入的边界。[完整检查脚本](check_layout.py)将层次几何的顶点上限调到 4,096，关闭按面积比切分，沿用 FreePDK45 原有的前端、后端、制造网格和天线规则。这次完整检查的结果为 `KLAYOUT_MARKERS 0`。想单独复核阱区，可以看 [wells.py](wells.py)。
 
+### 把加速器接回 E203，再看整机
+
+这里有三个容易混淆的数字。按赛题给出的存储器接口综合，能数到 **104** 块 SRAM。换成公开库，网表里有 **328** 块。等到做整机布局，顶层报告却只剩下 **257** 个宏。这几个数分别是怎么来的？
+
+| 统计位置 | 实际统计的对象 |
+|---|---|
+| 赛题接口，104 块 | 加速器内部 72 块，平台的共享 SRAM 和两块紧耦合存储器合用 32 块 |
+| 公开库整机网表，328 块 | 加速器内部 72 块，512 KiB 共享 SRAM 用 128 块，指令和数据存储器各用 64 块 |
+| 整机布局顶层，257 个宏 | 平台的 256 块存储器，外加一个已经布好线的加速器。那 72 块局部 SRAM 都在这个加速器里面 |
+
+整机外框为 3,480 µm × 3,480 µm。[布局脚本](chip_place.tcl)把指令存储器和数据存储器分别放在左侧的上半部和下半部，中间留出处理器和时钟走线的空间。加速器在右侧，512 KiB 共享 SRAM 分布在整机的上、下两侧。
+
+拿一根实际的连线举例。第一次全局布线时，`g_rdata[27]` 从加速器左侧引脚到选择器的预计走线长约 322 µm。这个引脚要驱动 63.17 fF，超过 60.65 fF 的上限。给 32 位读数据各放一个[缓冲器](chip_route.tcl)后，这个引脚到缓冲器只有约 10 µm。重新做全局布线，负载电容、转换时间和扇出检查均无违例，建立和保持余量分别为 +0.145 ns、+0.045 ns。
+
+整机要在前面的加速器版图和时序模型都生成以后再做。先用 Yosys 综合外围逻辑，保留一个 `fc1_bridge` 实例，再由 OpenROAD 读取这个模块的版图和时序信息。
+
+```bash
+python3 -B physical/stream72/map.py "$e203" "$PDK" build/outer --target chip
+NUM_CORES=3 bash physical/stream72/route.sh build/chip chip build/accelerator build/outer/mapped.v
+```
+
 ## 四、每项任务消耗多少能量
+
+有一组数据能说明为什么赛题要看单任务能耗。`base` 的整机平均功耗比 `worst` 低了约 2.74 mW，算一项任务反而多用了约 18.08 µJ。两组各有 12 项，`base` 多装载了 9,348 个字，执行时间也更长。
+
+| 输入 | 任务数 | 总周期 | 平均每项用时（µs） | 整机平均功耗（mW） | 平均每项能耗（µJ） |
+|:---|---:|---:|---:|---:|---:|
+| `worst` | 12 | 494,760 | 274.87 | 503.43 | 138.38 |
+| `base` | 12 | 562,481 | 312.49 | 500.68 | 156.46 |
+| 两套固定输入合计 | 24 | 1,057,241 | 293.68 | 501.97 | 147.42 |
+| 语音任务 | 12 | 532,492 | 295.83 | 501.83 | 148.46 |
+
+上表按 150 MHz、Nangate45 典型角和综合阶段的线负载模型估算。[原始统计](../../analysis/stream72/power.json)里保留了 350,456 个单元的汇总结果、工具报告的数值及两者的差值。两套固定任务合计，328 个存储宏占 423.75 mW，约为整机的 84.42%。其中共享 SRAM 约占 239.26 mW。因此，换用不同工艺或存储宏时，需要把对应的模型也一起换掉再算。
+
+### 如何取得这张表里的数据
 
 读功耗报告时，先看活动文件记录了哪段时间。[整机测试台](../../soc/stream72/tb/stream_tb.sv)从 GPIO 发出任务信息开始计时，直到共享 SRAM 应答最后一个结果字的那个周期结束。两项之间暂停记录，这样就能把固件启动、任务前清零和事后检查排除在外。每项的参数传输、CPU 调度、总线等待和写回都计入其中。
 
@@ -143,7 +211,9 @@ openroad -no_init -no_splash -threads 2 -exit physical/stream72/audit_pins.tcl
 python3 -B analysis/stream72/pin_coverage.py build/pin_audit build/pin_coverage.json
 ```
 
-这两条命令逐个检查主输入，以及每个触发器的 Q 或反相输出 QN。SRAM 的时钟、片选、读写使能、地址和数据端也分开统计。检查时还要看 `total.rpt` 和工具日志里有没有活动传播未收敛的警告。
+用 `worst` 的 12 项任务做[逐引脚检查](../../analysis/stream72/pin_coverage.json)，共 1,146,579 个引脚。696,217 个从 SAIF 直接标注，其余 450,362 个未直接标注。136 个外部输入和 35,560 个 SRAM 引脚都有直接标注。37,595 个触发器中，每一个至少有 Q 或反相输出 QN 的直接标注。
+
+举个例子，328 块存储器每块有 32 个写数据引脚，合起来应该有 10,496 个。打开结果文件，`memory_pins` 下面的 `wd_in` 就是这一项。写掩码和读数据端也各有 10,496 个。三组输入的活动传播均已收敛。
 
 </details>
 
