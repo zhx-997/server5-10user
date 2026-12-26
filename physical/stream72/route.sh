@@ -25,6 +25,9 @@ set -u
 openroad -version
 yosys -V
 for step in synth floorplan place cts grt route finish drc; do
+  if [[ $step == route && -n ${DETAIL_CORES:-} ]]; then
+    export NUM_CORES="$DETAIL_CORES"
+  fi
   make "$step"
 done
 make generate_abstract

@@ -64,7 +64,7 @@ python3 -B physical/stream72/map.py "$e203" "$PDK" build/contest --target contes
 python3 -B physical/stream72/map.py "$e203" "$PDK" build/soc --target soc
 export RUN="$PWD/build/soc" TOP=kwt_e203_soc_top REPAIR=1
 (cd "$RUN" && yosys -ql tie.log -c "$project/physical/stream72/ties.tcl")
-openroad -no_init -no_splash -threads 2 -exit physical/stream72/sta.tcl | tee build/sta.log
+openroad -no_init -no_splash -threads 2 -exit physical/stream72/sta.tcl | tee "$RUN/sta.log"
 test ! -s "$RUN/coverage.rpt"
 test ! -s "$RUN/limits.rpt"
 ```
@@ -74,6 +74,8 @@ Yosys 给函数内部的临时信号编号，避免将源文件路径带进活�
 ### 用同一批数据检查门级网表
 
 下面用 `hierarchical.v` 做零延迟功能仿真。测试台会检查每一笔写回的地址和数据。最后的脚本再逐项比对 RTL 与门级仿真的周期、传输字数和应答次数。按 24 项固定输入和 12 项语音输入的 RTL 记录，36 项合计应得到 1,589,733 拍、456,192 个结果字。
+
+把三组任务的输入、权重和偏置文件逐一比较，恰好有两项完全相同。语音组第 0 层选的是静音输入，和 `worst` 第 0 层一样，两次都花了 38,826 拍。各组保留完整的 12 层，固定组和语音组分开计算吞吐量和能耗。
 
 ```bash
 bash physical/stream72/gate.sh "$RUN/hierarchical.v" "$PDK" build/r4/fw.hex \
@@ -130,7 +132,7 @@ python3 physical/stream72/wells.py "$gds" --report build/wells.json
 python3 physical/stream72/check_layout.py "$ORFS_ROOT/flow" "$gds" build/intact.lyrdb
 python3 -B analysis/stream72/measure.py --arrays build/bridge2 build/bridge4 build/bridge8 \
   --contest build/contest --soc build/soc --column build/column --bridge build/accelerator \
-  --firmware build/r4/stream.bin --sta build/soc --sta-log build/sta.log \
+  --firmware build/r4/stream.bin --sta build/soc --sta-log build/soc/sta.log \
   --shared build/shared_registered build/shared_commit --gate build/gate.csv \
   --intact build/intact.lyrdb --wells build/wells.json --dest build/implementation.json
 ```
@@ -169,8 +171,43 @@ OpenROAD 的详细布线报告 `5_route_drc.rpt` 中有 0 处违例。端口和 
 
 ```bash
 python3 -B physical/stream72/map.py "$e203" "$PDK" build/outer --target chip
-NUM_CORES=3 bash physical/stream72/route.sh build/chip chip build/accelerator build/outer/mapped.v
+NUM_CORES=3 DETAIL_CORES=2 bash physical/stream72/route.sh build/chip chip build/accelerator build/outer/mapped.v
 ```
+
+上面的命令从布局到全局布线用 3 个线程，从详细布线起改用 2 个。详细布线结束时，顶层走线总长 14,244,017 µm，过孔 1,142,501 个，布线器的设计规则和天线检查都是 0 处违例。用最终数据库逐个核对图中的宏单元，和脚本给定坐标相比，整机顶层最大偏移为 0.16 µm，加速器内部为 0.24 µm。
+
+### 综合时有 15 个时钟门，布线后怎么有 278 个
+
+举个例子，原来一只时钟门驱动一片寄存器。寄存器摆到不同位置以后，时钟树可以把这只门复制几份，分别去驱动附近的寄存器。核对这两张网表，光数时钟门的个数就对不上。要看每一份副本接的是哪一路时钟、哪一个使能信号，最后又送到了哪些寄存器。
+
+ORFS 调用 Kepler 做逻辑等价性检查时，日志里有 `skipping output index`，有些输出被跳过了。下表采用另一次 [Yosys 检查](equivalence.tcl)的结果。给两边相同的外部输入、寄存器状态和宏单元输出，比较顶层输出以及送进寄存器和宏单元的各个输入。每个副本和原来的时钟门共用同一个门控状态，副本的时钟 CK 和使能 E 另外各比一次。因此，整机原有 52,420 个输出位，加上 263 × 2 位，一共检查 52,946 位。
+
+| 检查对象 | 触发器个数 | 比较的输出位数 | 组合逻辑等价性 |
+|---|---:|---:|---|
+| 单个乘加列 | 1,238 | 2,507 | 通过 |
+| 加速器及总线桥，乘加列作为宏单元 | 3,694 | 15,469 | 通过 |
+| 整机顶层，加速器作为宏单元 | 11,815 | 52,946 | 通过 |
+
+<details>
+<summary>重新比较三组网表</summary>
+
+三次比较各用自己的综合网表 `1_synth_lec.v` 和布线网表 `6_final_lec.v`。本次导出的每一份 `6_final_lec.v` 都与相应的 `6_final.v` 逐字节相同。脚本读入 Nangate45 的逻辑函数，把两边对应的输出逐位比较，再让 SAT 求解器寻找能使任意一位不同的输入。三次均没有找到这样的输入。寄存器的建立和保持时间、复位端的恢复和移除时间由时序分析另查。
+
+```bash
+for item in column:fc1_column accelerator:fc1_bridge chip:kwt_e203_soc_top; do
+  part=${item%:*}
+  export TOP=${item#*:}
+  export FINAL_DIR="$project/build/$part/results/nangate45/$TOP/base"
+  proof="$project/build/proof/$part"
+  mkdir -p "$proof"
+  (cd "$proof" && yosys -ql compare.log -c "$project/physical/stream72/equivalence.tcl")
+  grep -F 'SAT proof finished - no model found: SUCCESS!' "$proof/proof.log"
+done
+```
+
+`gold.outputs` 和 `gate.outputs` 分别列出两边的端口名。一个端口可能有多位。比如共享 SRAM 的写数据端口只有一个名字，实际要比 32 位。
+
+</details>
 
 ## 四、每项任务消耗多少能量
 
