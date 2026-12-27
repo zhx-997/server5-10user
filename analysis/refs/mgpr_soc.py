@@ -37,7 +37,7 @@ def firmware(files, out):
     return len(words)
 
 
-def prepare(images, out):
+def prepare(images, out, suite):
     folder = out/"build/optimization"
     frames = folder/"complete_soc/ffn_ag_mgpr/packed_inputs"
     expected = folder/"ffn_ar_area/frozen/images"
@@ -45,7 +45,7 @@ def prepare(images, out):
         d.mkdir(parents=True, exist_ok=True)
     counts = []
     for i in range(12):
-        src = images/"worst"/f"layer{i:02d}"
+        src = images/suite/f"layer{i:02d}"
         n = int((src/"count.hex").read_text(), 16)
         addr = np.loadtxt(src/"addresses.hex", dtype=np.uint32, converters=lambda v: int(v, 16))
         require(len(addr) == n and len(np.unique(addr)) == n, src)
@@ -87,7 +87,7 @@ def build(mgpr, kse, e203, out):
                    cwd=out, check=True)
 
 
-def verify(out, images, counts):
+def verify(out, images, counts, suite):
     logs = (out/"soc.log").read_text().splitlines()
     require("UNIFIED_PUBLIC_ALL_PASS tasks=12" in logs, "missing firmware completion")
     entries = []
@@ -104,7 +104,7 @@ def verify(out, images, counts):
         require(int(bus["acks"]) == int(bus["writes"]) == int(task["checked_physical_addresses"]) == 12672, bus)
         require(int(task["host_payload"]) == counts[i] and int(task["host_control"]) == 5, task)
         require(int(task["outputs"]) == 25344 and int(task["cycles"]) > 0, task)
-        expected = images/"worst"/f"layer{i:02d}"/"expected.hex"
+        expected = images/suite/f"layer{i:02d}"/"expected.hex"
         result = out/"results"/f"task_{case:02d}_codes.hex"
         require(result.read_bytes() == expected.read_bytes(), case)
         measurements.append(dict(layer=i, words=counts[i], writes=12672,
@@ -121,6 +121,7 @@ def main():
     p = argparse.ArgumentParser()
     for name in ("mgpr", "kse", "e203", "images", "output"):
         p.add_argument(name, type=Path)
+    p.add_argument("--suite", choices=("worst", "audio"), default="worst")
     a = p.parse_args()
     mgpr, kse, e203, images, out = (p.resolve() for p in (a.mgpr, a.kse, a.e203, a.images, a.output))
     for repo, expected in ((mgpr, mgpr_commit), (kse, kse_commit), (e203, e203_commit)):
@@ -132,13 +133,13 @@ def main():
     os.environ.update(TMPDIR=str(scratch), TMP=str(scratch), TEMP=str(scratch))
     inputs = mgpr/"build/optimization/firmware/ffn_trb_threebank/input-files"
     n = firmware(inputs, out)
-    counts = prepare(images, out)
+    counts = prepare(images, out, a.suite)
     build(mgpr, kse, e203, out)
     with (out/"soc.log").open("w") as f:
         subprocess.run([out/"obj/Vcomplete_soc_tb", "+FIRST_TASK=1", "+TASKS=12",
                         "+RESULT_DIR=results", "+FIRMWARE=fw.hex", f"+BOOT_WORDS={n}"],
                        cwd=out, stdout=f, stderr=subprocess.STDOUT, check=True, timeout=1800)
-    verify(out, images, counts)
+    verify(out, images, counts, a.suite)
 
 
 if __name__ == "__main__":

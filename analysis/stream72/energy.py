@@ -124,27 +124,19 @@ def measure(folder, saif, log, entries):
                 saif_sha256=digest(saif))
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("results", type=Path)
-    parser.add_argument("soc", type=Path)
-    parser.add_argument("dest", type=Path)
-    parser.add_argument("--implementation", type=Path, default=here/"implementation.json")
-    parser.add_argument("--gate", type=Path, default=here/"gate.csv")
-    args = parser.parse_args()
-    identity = json.loads(args.implementation.read_text())
+def estimate(results, soc, identity, records):
     require(identity["clock_MHz"] * 1e6 == clock_hz, "clock mismatch")
-    require(digest(args.soc/"hierarchical.v") == identity["mapped_soc_sha256"], "wrong mapped design")
-    db = digest(args.soc/"buffered.odb")
+    require(digest(soc/"hierarchical.v") == identity["mapped_soc_sha256"], "wrong mapped design")
+    db = digest(soc/"buffered.odb")
     require(db == identity["soc_buffered_sha256"]["buffered.odb"], "wrong timing database")
-    with args.gate.open(newline="") as f:
+    with records.open(newline="") as f:
         gate = list(csv.DictReader(f))
     info = {"timing_database_sha256": db, "mapped_soc_sha256": identity["mapped_soc_sha256"],
             "write_ack": identity["write_ack"],
             "clock_Hz": clock_hz,
             "order": ["internal", "switching", "leakage", "total"], "suites": {}}
     for s in ("worst", "base", "audio"):
-        result = measure(args.results/s, args.results/(s+".saif"), args.results/(s+".log"),
+        result = measure(results/s, results/(s+".saif"), results/(s+".log"),
                          [r for r in gate if r["suite"] == s])
         require(result["cycles"] == identity["tasks"][s]["cycles"], s)
         info["suites"][s] = result
@@ -158,6 +150,18 @@ def main():
     info["fixed24"] = dict(tasks=n, cycles=cycles, watts=weighted,
                            energy_uJ=1e6*weighted*cycles/(n*clock_hz),
                            throughput=n*clock_hz/cycles)
+    return info
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("results", type=Path)
+    parser.add_argument("soc", type=Path)
+    parser.add_argument("dest", type=Path)
+    parser.add_argument("--implementation", type=Path, default=here/"implementation.json")
+    parser.add_argument("--gate", type=Path, default=here/"gate.csv")
+    args = parser.parse_args()
+    info = estimate(args.results, args.soc, json.loads(args.implementation.read_text()), args.gate)
     with args.dest.open("x", encoding="utf-8") as f:
         json.dump(info, f, indent=2, allow_nan=False)
         f.write("\n")

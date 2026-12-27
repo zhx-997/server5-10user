@@ -1,6 +1,6 @@
 # Stream72 的综合、时序分析与版图
 
-[RTL 和驱动](../../soc/stream72/README.md) · [综合与加速器版图](../../analysis/stream72/implementation.json) · [整机时序、版图与等价性检查](../../analysis/stream72/chip.json) · [36 项门级测试记录](../../analysis/stream72/gate.csv)
+[RTL 和驱动](../../soc/stream72/README.md) · [阵列对照与整机面积](../../analysis/stream72/arrays.json) · [加速器版图](../../analysis/stream72/implementation.json) · [整机时序、版图与等价性检查](../../analysis/stream72/chip.json)
 
 Stream72 采用分层物理设计。单个乘加列包含 4 个共享权重和偏置的乘加单元。完成单列布局布线后，提取其引脚位置和接口时序。加速器集成 16 个乘加列、72 块单端口 SRAM 及控制逻辑，整机通过 32 位系统总线与 E203 连接。
 
@@ -25,17 +25,33 @@ Stream72 采用分层物理设计。单个乘加列包含 4 个共享权重和�
 
 ## 2. 映射面积与统计范围
 
-`fc1_bridge` 的面积包括命令寄存器、总线选择逻辑、外设接口、DMA、解码器、乘加阵列、写回器和局部存储器。公开库提供 1024 × 32 和 128 × 32 两种存储宏，单块面积分别为 16,406.082 和 3,295.740 µm²。设计分别使用 8 块和 64 块，每块仅使用低 16 位，面积按完整宏单元计入，合计 342,176.016 µm²。
+### 2.1 整机综合网表
 
-| 乘加单元数 | 加速器标准单元（µm²） | 加上 72 块局部 SRAM（mm²） | 再加共享存储控制器（mm²） | 24 项吞吐量（任务/秒） |
-|---:|---:|---:|---:|---:|
-| 32 | 173,543.720 | 0.515720 | 0.520177 | 2,212.79 |
-| 64 | 303,453.864 | 0.645630 | 0.650088 | 3,405.09 |
-| 128 | 562,207.758 | 0.904384 | 0.908841 | 3,568.89 |
+面积、吞吐量和功耗采用同一配置的整机综合网表。[面积统计脚本](area.tcl)读取门级仿真使用的 `hierarchical.v`，展开层次，按实例路径将单元划分为四组。逐类加总后的单元数量与原始综合报告 `mapped.json` 一致。下表为 4 × 16 阵列、同周期写应答的结果。面积单位均为 µm²。
 
-以 64 路阵列为例，Yosys 和 ABC 映射的标准单元占 303,453.864 µm²，加上局部存储宏后为 645,629.880 µm²。写应答逻辑位于 `fc1_bridge` 之外，因此另行综合共享存储控制器 `kwt_shared_sram`。
+| 模块 | 标准单元 | 存储宏 | 计入新增面积的部分 |
+|:---|---:|---:|:---|
+| 加速器及接口 `u_stream` | 303,974.692 | 342,176.016 | 全部 |
+| 共享存储 `u_shared_sram` | 4,457.628 | 2,099,978.496 | 控制器的全部标准单元 |
+| 处理器 `u_e203_cpu_top` | 33,481.420 | 2,099,978.496 | 复用 |
+| 其余互连、外设和顶层逻辑 | 94,831.660 | 0 | 复用 |
+| 合计 | 436,745.400 | 4,542,133.008 | 650,608.336 µm² |
 
-共享存储控制器采用延迟一个周期应答时占 4,460.554 µm²，采用同周期应答时占 4,457.628 µm²。首页按后者的完整面积统计，包含分块译码和读数据选择逻辑。两部分合计 650,087.508 µm²，即 0.650088 mm²。复用的 512 KiB 共享存储阵列单独统计。
+加速器内有 8 块 1024 × 32 和 64 块 128 × 32 存储宏，单块面积分别为 16,406.082 和 3,295.740 µm²。每块只使用低 16 位，面积按完整宏计入。共享存储器由 128 块 1024 × 32 宏组成，容量为 512 KiB。指令和数据紧耦合存储器（ITCM、DTCM）各使用 64 块同规格宏，容量各为 256 KiB。
+
+计入共享存储控制器后，新增面积为 **0.650608 mm²**。复用部分为 **4.328270 mm²**，两者合计 4.978878 mm²。第 4.2 节的能耗估算包含这两部分。
+
+### 2.2 加速器独立综合
+
+分层布局布线时，加速器需单独综合并生成硬宏。下表给出[独立综合结果](../../analysis/stream72/implementation.json)中 `fc1_bridge` 和共享存储控制器的面积，供核对加速器版图使用。
+
+| 乘加单元数 | 加速器标准单元（µm²） | 含 72 块局部 SRAM（mm²） | 含共享存储控制器（mm²） |
+|---:|---:|---:|---:|
+| 32 | 173,543.720 | 0.515720 | 0.520177 |
+| 64 | 303,453.864 | 0.645630 | 0.650088 |
+| 128 | 562,207.758 | 0.904384 | 0.908841 |
+
+在 4 × 16 配置下，独立综合与整机综合的差额为 520.828 µm²，全部来自加速器标准单元。两次统计使用相同的局部存储宏，共享存储控制器均占 4,457.628 µm²。首页的阵列比较采用第 2.1 节的整机统计结果。
 
 加速器的版图外框为 1,480 µm × 1,480 µm，预留了信号布线、供电和时钟树空间。公开 SRAM 模型通过 LEF 描述外形和引脚，通过 Liberty 描述时序和功耗。GDS 设计规则检查覆盖已提供的工艺图形，范围不含存储阵列内部。竞赛计分面积需使用赛用库重新统计。
 
@@ -338,9 +354,121 @@ openroad -no_init -no_splash -threads 2 -exit physical/stream72/audit_pins.tcl
 python3 -B analysis/stream72/pin_coverage.py "$POWER_DIR" build/power/pin_coverage.json
 ```
 
-用 `worst` 的 12 项任务做[逐引脚检查](../../analysis/stream72/pin_coverage.json)，共 1,146,579 个引脚。696,217 个从 SAIF 直接标注，其余 450,362 个未直接标注。136 个外部输入和 35,560 个 SRAM 引脚都有直接标注。37,595 个触发器中，每一个至少有 Q 或反相输出 QN 的直接标注。
+以下结果取自 `worst` 的 12 项任务。4 × 16 同周期应答电路在两种调度方式下使用相同的网表，[逐引脚检查](../../analysis/stream72/pin_coverage.json)均覆盖 1,146,579 个引脚。
 
-举个例子，328 块存储器每块有 32 个写数据引脚，合起来应该有 10,496 个。打开结果文件，`memory_pins` 下面的 `wd_in` 就是这一项。写掩码和读数据端也各有 10,496 个。三组输入的活动传播均已收敛。
+| 阵列 | 写应答时刻 | SAIF 直接标注 | 未直接标注 | 已标注 Q 或 QN 的触发器数 |
+|:---|:---|---:|---:|---:|
+| 2 × 16 | 与写入同周期 | 488,072 | 336,570 | 27,102 |
+| 4 × 16 | 与写入同周期 | 696,217 | 450,362 | 37,595 |
+| 8 × 16 | 与写入同周期 | 1,108,080 | 677,856 | 58,584 |
+| 4 × 16 | 写入后的下一周期 | 696,274 | 450,292 | 37,595 |
+
+五组实验中，136 个外部输入和 35,560 个 SRAM 引脚均有直接标注。各网表中的每个触发器至少有一个输出端 Q 或 QN 得到直接标注。
+
+例如，328 个存储宏各有 32 个写数据引脚，合计 10,496 个，对应结果文件中的 `memory_pins.wd_in`。写掩码和读数据端也各有 10,496 个引脚。
+
+</details>
+
+### 4.2 取数顺序和写应答对能耗的影响
+
+三组实验均采用 4 × 16 阵列，在 150 MHz 下执行相同的 24 项固定任务。第一组和第三组使用同一份综合网表与时序数据库，取数顺序由固件启动参数控制。第二组和第三组的区别在于共享 SRAM 的写应答电路。
+
+| 取数方式 | 写应答时刻 | 总周期数 | 每项用时（µs） | 平均功耗（mW） | 每项能耗（µJ） |
+|:---|:---|---:|---:|---:|---:|
+| [全部装载后取数](../../analysis/stream72/gate_serial.csv) | 与写入同周期 | 1,566,710 | 435.20 | 494.16 | 215.06 |
+| [按组取数](../../analysis/stream72/registered_gate.csv) | 写入后的下一周期 | 1,433,364 | 398.16 | 497.58 | 198.11 |
+| [按组取数](../../analysis/stream72/gate.csv) | 与写入同周期 | 1,057,241 | 293.68 | 501.97 | 147.42 |
+
+固定写应答时刻，分组预取使每项任务少消耗 67.64 µJ，降幅为 31.45%。固定取数方式，写应答提前一个周期使平均功耗上升 0.88%，每项任务用时缩短 104.48 µs，能耗降低 25.59%。两项降幅分别以第一组、第二组为基准。
+
+### 4.3 阵列规模与效率指标
+
+按[赛题的性能测试方法](../../docs/requirements.md)，本节选用 12 项语音任务，每层参数各用一次。每项单独计算误差，最大 NRMSE 为 0.121680%。三种阵列使用相同的驱动程序、分组预取和同周期写应答。表中吞吐量与能耗都按这 12 项任务计算。
+
+| 阵列及逐项记录 | 总周期数 | 吞吐量（项/秒） | 平均功耗（mW） | 每项能耗（µJ） | 新增面积（mm²） |
+|:---|---:|---:|---:|---:|---:|
+| [2 × 16](../../analysis/stream72/gate_r2.csv) | 817,490 | 2,201.86 | 480.02 | 218.00 | 0.520623 |
+| [4 × 16](../../analysis/stream72/gate.csv) | 532,492 | 3,380.33 | 501.83 | 148.46 | 0.650608 |
+| [8 × 16](../../analysis/stream72/gate_r8.csv) | 508,138 | 3,542.34 | 531.29 | 149.98 | 0.909787 |
+
+三种阵列均使用 328 块相同规格的存储宏。以 4 × 16 为例，存储宏的合计功耗为 423.75 mW，占整机平均功耗的 84.44%。从 2 行扩展至 4 行，平均功耗上升 4.55%，每项用时缩短 34.86%，能耗降低 31.90%。从 4 行扩展至 8 行，吞吐量提高 4.79%，平均功耗提高 5.87%，每项能耗上升 1.03%。
+
+下表按吞吐量、单任务能耗和新增面积的 8、8、4 分权重计算。三项基准依次取自 8 × 16 的最高吞吐量、4 × 16 的最低能耗和 2 × 16 的最小面积。[复算脚本](../../analysis/stream72/compare_arrays.py)使用未舍入的原始指标计算各项分值，再分别保留两位小数并相加。
+
+| 阵列 | 吞吐量（8 分） | 单任务能耗（8 分） | 新增面积（4 分） | 合计（20 分） |
+|:---|---:|---:|---:|---:|
+| 2 × 16 | 4.97 | 5.45 | 4.00 | 14.42 |
+| **4 × 16** | **7.63** | **8.00** | **3.20** | **18.83** |
+| 8 × 16 | 8.00 | 7.92 | 2.29 | 18.21 |
+
+与 8 × 16 相比，4 × 16 的吞吐量得分低 0.37 分，能耗和面积两项得分分别高 0.08 分、0.91 分，合计高 0.62 分。因此选用 4 × 16 进行整机物理设计。上述相对评分用于比较公开工艺下的三种配置，正式成绩由赛用工艺、统一抽样和同组全部合格设计决定。
+
+<details>
+<summary>逐项核对三种阵列、两种取数顺序和两种写应答</summary>
+
+本实验依赖第 4.1 节的 4 × 16 功耗记录和逐引脚检查结果。按[硬件说明](../../soc/stream72/README.md)编译 `r2`、`r8` 和 `registered`，沿用第 3 节的 Bash 环境。各阵列与应答电路分别综合，仿真前核对各版本的驱动二进制文件是否一致。
+
+```bash
+fixed=v4.3/vec/streams
+validation=build/validation600
+audio=$validation/tasks
+for rig in r2 r8 registered; do
+  cmp build/r4/stream.bin "build/$rig/stream.bin"
+done
+for item in 2-commit 8-commit 4-registered; do
+  rows=${item%-*}
+  ack=${item#*-}
+  rig="build/r$rows"
+  if [[ $ack == registered ]]; then rig=build/registered; fi
+  out="$project/build/study/$item"
+  export RUN="$out/soc" TOP=kwt_e203_soc_top REPAIR=1
+  python3 -B physical/stream72/map.py "$e203" "$PDK" "$RUN" --target soc --rows "$rows" --write-ack "$ack"
+  (cd "$RUN" && yosys -ql tie.log -c "$project/physical/stream72/ties.tcl")
+  openroad -no_init -no_splash -threads 3 -exit physical/stream72/sta.tcl | tee "$RUN/sta.log"
+  test -f "$RUN/coverage.rpt"
+  test ! -s "$RUN/coverage.rpt"
+  test -f "$RUN/limits.rpt"
+  test ! -s "$RUN/limits.rpt"
+  "$rig/sim" +VEC="$audio" +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 > "$out/rtl.log"
+  bash physical/stream72/gate_activity.sh "$RUN" "$PDK" build/r4/fw.hex "$fixed" "$out/power" "$audio" "$ack" "$rows"
+  python3 -B analysis/stream72/check_gate.py "$out/power/worst.log" "$out/power/base.log" \
+    --rows "$rows" --write-ack "$ack" --speech "$out/rtl.log" "$out/power/audio.log" --record "$out/power/gate.csv"
+done
+```
+
+取数顺序由运行时参数控制。复用 4 × 16 门级仿真程序，将 `MODE` 设为 2。汇总前逐一检查五组实验的输入、计时区间和活动标注。
+
+```bash
+serial="$project/build/study/load_then_read"
+export SOC_DB="$project/build/soc/buffered.odb"
+bash physical/stream72/capture.sh build/power/obj/Vstream_tb build/r4/fw.hex \
+  "$fixed" "$audio" "$serial/power" commit 4 2
+build/r4/sim +VEC="$audio" +FW=build/r4/fw.hex +MODE=2 +PERIOD=5 +FIRST=0 +LAYERS=12 > "$serial/rtl.log"
+python3 -B analysis/stream72/check_gate.py "$serial/power/worst.log" "$serial/power/base.log" \
+  --mode 2 --speech "$serial/rtl.log" "$serial/power/audio.log" --record "$serial/power/gate.csv"
+for item in 2-commit 8-commit 4-registered load_then_read; do
+  out="$project/build/study/$item"
+  export SOC_DB="$out/soc/buffered.odb"
+  if [[ $item == load_then_read ]]; then export SOC_DB="$project/build/soc/buffered.odb"; fi
+  export POWER_DIR="$out/power/pins" ACTIVITY="$out/power/worst.saif"
+  openroad -no_init -no_splash -threads 2 -exit physical/stream72/audit_pins.tcl
+  python3 -B analysis/stream72/pin_coverage.py "$POWER_DIR" "$out/power/pin_coverage.json"
+done
+for item in 2-commit 4-commit 8-commit 4-registered; do
+  export RUN="$project/build/study/$item/soc"
+  if [[ $item == 4-commit ]]; then export RUN="$project/build/soc"; fi
+  export AREA_DIR="$project/build/study/$item/area"
+  mkdir -p "$AREA_DIR"
+  yosys -ql "$AREA_DIR/area.log" -c physical/stream72/area.tcl
+done
+python3 -B analysis/stream72/compare_arrays.py collect \
+  --soc build/study/2-commit/soc build/soc build/study/8-commit/soc \
+  --activity build/study/2-commit/power build/power build/study/8-commit/power \
+  --areas build/study/2-commit/area build/study/4-commit/area build/study/8-commit/area build/study/4-registered/area \
+  --builds build/r2 build/r4 build/r8 --sequential "$serial/power" \
+  --registered build/study/4-registered/soc build/study/4-registered/power \
+  --vectors "$fixed" "$validation" --implementation build/implementation.json --dest build/arrays.json
+```
 
 </details>
 
