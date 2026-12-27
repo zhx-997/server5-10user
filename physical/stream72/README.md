@@ -1,6 +1,6 @@
 # Stream72 的综合、时序分析与版图
 
-[RTL 和驱动](../../soc/stream72/README.md) · [网表与版图校验值](../../analysis/stream72/implementation.json) · [36 项门级测试记录](../../analysis/stream72/gate.csv)
+[RTL 和驱动](../../soc/stream72/README.md) · [综合与加速器版图](../../analysis/stream72/implementation.json) · [整机时序、版图与等价性检查](../../analysis/stream72/chip.json) · [36 项门级测试记录](../../analysis/stream72/gate.csv)
 
 打开版图会看到 16 个相同的乘加列。每一列里有四个乘加单元，共用一个权重和一个偏置。版图也是按这个顺序做的。先把一列布好线，提取它的引脚位置和时序，再把 16 列、72 块单端口 SRAM 和控制逻辑放到一起，接上 32 位系统总线。
 
@@ -11,10 +11,15 @@
 | 对象 | 数据来源 | 建立余量 ns | 保持余量 ns |
 |---|---|---:|---:|
 | E203、外设、互连、加速器、TCM 和共享 SRAM | 层次网表，绑定常量和自动修复后，布局前 | +0.798737 | +0.003130 |
-| 单个四路乘加列 | 时钟树、详细布线和寄生参数提取后 | +3.980110 | +0.027660 |
-| 加速器及总线桥 | 16 个乘加列与 72 个 SRAM 的层次版图，提取寄生参数后 | +3.199100 | +0.028327 |
+| 单个四路乘加列 | 时钟树、详细布线和寄生参数提取后 | +3.980073 | +0.027660 |
+| 加速器及总线桥 | 16 个乘加列与 72 个 SRAM 的层次版图，提取寄生参数后 | +3.199066 | +0.028327 |
+| **E203 整机** | **实际时钟树和详细布线，提取寄生参数后** | **+0.226002** | **+0.027204** |
 
-表中三项使用 Nangate45 典型角。建立和保持的总负余量均为零，扇出、负载电容和转换时间检查均无违例。第一行按库里的线负载模型估计互连延迟，后两行用 OpenRCX 从布线结果提取寄生参数。第一行的保持余量只有约 3 ps，整机布线后还要用实际时钟树和互连重新检查。
+表中四项使用 Nangate45 典型角。第一行按库里的线负载模型估计互连延迟。其余三行用 OpenRCX 提取寄生参数，再用[原始时钟约束重新分析](replay.tcl)。四项的建立和保持总负余量均为零，扇出、负载电容和转换时间检查也都通过。
+
+整机的建立时间余量是怎么算出来的？打开 `build/chip/replay/setup.rpt`，找到终点为 `itcm_cmd_ready` 的那条路径。起点是 E203 取指单元中保存 `ifu_o_ir[9]` 的触发器。时钟周期 6.6667 ns，扣掉 0.3000 ns 的时钟不确定度，再给输出端留出 1.0000 ns，数据最晚要在 5.3667 ns 到达。实际到达时间为 5.1407 ns，前后相差约 0.2260 ns。
+
+保持时间要看另一条路径。PWM 定时器 3 把高阈值寄存器的 `s_timer3_apb_th_hi[2]` 送到计数器的 `r_end[2]`。这次要求数据至少保持到 1.6327 ns，新的数据在 1.6599 ns 到达，晚了约 27.20 ps。两条最紧的路径都在加速器外面。
 
 [整机约束](soc.sdc)给主时钟留出 6.666666667 ns 的周期，建立和保持不确定度分别取 0.300 ns 和 0.100 ns。常开时钟为 32.768 kHz，JTAG 时钟按 10 MHz 约束。这三个时钟域互相独立。调试模式选择脚和仿真一样固定为高电平，以便 GPIOA[30:31] 传递数据。
 
@@ -38,7 +43,7 @@
 
 先按[硬件说明的第四、五节](../../soc/stream72/README.md)准备固件、两套固定向量、12 项语音任务和 `build/hbird`。回到仓库根目录，把 `ORFS_ROOT` 指向带有 `env.sh` 的 OpenROAD-flow-scripts（ORFS）安装目录。以下命令在同一个 Bash 会话中执行，路径里避开空格。
 
-本次使用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、ORFS、KLayout Python、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。版图和功耗复核脚本用 Python 3.11 或更高版本。
+本次使用 Linux、Yosys 0.68+post（a5af9d690）、OpenROAD 26Q4-3723-ge545fa7c8a、ORFS、KLayout Python 0.30.14、Verilator 5.048、Icarus Verilog 12.0 与 RISC-V 裸机 GCC 14.2。版图和功耗复核脚本用 Python 3.11 或更高版本。
 
 ### 综合三种阵列，检查整机时序
 
@@ -174,7 +179,17 @@ python3 -B physical/stream72/map.py "$e203" "$PDK" build/outer --target chip
 NUM_CORES=3 DETAIL_CORES=2 bash physical/stream72/route.sh build/chip chip build/accelerator build/outer/mapped.v
 ```
 
-上面的命令从布局到全局布线用 3 个线程，从详细布线起改用 2 个。详细布线结束时，顶层走线总长 14,244,017 µm，过孔 1,142,501 个，布线器的设计规则和天线检查都是 0 处违例。用最终数据库逐个核对图中的宏单元，和脚本给定坐标相比，整机顶层最大偏移为 0.16 µm，加速器内部为 0.24 µm。
+上面的命令从布局到全局布线用 3 个线程，从详细布线起改用 2 个。脚本在这里做了两遍详细布线。为什么还要再布一次？
+
+全局布线给出大致经过哪些区域，详细布线才把线落到具体的金属层和轨道上，过孔的位置也随之确定。拿第一遍详细布线的结果[提取电阻和电容](reference_rc.tcl)，会看到建立时间还有 202.40 ps 余量，保持时间却有 7 个端点不满足要求。最紧的一条从触发器的 Q 端到 PWM 外设的时钟门使能端，数据早到了 13.68 ps。
+
+还有 3 个驱动端的负载电容超限。比如 `place67326/Z` 要驱动 62.11 fF，比库中给出的 60.65 fF 多了 1.46 fF。为什么不只改这三处？把一个单元换大以后，旁边的单元有时得挪位置，别的线也可能跟着绕远。原来负载刚好压在上限附近的引脚，重新布线后也可能超限。
+
+第二遍从同一份全局布线数据库开始，读入刚才提取的寄生参数。[修复脚本](extracted_repair.tcl)逐个看了 151,363 个驱动端，其中 701 个的负载达到各自上限的 75%。对其中 661 个换用同一逻辑功能、驱动能力更强的单元，另 40 个在源端附近加缓冲器。75% 是本次选择的修复起点，最后验收仍逐项使用库里的电容上限。
+
+保持时间也留了一点余量。这次把修复目标定为 30 ps，第一遍有 48 个端点低于这个数，工具插入了 62 个延时缓冲器。重新放置受影响的单元，更新相应的布线路径，再做详细布线。两次的时钟约束相同。
+
+第二遍顶层走线总长 14,245,281 µm，过孔 1,143,283 个，布线器的设计规则和天线检查都是 0 处违例。把图中的宏单元和布局脚本给定的坐标逐个对照，整机顶层最大偏移为 0.16 µm，加速器内部为 0.24 µm。
 
 ### 综合时有 15 个时钟门，布线后怎么有 278 个
 
@@ -191,7 +206,7 @@ ORFS 调用 Kepler 做逻辑等价性检查时，日志里有 `skipping output i
 <details>
 <summary>重新比较三组网表</summary>
 
-三次比较各用自己的综合网表 `1_synth_lec.v` 和布线网表 `6_final_lec.v`。本次导出的每一份 `6_final_lec.v` 都与相应的 `6_final.v` 逐字节相同。脚本读入 Nangate45 的逻辑函数，把两边对应的输出逐位比较，再让 SAT 求解器寻找能使任意一位不同的输入。三次均没有找到这样的输入。寄存器的建立和保持时间、复位端的恢复和移除时间由时序分析另查。
+三次比较各用自己的综合网表 `1_synth_lec.v` 和布线网表 `6_final.v`。脚本读入 Nangate45 的逻辑函数，把两边对应的输出逐位比较，再让 SAT 求解器寻找能使任意一位不同的输入。[整机流程](chip_finish.sh)用这一步替换 ORFS 内置的 Kepler 检查，证明通过以后才合并 GDS。寄存器的建立和保持时间、复位端的恢复和移除时间由时序分析另查。
 
 ```bash
 for item in column:fc1_column accelerator:fc1_bridge chip:kwt_e203_soc_top; do
@@ -219,7 +234,7 @@ done
 |---|---:|---:|---:|
 | 单个乘加列 | 58,861 | 0 | 0 |
 | 加速器及总线桥 | 338,445 | 0 | 0 |
-| 整机 | 1,404,473 | 0 | 0 |
+| 整机 | 1,405,325 | 0 | 0 |
 
 同一个单元被调用多次，表中只统计一次它内部的图形。下面检查 GDS 中第 1 到 29 层、数据类型为 0 的图形，以及各层的实例变换。
 
@@ -230,6 +245,45 @@ for item in column:fc1_column accelerator:fc1_bridge chip:kwt_e203_soc_top; do
   python3 -B physical/stream72/grid.py "$final/6_final.gds" --report "build/$part/grid.json"
 done
 ```
+
+### 过孔间距还要在合并后的 GDS 上查一次
+
+左侧的外设引脚在第五层金属上。加速器内部的走线要从第四层接上来，外面的总线也可能在附近换层。把加速器和总线拆开检查，两边各自的过孔间距都可以合格。两张版图叠在一起，一边的过孔和另一边的过孔才第一次出现在同一张图里。
+
+拿 `via4` 举例，单个过孔宽 140 nm，相邻过孔边到边的间距至少要有 160 nm。如果两个过孔的中心相差一个 280 nm 的布线间距，中间实际只剩 280 − 140 = 140 nm，还差 20 nm。为此，在加速器左边界保留一条第四层金属的禁布区，外侧留出 0.35 µm，内侧一直连到原有的禁布区。第五层引脚仍可接入。
+
+时钟门也要查原始图形。用库里的 GDS 单独检查接触孔四周的包围量，`CLKGATE_X1` 的多晶硅和 `CLKGATE_X2` 的有源区各有一处小于 5 nm。`CLKGATE_X4`、`CLKGATE_X8` 均通过。这里保留原来的时钟和使能接线，把前两种实例换成同一库里的 `CLKGATE_X4`，再重新布线、提取寄生参数和核对时序。最终网表和 GDS 里都是 43 个 `CLKGATE_X4` 和 235 个 `CLKGATE_X8`。
+
+整机合并后，KLayout 按 FreePDK45 的 129 类规则检查，默认报告有 244 处标记，全部属于 `WELL.4`。把同一份 GDS 的阱区展开后，间距、宽度、缺口和重叠检查都得到 0。接下来保留层次和完整的阱区多边形，再检查相同的 129 类规则，结果为 **0 处标记**。三次计算的阱区面积相同。[整机记录](../../analysis/stream72/chip.json)保留了两份规则报告的分类计数和三次阱区检查的原始读数。
+
+<details>
+<summary>核对合并版图、三层时序和网表校验值</summary>
+
+[边界检查](boundary.py)把加速器的过孔平移到整机坐标系下，分别检查加速器内部、外围、两者之间及合并后的间距。脚本还把实际使用的时钟门逐层与原始单元库对照。下面的命令沿用前面的目录。先执行上面的三组网表比较和网格检查。
+
+```bash
+export COLUMN_DIR="$project/build/column/results/nangate45/fc1_column/base"
+export BRIDGE_DIR="$project/build/accelerator/results/nangate45/fc1_bridge/base"
+for item in column:fc1_column accelerator:fc1_bridge; do
+  part=${item%:*}
+  export TOP=${item#*:}
+  export FINAL_DIR="$project/build/$part/results/nangate45/$TOP/base"
+  export REVIEW_DIR="$project/build/$part/replay"
+  openroad -no_init -no_splash -threads 2 -exit physical/stream72/replay.tcl | tee "build/$part/replay.log"
+done
+chip=build/chip
+gds="$chip/results/nangate45/kwt_e203_soc_top/base/6_final.gds"
+python3 -B physical/stream72/boundary.py "$PDK/gds/NangateOpenCellLibrary.gds" "$gds" --report "$chip/boundary.json"
+python3 -B physical/stream72/wells.py "$gds" --report "$chip/wells.json"
+python3 -B physical/stream72/check_layout.py "$ORFS_ROOT/flow" "$gds" "$chip/intact.lyrdb"
+python3 -B analysis/stream72/chip.py --outer build/outer --column build/column --bridge build/accelerator \
+  --implementation build/implementation.json --cts "$chip" --grt "$chip" --chip "$chip" \
+  --replay build/column/replay.log build/accelerator/replay.log "$chip/replay.log" \
+  --proof build/proof/column build/proof/accelerator "$chip/proof" \
+  --intact "$chip/intact.lyrdb" --wells "$chip/wells.json" --dest build/chip.json
+```
+
+</details>
 
 ## 四、每项任务消耗多少能量
 
@@ -244,6 +298,8 @@ done
 
 上表按 150 MHz、Nangate45 典型角和综合阶段的线负载模型估算。[原始统计](../../analysis/stream72/power.json)里保留了 350,456 个单元的汇总结果、工具报告的数值及两者的差值。两套固定任务合计，328 个存储宏占 423.75 mW，约为整机的 84.42%。其中共享 SRAM 约占 239.26 mW。因此，换用不同工艺或存储宏时，需要把对应的模型也一起换掉再算。
 
+整理报告时还会碰到另一份功耗数据。OpenROAD 做整机电源网络检查时没有读入这三组 SAIF，按默认活动率传播了 50 次仍未收敛，日志给出了 `STA-2402`。因此这里从那份报告只取 VDD 和 VSS 的连通性。上表和首页采用的是本节按实际任务采集的开关活动。
+
 ### 如何取得这张表里的数据
 
 读功耗报告时，先看活动文件记录了哪段时间。[整机测试台](../../soc/stream72/tb/stream_tb.sv)从 GPIO 发出任务信息开始计时，直到共享 SRAM 应答最后一个结果字的那个周期结束。两项之间暂停记录，这样就能把固件启动、任务前清零和事后检查排除在外。每项的参数传输、CPU 调度、总线等待和写回都计入其中。
@@ -253,8 +309,11 @@ done
 ```bash
 bash physical/stream72/gate_activity.sh build/soc "$PDK" build/r4/fw.hex \
   v4.3/vec/streams build/power build/validation600/tasks
+python3 -B analysis/stream72/check_gate.py build/power/worst.log build/power/base.log \
+  --speech build/audio-rtl.log build/power/audio.log --record build/power/gate.csv
+cmp build/gate.csv build/power/gate.csv
 python3 -B analysis/stream72/energy.py build/power build/soc build/power.json \
-  --implementation build/implementation.json --gate build/gate.csv
+  --implementation build/implementation.json --gate build/power/gate.csv
 ```
 
 `total.rpt` 给出整机和各类单元的功耗，`memories.rpt` 逐块列出 328 个存储宏。计算每项平均能耗时，把这套输入的平均功耗乘以总运行时间，再除以 12。两套固定输入的执行时间不同，合并计算时用各自的时长加权。
@@ -269,9 +328,9 @@ python3 -B analysis/stream72/energy.py build/power build/soc build/power.json \
 ```bash
 export SOC_DB="$PWD/build/soc/buffered.odb"
 export ACTIVITY="$PWD/build/power/worst.saif"
-export POWER_DIR="$PWD/build/pin_audit"
+export POWER_DIR="$PWD/build/power/pins"
 openroad -no_init -no_splash -threads 2 -exit physical/stream72/audit_pins.tcl
-python3 -B analysis/stream72/pin_coverage.py build/pin_audit build/pin_coverage.json
+python3 -B analysis/stream72/pin_coverage.py "$POWER_DIR" build/power/pin_coverage.json
 ```
 
 用 `worst` 的 12 项任务做[逐引脚检查](../../analysis/stream72/pin_coverage.json)，共 1,146,579 个引脚。696,217 个从 SAIF 直接标注，其余 450,362 个未直接标注。136 个外部输入和 35,560 个 SRAM 引脚都有直接标注。37,595 个触发器中，每一个至少有 Q 或反相输出 QN 的直接标注。

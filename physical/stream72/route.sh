@@ -24,10 +24,26 @@ export FLOW_HOME="$PWD"
 set -u
 openroad -version
 yosys -V
-for step in synth floorplan place cts grt route finish drc; do
+for step in synth floorplan place cts grt route; do
   if [[ $step == route && -n ${DETAIL_CORES:-} ]]; then
     export NUM_CORES="$DETAIL_CORES"
   fi
   make "$step"
 done
-make generate_abstract
+if [[ $2 == chip ]]; then
+  export PDK="$FLOW_HOME/platforms/nangate45"
+  export FINAL_DIR="$WORK_HOME/results/nangate45/kwt_e203_soc_top/base"
+  export REFERENCE_DIR="$WORK_HOME/reference"
+  mkdir -p "$REFERENCE_DIR"
+  (cd "$REFERENCE_DIR" && openroad -no_init -no_splash -threads "$NUM_CORES" \
+    -exit "$FC1_ROOT/physical/stream72/reference_rc.tcl" | tee reference.log)
+  export FC1_PASS_SPEF="$REFERENCE_DIR/measured.spef"
+  test -s "$FC1_PASS_SPEF"
+  make do-route PRE_DETAIL_ROUTE_TCL="$FC1_ROOT/physical/stream72/extracted_repair.tcl"
+  bash "$FC1_ROOT/physical/stream72/chip_finish.sh"
+  make drc -o "$FINAL_DIR/6_final.gds"
+else
+  make finish
+  make drc
+  make generate_abstract
+fi
