@@ -91,6 +91,14 @@ E203 的存储译码器在该接口上只允许一笔未完成请求。若写应
 
 每个列模块上方的两块 SRAM 存储权重，下方的两块存储结果。16 个列模块共用 64 块 SRAM，另有 8 块用于存储输入矩阵。Stream72 的名称取自这 72 块单端口 SRAM。
 
+### 3.3 整机布线
+
+<p align="center">
+  <a href="docs/stream72/routing.png"><img src="docs/stream72/routing.png" width="560" alt="KLayout 中的 E203 整机布线，右侧为按四行四列排列的 16 个乘加列"></a>
+</p>
+
+**图 4　KLayout 整机布线视图。** 从最终 GDS 导出，保留 FreePDK45 图层配色。图中显示第二、第三和第五层金属，分别为品红色、青色和浅蓝色。右侧 16 个布线密集区与图 3 的乘加列一一对应。[原尺寸视图](docs/stream72/routing.png) · [加速器接口局部放大](docs/stream72/interconnect.png)
+
 ## 4. 整机验证与实现结果
 
 ### 4.1 定点精度与 RTL 验证
