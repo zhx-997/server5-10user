@@ -10,12 +10,14 @@ args.add_argument("base", type=Path)
 args.add_argument("--speech", type=Path, nargs=2, metavar=("RTL", "GATE"))
 args.add_argument("--record", type=Path)
 args.add_argument("--write-ack", choices=("registered", "commit"), default="commit")
+args.add_argument("--rows", choices=("2", "4", "8"), default="4")
+args.add_argument("--mode", choices=("2", "3"), default="3")
 a = args.parse_args()
 table, design = {"registered": ("cycles.csv", "stream72"),
                  "commit": ("commit.csv", "stream72_commit")}[a.write_ack]
 with (here / table).open(encoding="utf-8", newline="") as f:
     rtl = [r for r in csv.DictReader(f) if r["design"] == design
-           and r["mode"] == "3" and r["rows"] == "4" and r["period"] == "5"]
+           and r["mode"] == a.mode and r["rows"] == a.rows and r["period"] == "5"]
 require(len(rtl) == 24, "RTL workload count")
 workloads = [("worst", a.worst), ("base", a.base)]
 if a.speech:
@@ -26,9 +28,11 @@ if a.speech:
     for i, line in enumerate(raw[:12]):
         row = dict(item.split("=") for item in line.split()[1:])
         require(int(row["layer"]) == i and int(row["writes"]) == 12672 and
-                row["reads"] == row["words"] and row["mode"] == "3" and row["rows"] == "4"
+                row["reads"] == row["words"] and row["mode"] == a.mode and row["rows"] == a.rows
                 and row["period"] == "5" and row["acks"] == "33", line)
-        require(0 < int(row["first_read"]) < int(row["load_end"]) < int(row["cycles"]), line)
+        first, last = int(row["first_read"]), int(row["load_end"])
+        before, after = (first, last) if a.mode == "3" else (last, first)
+        require(0 < int(row["dispatch"]) < before < after < int(row["cycles"]), line)
         rtl.append(dict(suite="audio", **row))
     summary = dict(item.split("=") for item in raw[-1].split()[1:])
     for k, field in (("words", "words"), ("cycles", "cycles"), ("load", "load_end")):

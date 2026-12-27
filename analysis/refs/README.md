@@ -10,7 +10,7 @@ MGPR 按列组连续存放权重和偏置。Stream72 采用相同的分组原则
 
 MGPR 的[整机仲裁器](https://github.com/gugugugg/kwt-e203-ffn/blob/3980a38a1234db54f3e9405fe5410693a52cde05/build/optimization/complete_soc/ffn_ag_mgpr/kwt_sysbus_masters.sv)最多能记录 3,168 个输入字。按 MGPR 的格式重新编码后，`worst` 的输入矩阵占 2,203 至 2,547 个字，`base` 占 3,255 至 3,465 个字，超过仲裁器上限。
 
-独立加速器测试覆盖两套输入的全部 24 项任务。[测试台](mgpr_tb.sv)将实际完成量送至 12 位进度端口，并通过 `fits_arbiter` 记录每项任务是否满足仲裁器限制。保留原仲裁器和驱动的 E203 整机测试仅覆盖 `worst` 的 12 项任务。
+独立加速器测试覆盖两套固定输入的全部 24 项任务。[测试台](mgpr_tb.sv)将实际完成量送至 12 位进度端口，并通过 `fits_arbiter` 记录每项任务是否满足仲裁器限制。在这两套固定输入中，只有 `worst` 的 12 项任务能使用原仲裁器和驱动完成 E203 整机测试。
 
 MGPR 的共享存储器可在接收写命令的上升沿给出应答。存储器完成写入和写回端收到应答是两个不同的观测点。以第 0 层为例，[整机记录](mgpr_soc.csv)中的 `last_commit` 为第 44,490 个周期，`last_ack` 为第 44,491 个周期，两者相差一个周期。
 
@@ -32,23 +32,43 @@ Stream72 为各路码流分配固定地址区间，当前包的有效长度不�
 
 ### 3.1 E203 整机验证
 
-**MGPR** 采用[原工程的启动程序、驱动和整机测试台](mgpr_soc.py)。处理器、256 KiB 指令存储器、256 KiB 数据存储器及启动 ROM 使用蜂鸟 E203 的公开仿真实现。共享和局部 SRAM 采用 KSE 提供的同规格单端口行为模型。仿真开始时逐字核对 116 个 64 位固件字，随后由处理器执行程序。12 项任务合计装载 124,408 个字，收到 152,064 个结果写应答，共耗时 **537,924 个周期**。所有读回结果均与 MGPR 定点模型一致。
+**MGPR** 采用[原工程的启动程序、驱动和整机测试台](mgpr_soc.py)。处理器、256 KiB 指令存储器、256 KiB 数据存储器及启动 ROM 使用蜂鸟 E203 的公开仿真实现。共享和局部 SRAM 采用 KSE 提供的同规格单端口行为模型。仿真开始时逐字核对 116 个 64 位固件字，随后由处理器执行程序。`worst` 的 12 项任务合计装载 124,408 个字，收到 152,064 个结果写应答，共耗时 **537,924 个周期**。所有读回结果均与 MGPR 定点模型一致。
 
 **KSE** 使用原工程的 E203 子模块、固件、参数装载器和两份整机镜像。[整机测试台](kse_system.sv)在处理器写入启动标志后开始装载。每项依次传入 1,584 个输入字和 79,008 个参数字，同时检查 DMA 是否提前读取尚未写入的地址。12 次层命令及其完成事件全部到达后，测试台核对处理器的结束标志和存储器中的 6,336 字节。两份[整机记录](kse_soc.csv)从装载器首次握手到处理器写入完成标志均为 **163,345 个周期**。
 
 MGPR 的单项任务为一次 FC1 计算，KSE 的单项任务覆盖完整的 12 层编码器。两者的工作量、装载方式和计时起点不同。首页的阵列规模比较统一使用 [Stream72 整机的 24 项固定任务](../stream72/commit.csv)。
 
-### 3.2 装载量与写应答时序
+### 3.2 固定输入的装载量与写应答时序
 
 MGPR 与 Stream72 的 `worst` 测试采用同一组原始输入。两种设计的量化和编码方式不同，因此实际传输的字数也不同。
 
 | 12 层各算一次 FC1 | 装载字数 | 结果字数 | 总周期 |
 |---|---:|---:|---:|
 | MGPR，原测试台的主机接口 | 124,408 | 152,064 | 537,924 |
-| Stream72，GPIO 送入，写入下一拍应答 | 76,085 | 152,064 | 683,723 |
-| Stream72，GPIO 送入，写入当拍应答 | 76,085 | 152,064 | 494,760 |
+| Stream72，GPIO 送入，写入后的下一周期应答 | 76,085 | 152,064 | 683,723 |
+| Stream72，GPIO 送入，与写入同周期应答 | 76,085 | 152,064 | 494,760 |
 
 MGPR 与 Stream72 还使用了不同的驱动和装载源。为单独衡量写应答时序的影响，采用表中两组 Stream72 结果作对照。在输入、发送间隔和 4 × 16 阵列不变的条件下，同周期写应答使 12 项任务合计减少 188,963 个周期。
+
+### 3.3 相同浮点输入下的定点误差与装载量
+
+本组实验选取 Stream72 门级验证使用的 12 项语音任务，每层参数各用一次。[输入生成程序](mgpr_audio.py)从指定的 KWT-1 模型提取 FC1 的浮点输入、权重、偏置和输出。先用 Stream72 的定点模型重新生成 48 个文件，逐个核对[原始校验值](../stream72/accuracy.json)，再将同一组浮点操作数交给 MGPR 的量化和编码程序。
+
+两种设计分别将定点结果还原到原数值尺度，与同一份浮点输出逐元素比较。下表的误差为 12 项任务各自计算 NRMSE 后的最大值。装载量只统计写入共享 SRAM 的输入、权重和偏置，按 32 位字计，控制字、包校验字和结果写回另计。
+
+| 设计 | 输入及参数字数 | 结果字数 | 最大单项 NRMSE | 所在层 |
+|:---|---:|---:|---:|---:|
+| [MGPR](mgpr_audio.csv) | 126,657 | 152,064 | 0.010579% | 11 |
+| [Stream72](../stream72/gate.csv) | 81,298 | 152,064 | 0.121680% | 0 |
+
+MGPR 的最大单项误差较小，Stream72 少装载 45,359 个字，降幅为 35.81%。两种设计均满足本组 12 项任务的 3% 误差要求。MGPR 的输入矩阵编码后每项占 2,209 至 2,562 个字，均在原仲裁器的计数范围内。独立加速器与 E203 整机分别写回 152,064 个结果字，均与 MGPR 定点模型一致。
+
+| 整机测试 | 装载接口 | 计时起点 | 计时终点 | 12 项总周期数 |
+|:---|:---|:---|:---|---:|
+| [MGPR](mgpr_audio_soc.csv) | 原测试台主机接口 | 发出首个装载字 | 共享 SRAM 写入最后一个结果字 | 544,958 |
+| [Stream72](../stream72/gate.csv) | GPIO | 发送任务信息 | 收到最后一个结果字的写应答 | 532,492 |
+
+MGPR 的 `cycles` 包含首尾两个周期，按最后一次结果写入与起始周期之差加一计算。`last_commit` 和 `last_ack` 记录的是相对起点的偏移。上述总周期数还包含两套驱动和装载接口各自的等待时间。第 3.2 节采用同一套 Stream72 测试台，单独比较写应答时序的影响。
 
 ## 4. 复现命令
 
@@ -77,7 +97,7 @@ bash analysis/refs/kse.sh build/refs/kse build/refs/encoder
 bash analysis/refs/kse_bus.sh build/refs/kse build/refs/bus
 ```
 
-做整机测试时，先按[硬件说明](../../soc/stream72/README.md)准备好 `build/hbird`。MGPR 还要用上一条 `mgpr.sh` 命令生成的 24 份加速器输入。脚本保留原测试台对指令存储器端口的写入，`--public-flat-rw` 让逐拍变化的装载地址和数据在仿真时可见。
+整机仿真需要按[硬件说明](../../soc/stream72/README.md)准备 `build/hbird`。MGPR 使用 `mgpr.sh` 生成的 `worst` 输入。脚本保留原测试台对指令存储器端口的写入，`--public-flat-rw` 使仿真器保留每个周期的装载地址和数据变化。
 
 ```bash
 python3 -B analysis/refs/mgpr_soc.py build/refs/mgpr build/refs/kse \
@@ -86,3 +106,22 @@ bash analysis/refs/kse_system.sh build/refs/kse build/refs/kse_soc
 ```
 
 MGPR 以 `MGPR_SOC_PASS` 结束。KSE 分别启动两次仿真，样本编号 0 和 2 各打印一次 `KSE_SOC_PASS`。每次都要核对 80,592 笔读、1,584 笔写以及相应的 82,176 笔 DMA 应答。
+
+### 4.1 语音输入与浮点参考结果
+
+按[语音样本与定点精度验证步骤](../../soc/stream72/README.md)准备 `build/commands` 和 KWT-1 的 Python 3.8 环境。在该环境下生成两种设计的输入，用前文编译的独立加速器核对 MGPR 的定点输出。
+
+```bash
+python3 -B analysis/refs/mgpr_audio.py build/refs/mgpr build/commands build/refs/speech
+build/refs/linear/obj/Vmgpr_tb +VEC="$PWD/build/refs/speech/audio"
+cmp analysis/refs/mgpr_audio.csv build/refs/speech/audio.csv
+```
+
+整机仿真使用前文的 Verilator 5.048 和 NumPy 1.23 或更新版本。保留 MGPR 原有的仲裁器、驱动和启动程序，切换至 `audio` 输入，并核对两次构建的固件。
+
+```bash
+python3 -B analysis/refs/mgpr_soc.py build/refs/mgpr build/refs/kse \
+  build/hbird build/refs/speech build/refs/mgpr_audio_soc --suite audio
+cmp build/refs/mgpr_soc/firmware.bin build/refs/mgpr_audio_soc/firmware.bin
+cmp analysis/refs/mgpr_audio_soc.csv build/refs/mgpr_audio_soc/soc.csv
+```

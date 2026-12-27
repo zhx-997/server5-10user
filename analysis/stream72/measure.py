@@ -76,30 +76,53 @@ def routed(folder, top, macros, intact=None, wells=None):
                 klayout=checks, sha256=artifacts)
 
 
-def check_gate_rows(records, write_ack):
+def check_gate_rows(records, write_ack, row_count=4, mode=3):
     table, design = {"registered": ("cycles.csv", "stream72"),
                      "commit": ("commit.csv", "stream72_commit")}[write_ack]
     with records.open(newline="") as f:
         gate = list(csv.DictReader(f))
     with (here / table).open(newline="") as f:
         rtl = [r for r in csv.DictReader(f)
-               if r["design"] == design and r["mode"] == "3" and r["rows"] == "4"]
+               if r["design"] == design and r["mode"] == str(mode) and r["rows"] == str(row_count)]
     require(len(gate) == 36 and len(rtl) == 24, "missing runs")
-    for g, r in zip(gate, rtl):
-        require(all(r[k] == v for k, v in g.items()), g)
+    for g, r in zip(gate[:24], rtl, strict=True):
+        require(g == {k: v for k, v in r.items() if k != "design"}, g)
     suites = {}
     for i, key in enumerate(("worst", "base", "audio")):
         rows = gate[i*12:i*12+12]
         for index, r in enumerate(rows):
             require(r["suite"] == key and int(r["layer"]) == index, r)
-            require((r["mode"], r["rows"], r["period"]) == ("3", "4", "5"), r)
+            require((r["mode"], r["rows"], r["period"]) == (str(mode), str(row_count), "5"), r)
             require(int(r["writes"]) == 12672 and int(r["acks"]) == 33, r)
             require(int(r["words"]) == int(r["reads"]) > 0, r)
-            require(int(r["dispatch"]) < int(r["first_read"]) < int(r["load_end"]) < int(r["cycles"]), r)
+            first, last = int(r["first_read"]), int(r["load_end"])
+            before, after = (first, last) if mode == 3 else (last, first)
+            require(0 < int(r["dispatch"]) < before < after < int(r["cycles"]), r)
         c = sum(int(r["cycles"]) for r in rows)
         words = sum(int(r["writes"]) for r in rows)
         suites[key] = dict(cycles=c, tasks=12, words=words, tasks_per_s=round(12*150e6/c, 6))
     return suites
+
+
+def soc_evidence(soc, sta, sta_log):
+    result = dict(mapped_soc_sha256=sha(soc/"hierarchical.v"))
+    require(sha(sta/"hierarchical.v") == result["mapped_soc_sha256"], "netlist changed")
+    for name in ("coverage.rpt", "limits.rpt"):
+        require((sta/name).stat().st_size == 0, name)
+    timing = {}
+    for line in sta_log.read_text().splitlines():
+        for name in ("worst slack max", "worst slack min", "tns max", "tns min"):
+            if line.startswith(name + " "):
+                timing[name] = float(line.split()[-1])
+    require(len(timing) == 4 and all(v >= 0 for v in timing.values()), timing)
+    result["soc_preplacement_ns"] = timing
+    result["soc_buffered_sha256"] = {k: sha(sta/k) for k in ("buffered.odb", "buffered.sdc", "buffered.v")}
+    platform = json.loads((soc / "mapped.json").read_text())["design"]
+    require(platform["num_cells_by_type"]["fakeram45_1024x32"] == 264, "SoC 1024")
+    require(platform["num_cells_by_type"]["fakeram45_128x32"] == 64, "SoC 128")
+    result["soc_mapping"] = dict(stdcell_um2=platform["area"], memory_macros=328,
+                                 shared_KiB=512, itcm_KiB=256, dtcm_KiB=256)
+    return result
 
 
 def collect(args):
@@ -111,23 +134,7 @@ def collect(args):
     for k, count in expected.items():
         require(macro_stat["num_cells_by_type"][k] == count, k)
     result["contest_ports"] = expected
-    result["mapped_soc_sha256"] = sha(args.soc / "hierarchical.v")
-    require(sha(args.sta / "hierarchical.v") == result["mapped_soc_sha256"], "netlist changed")
-    for name in ("coverage.rpt", "limits.rpt"):
-        require((args.sta/name).stat().st_size == 0, name)
-    timing = {}
-    for line in args.sta_log.read_text().splitlines():
-        for name in ("worst slack max", "worst slack min", "tns max", "tns min"):
-            if line.startswith(name + " "):
-                timing[name] = float(line.split()[-1])
-    require(len(timing) == 4 and all(v >= 0 for v in timing.values()), timing)
-    result["soc_preplacement_ns"] = timing
-    result["soc_buffered_sha256"] = {k: sha(args.sta/k) for k in ("buffered.odb", "buffered.sdc", "buffered.v")}
-    platform = json.loads((args.soc / "mapped.json").read_text())["design"]
-    require(platform["num_cells_by_type"]["fakeram45_1024x32"] == 264, "SoC 1024")
-    require(platform["num_cells_by_type"]["fakeram45_128x32"] == 64, "SoC 128")
-    result["soc_mapping"] = dict(stdcell_um2=platform["area"], memory_macros=328,
-                                 shared_KiB=512, itcm_KiB=256, dtcm_KiB=256)
+    result.update(soc_evidence(args.soc, args.sta, args.sta_log))
     result["firmware_binary_sha256"] = sha(args.firmware)
     controllers = {}
     for name, folder in zip(("registered", "commit"), args.shared):
