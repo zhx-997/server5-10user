@@ -20,7 +20,7 @@ proc get_clocks_in_design {name top} {
   return $result
 }
 
-foreach {version stage} {gold 1_synth_lec gate 6_final_lec} {
+foreach {version stage} {gold 1_synth_lec gate 6_final} {
   read_liberty -lib $std
   read_verilog -sv -lib -nooverwrite $root/physical/stream72/models.sv
   switch -- $top {
