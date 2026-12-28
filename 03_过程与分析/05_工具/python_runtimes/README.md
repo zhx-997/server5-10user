@@ -1,9 +1,5 @@
-# python_runtimes
+# 早期模型验证 · Python 3.8 基础解释器
 
-tf24_env 的基础 CPython3.8 解释器。不能当重复下载缓存删除；pyvenv.cfg 指向本目录。日常使用 tf24_env/Scripts/python.exe，不直接修改运行库。
+[运行环境索引](../README.md) · [TensorFlow 环境](../tf24_env/README.md)
 
-内部是第三方代码/安装数据，保留其原说明，不递归增加项目 README。
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../README.md)
+这里保存早期 Windows 模型环境使用的 CPython 3.8 解释器。相邻的 `tf24_env` 通过 `pyvenv.cfg` 引用基础解释器。重新建立模型环境时，依赖版本见 [v2 的 TensorFlow 配置](../../../v2/requirements-tf24.txt)，数据来源见[语音验证报告](../../../v2/validation_real_speech_20261102/README.md)。

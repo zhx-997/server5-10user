@@ -1,7 +1,5 @@
-# v2 / functional
+# v2 · 独立核 RTL 功能验证
 
-完整加速器 RTL 功能回归：default、fallback、activation。results.json 记录源码 SHA 与各场景计数；raw 子目录保留原运行器结果 JSON。行为 SRAM/请求激励不等于真实 E203 CPU。
+[v2 汇总](../README.md) · [原始运行索引](raw/README.md) · [v1 同项测试](../../v1/functional/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../README.md)
+[results.json](results.json) 汇总三次运行。相对 v1，默认配置增加行间重叠和三级乘法测试。这里的激活用例为一条静音输入。13 组语音的 XSim 记录另见 [v2 语音验证](../../../../v2/validation_real_speech_20261102/README.md)。

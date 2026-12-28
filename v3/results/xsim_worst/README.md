@@ -1,4 +1,6 @@
-# 最终 worst 激活回归 · Windows XSim
+# v3 · XSim 逐层选样组 worst
+
+[v3 结果目录](../README.md) · [基础组](../xsim_base/README.md) · [输入文件校验](results.json) · [逐层记录](tb_kwt_system.log)
 
 这里保存对 12 层较大误差代表输入的 `tb_kwt_system.log` 和 results.json，结果 29/29。每次完整矩阵核对全部 25,344 个 16 位输出和 40 位累加。与 v2 的周期比较只取最先完成的 12 个不同层任务，排除两次恢复复测。
 

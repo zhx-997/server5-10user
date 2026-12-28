@@ -1,4 +1,8 @@
-# E203 接口、格式与软件
+# v4.3 · E203 接口与四路码流布局
+
+[v4.3 总览](../README.md) · [v4.2 格式](../../v4.2/integration/README.md) · [四路 C 接口](kwt_v43_streams.h) · [上游存储控制器](upstream/README.md)
+
+本页给出 v4.3 独立核的描述符和槽位布局。[P7 固件](../../soc/p7/firmware/main.c)使用压缩写回。后续 [Stream72](../../soc/stream72/README.md#33-地址分配与控制寄存器)沿用输入码流组织，改为写控制寄存器并输出完整的 F11 矩阵。
 
 ## 硬件对接
 
@@ -40,7 +44,7 @@ bounded Rice 的 zigzag 差分为非负 z。若 z>>k<4，用 unary 1、结束 0�
 
 ## 软件文件及使用步骤
 
-`kwt_v43_streams.h` 提供本版 descriptor、X/W 编码和 Y 解码；`kwt_v42_profile.h` 是逐字冻结参数，名称保留便于确认未再降精度；旧头文件只为公共类型和 Rice 基础函数依赖，不代表 v4.3 接受旧格式。示例入口为 `streams_rv32_probe.c`。
+[kwt_v43_streams.h](kwt_v43_streams.h) 提供四路描述符、X/W 编码和 Y 解码。[kwt_v42_profile.h](kwt_v42_profile.h) 沿用 v4.2 的逐层参数。其余早期头文件提供公共类型和 Rice 基础函数。v4.3 的调用示例见 [streams_rv32_probe.c](streams_rv32_probe.c)。
 
 1. 由完整模型取得当前层 X，量化到原始 Q4.11；W/bias 来自同一 checkpoint 对应层。
 2. 对 X 调 `kwt_encode_streams_x`，对 W 调 `kwt_encode_streams_w`。只读 W 可预处理；动态 X 的编码成本若在 CPU 上执行，正式整机吞吐必须计入。
@@ -48,13 +52,13 @@ bounded Rice 的 zigzag 差分为非负 z。若 z>>k<4，用 unary 1、结束 0�
 4. 检查状态为 0；`kwt_decode_streams_y` 得到 99×256 的 Q4.11 int16，以 2048 缩放可和浮点参考比较。
 5. 在完整 KWT 中继续后续层运算；最终分类头才会产生 yes/no 等标签。
 
-主机 C 对照：336 个两字序软件帧和 12 个实际 RTL 输出均通过。RV32IMAC 已交叉编译并检查真实 custom3 字段；这仍不是 CPU 实机固件运行证明。
+主机 C 对照覆盖两种字序，共 336 个软件帧和 12 个 RTL 输出。RV32IMAC 交叉编译检查 `custom3` 指令字段。以下命令从仓库根目录执行，要求主机 GCC 和前缀为 `riscv-none-elf-` 的工具位于搜索路径中。
 
 ```powershell
-python -B v4.3/py/audit_driver.py --cc D:/Dev-C++/Dev-Cpp/MinGW64/bin/gcc.exe
-python -B v4.3/py/rv32_verify.py D:/xpack/xpack-riscv-none-elf-gcc-15.2.0-1-win32-x64/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-
+python -B v4.3/py/audit_driver.py --cc gcc
+python -B v4.3/py/rv32_verify.py riscv-none-elf-
 ```
 
-## 还缺什么平台信息
+## 从控制器测试到整机验证
 
-公共源码证明接口和一拍控制器行为，但其中顶层的共享 sysmem 是读零占位实现。需队伍确认正式 512 KiB RAM 的物理宏/银行与仲裁、地址译码、CPU 调度固件，以及输入编码/搬运计时口径。只有这些落地，才能将当前“加速器条件吞吐”升格为正式 E203 整机吞吐。本版也未计入 CPU、共享 RAM 和物理时钟树功耗。
+公共源码的顶层 `sysmem` 读操作返回零。v4.3 用公共 SRAM 控制器和同步存储模型测量独立核，功耗覆盖计算核及其局部 SRAM。包含地址译码、处理器调度和外部装载的系统数据见 [P7 逐层记录](../../VERIFICATION.md#5-e203-固件驱动的系统仿真)。

@@ -1,7 +1,5 @@
-# class_10：RTL 输入与独立期望
+# v2 · class_10 关键词 stop
 
-层号 0—11 对应 manifest 样本 ID：`[10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]`。
+[类别索引](../README.md) · [逐项误差](../../../validation_real_speech_20261102/predictions.json) · [XSim 记录](../../../validation_real_speech_20261102/logs/class_10_results.json)
 
-`layerNN_x/w/b.hex` 是 DUT 的实际输入；`y.hex` 是输出比较值，`acc.hex` 是完整 40 位累加比较值，二者不作为 DUT 输出驱动。`matrix_sat.hex` 是各层预期饱和计数。低索引 int16 放入 32 位字的低半字。所有导出矩阵经过原 numeric_model.py 独立核对。
-
-每层 X 3168 字、W 8192 字、b 256 字、Y 12672 字、acc 25344 个。上层 report.json 给出浮点误差；rtl_results.json 记录实际仿真。
+样本 10 的 12 层 FC1 中，最大单项 NRMSE 为 0.037816%，出现在第 6 层。文件名中的 `layerNN` 指编码器层号，目录名中的 10 指类别编号。[v3 同组输入](../../../../v3/vec/real_speech/class_10/README.md)

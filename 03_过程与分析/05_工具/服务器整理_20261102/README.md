@@ -1,13 +1,15 @@
-# 2026-11-02 服务器整理过程记录
+# 2026-11-02 · v1 与 v2 分版整理记录
 
-正式入口是工作区 v2/Makefile、v2/SERVER_GUIDE.md、v2/SERVER_RESULTS.md。本目录不是日常仿真入口。
+[过程工具索引](../README.md) · [当时的目录说明](server_docs/README.md) · [v1 工程](../../../v1/README.md) · [v2 工程](../../../v2/README.md)
 
-- install_server.py：旧工程分版迁移；历史 ZIP 逐项校验后收起散文件。
-- prepare_source_sync.py、source_sync_manifest.json、finalize_server_delivery.py：本地/服务器源文件清单及最后一次日常命令验收。
-- vnc_linux_client.py、ftp_fresh.py：访问已授权个人工作区；凭据只通过 getpass 留在进程内，不写入文件。
-- xsim_negative_evidence/：独立 XSim 58/58 异常回归证据。crosscheck_negative_xsim_fixed.py 为成功命令，旧未修正 helper 只记录调试历史。
-- run_server_jobs.py、parallel_jobs.py、gate_final_jobs.py、summarize_server.py、patch_*：早期或未执行的扩展实验；不能把计划脚本当成已通过的验证。
-- observed_progress.json：收敛范围前的阶段记录；最终状态以 SERVER_RESULTS.md 和服务器 shared/final_daily_verification.json 为准。
-- 临时 ZIP 和截图保留本地并由 Git 忽略；它们不属于运行依赖。服务器全层扩展门级未完成，不计 PASS。
+本目录记录两个独立核工程分开维护时的文件迁移、源文件核验和测试汇总。需要实际编译时，使用各版根目录的 Makefile。
 
-最终日常 make check 只包含基础功能与双角 STA；原始 RTL、既有黄金值和受保护 30 个 RTL/TB/说明文件保持原字节。GitHub 保存源码、说明、可复现脚本和导出向量；原始语音数据由 datasets/.gitignore 排除，工艺库和映射网表不公开。
+| 记录 | 所属阶段 |
+|:---|:---|
+| `install_server.py` | 按版本分离工程，核对历史包和原目录文件 |
+| `prepare_source_sync.py`、`source_sync_manifest.json` | 比较当时的源文件与校验值 |
+| `crosscheck_negative_xsim_fixed.py` | 对照 v2 的 58 项异常用例 |
+| `finalize_server_delivery.py`、`delivery_verification.json` | 日常命令及交付范围检查 |
+| `observed_progress.json` | 阶段性进展，最终状态分别见 [v1](../../../v1/SERVER_RESULTS.md) 和 [v2](../../../v2/SERVER_RESULTS.md) |
+
+当时的 `make check` 覆盖基础功能和双角静态时序。v2 的 SDF 短探针已有记录，全 12 层门级扩展未完成。第 0 层回标对应更早的 [fix1 实验](../../../vm_eda/REPORT.md)。

@@ -1,7 +1,5 @@
-# v2 / eco_dot
+# v2 · dot64 缓冲修复与结构检查
 
-新增同相缓冲的变化清单和独立结构审计。changes.json 记录端点/单元数量；structural_audit.json 核对旁路缓冲后的原单元类型/引脚连接，不是正式顺序等价证明。mapped.v 原始网表已归档，SHA 保留。
+[v2 汇总](../README.md) · [v1 对照](../../v1/eco_dot/README.md) · [结构审计程序](../../../audit_eco.py)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../README.md)
+[changes.json](changes.json) 列出 1,335 个原始单元和 526 个新增缓冲器。原设计包含 224 个复位端点，保持报告列出 457 个端点。[structural_audit.json](structural_audit.json) 检查原单元的类型和引脚连接。检查对象为 GPDK045 点积单元，SMIC40 完整核的五单元调整见 [v2_eco5](../../../smic40/README.md)。

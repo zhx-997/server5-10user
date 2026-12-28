@@ -1,6 +1,8 @@
-# TB · 如何定位错误
+# v3 · 七组基础测试与分段进位检查
 
-以下七个顶层各自打印 `ALL PASS, N/N`，任何 `$fatal`、退出码异常、缺少预期计数都算失败。服务器 `make run` 跑全部七组；Windows XSim 用同一组源文件。golden 与 DUT 分离。
+[v3 总览](../README.md) · [算术实现](../rtl/README.md) · [向量来源](../vec/README.md) · [测试结果](../results/README.md)
+
+与 [v2](../../v2/tb/README.md) 相比，新增 `tb_v3_carries`，单独检查分段累加的进位和排空。服务器 `make run` 执行七组测试，XSim 使用同一组源文件。每组需正常退出、无 `$fatal`，并输出与下表计数相符的 `ALL PASS, N/N`。
 
 | TB | 成功计数 | 查验内容 |
 |---|---:|---|

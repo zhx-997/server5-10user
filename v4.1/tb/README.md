@@ -1,4 +1,8 @@
-# 测试台与判据
+# v4.1 · Block8 编解码与格式切换测试
+
+[v4.1 总览](../README.md) · [Block8 接口](../integration/README.md) · [输入与参考值](../vec/fast/README.md) · [结果](../results/README.md)
+
+沿用 v4 的两种格式时，解码后的结果与原始 INT16 矩阵一致。Block8 由 [block8.py](../py/block8.py) 独立生成量化期望值，测试台逐字检查编码，再逐元素核对解码结果。相对浮点输出的误差另见 [accuracy.json](../results/accuracy.json)。
 
 系统 BFM 沿用 v4 的 RNG 种子 0x20261101、单响应队列、随机等待、ready/valid 连续性检查和计时起止点。每组跑 12 个首次冷任务、出错/复位恢复和两次恢复重测。吞吐只取前 12 次。FAST 分支监视已执行的全部 25,344 个 acc40，检查物理 6,752 字、解码的全部 int16、写保护、饱和数以及实际读写计数。
 

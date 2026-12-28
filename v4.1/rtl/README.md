@@ -1,4 +1,8 @@
-# 18 个可综合模块
+# v4.1 · Block8 与两种旧格式的 18 个综合模块
+
+[v4.1 总览](../README.md) · [架构](../ARCHITECTURE.md) · [描述符](../integration/README.md) · [格式切换测试](../tb/tb_kwt_modes.sv)
+
+[v4](../../v4/rtl/README.md) 的原始与无损格式经 `kwt_legacy_dma` 处理。Block8 使用独立的读端、编码器和写端。查找分层移位参数和 Rice 码流时，转到 [v4.2 RTL](../../v4.2/rtl/README.md)。
 
 顶层 [kwt_nice_core](kwt_nice_core.sv) 接收 NICE 指令、取八字描述符、检查地址、返回状态。[kwt_linear_core](kwt_linear_core.sv) 调度页切换、算术与搬运，对三种格式选择正确的保护区。[kwt_icb_master](kwt_icb_master.sv) 保持命令/返回稳定，覆盖同拍返回与阻塞。模块顺序在 [rtl.f](../rtl.f)。
 

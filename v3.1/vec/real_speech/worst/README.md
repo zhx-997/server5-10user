@@ -1,4 +1,6 @@
-# worst · 逐层较大误差
+# v3.1 · worst 预取与流水对照组
+
+[原始输入](../../../../v2/vec/real_speech/worst/README.md) · [试验 A 和 B](../../../history/README.md) · [本版核心周期](../../../results/functional.json)
 
 层 0 到 11 的源样本 ID 为 `[0, 0, 0, 0, 0, 0, 0, 287, 15, 0, 0, 88]`。每个层号都有 X、W、b 三个输入文件和 Y、acc 两个独立期望文件。matrix_sat.hex 给出十二层各自的饱和计数。各层按数值误差单独选择，所以这组向量可以由多段语音组合而成。
 

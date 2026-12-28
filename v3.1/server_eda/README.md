@@ -1,4 +1,8 @@
-# 服务器流程 · VCS、DC、PrimeTime、Verdi
+# v3.1 · 预取核心的服务器流程
+
+[v3.1 总览](../README.md) · [运行步骤](../SERVER_GUIDE.md) · [服务器记录](../SERVER_RESULTS.md) · [逐层周期](../results/functional.json)
+
+本版在 VCS 中分别验证七组基础用例和 13 组语音激活。与 v3 的同频周期比较见 [compare.py](../py/compare.py)，重新综合的时序见 [ppa.json](../results/ppa.json)。
 
 [Makefile](../Makefile) 是日常入口，本目录 Makefile 把命令转回版本根。daily.py 调用已核验 SHA 的 v2 工具启动代码，但使用 v3.1 的源、TB、网表和输出目录。复用的是工具配置及工艺文件路径。本版网表一律重新综合。
 
@@ -12,4 +16,4 @@
 | snapshot.py | 仅将通过面积及目标双角的实现装入本版 implementation/rebuilt，保持源指纹和映射文件哈希一致 |
 | wave_dump.sv、tb_core_all_gate.sv | 分别生成接口波形、运行 SDF 注释探针或较长门级测试 |
 
-操作和输出判据见[手动操作](../SERVER_GUIDE.md)。原始日志留在个人工作区。
+运行日志的名称及所属阶段见 [reports/](../reports/README.md)。

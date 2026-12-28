@@ -1,5 +1,7 @@
-# 第一轮候选 · 为什么保留失败记录
+# v3 · 首次映射的候选网表
+
+[v3 结果目录](../README.md) · [初次映射](ppa.json) · [最终映射](../ppa.json) · [修复阶段](../../history/README.md)
 
 此轮用分段累加替代 40 位反馈，数值自检通过。5 ns 的慢角建立和保持余量均非负，但仍有 9 条 SS 和 8 条 FF 电气违例，因此当时没有判为 200 MHz 达标。
 
-ppa.json 给出面积、两角数据和服务器原始记录位置；functional.json 保存当时的功能结果。两个 .snapshot 文件是该轮 dot64/mac8 的源码身份，供对照后续的 busy 专门化。编译最终版本时使用 ../../rtl.f 和 ../../rtl 下的正常 .sv。[最终报告](../../RESULTS.md)
+[functional.json](functional.json) 保存同阶段功能结果。`kwt_dot64.sv.snapshot` 和 `kwt_mac8.sv.snapshot` 保留调整 `busy` 信号前的源码。最终 v3 的输入由 [rtl.f](../../rtl.f) 列出。

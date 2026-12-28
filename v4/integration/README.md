@@ -1,4 +1,8 @@
-# E203 软件接口与无损输出布局
+# v4 · 原始 INT16 与无损差分输出接口
+
+[v4 总览](../README.md) · [v3.1 原始布局](../../v3.1/integration/README.md) · [软件解码](../py/codec.py) · [v4.1 Block8](../../v4.1/integration/README.md)
+
+原始格式将结果逐行存储，紧凑格式增加编码标签。两者都还原 25,344 个 INT16。测试时用 [codec_probe.c](codec_probe.c) 核查解码器，用 [tb_kwt_compact.sv](../tb/tb_kwt_compact.sv) 核查硬件写出的码流。
 
 指令编码、rs1 描述符地址和 32 位 NICE/ICB 引脚沿用 v3.1。[kwt_driver.h](kwt_driver.h) 构造原格式描述符。[kwt_v4_output.h](kwt_v4_output.h) 提供紧凑描述符构造和独立 C 解码器。集成宏、指令冲突、正式共享 RAM 与固件时钟需由 SoC 确认。默认 MEM_BYTES=0 会拒绝任务，TB 的 0x10000000 不是正式平台地址。[E203 包装](e203_subsys_nice_core.v)
 

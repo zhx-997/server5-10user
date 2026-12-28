@@ -1,4 +1,8 @@
-# RTL · 一次矩阵任务经过哪些硬件
+# v3 · 八列并行与分段累加 RTL
+
+[v3 总览](../README.md) · [架构](../ARCHITECTURE.md) · [E203 接口](../integration/README.md) · [进位测试](../tb/tb_v3_carries.sv)
+
+与 [v2](../../v2/rtl/README.md) 比较时，重点看 `kwt_dot64` 的段间进位和 `kwt_mac8` 的结果汇合。单端口权重存储器的双页预取属于 [v3.1](../../v3.1/rtl/README.md)。
 
 综合入口是 `kwt_nice_core`。只编译 [rtl.f](../rtl.f) 指向的本版本 10 个模块。NICE 前端与矩阵控制器分时使用同一个 ICB master；内部计算路径为 `linear_core → x_buffer/w_panel → mac8 → 8 × dot64 → 乘法与量化`。
 
@@ -17,6 +21,6 @@
 
 **读 dot64 的顺序。** `IDLE` 用 bias 写入所有累加字段，`RUN` 的有效乘积才推进和。`FOLD_FIRST`、`FOLD_LAST` 各加一次零，吸收延迟的跨段进位。`ROUND` 输出标准二进制的 out_acc 并量化，`RESPONSE` 保持结果。独立 dot 的 `EXPOSE_BUSY` 默认值为 1。两拍排空的周期代价和数值不变量详见 [架构说明](../ARCHITECTURE.md)。
 
-调试时先看 req_valid/ready，再看 ICB cmd/rsp 的 valid/ready、地址、数据及 error。只有 valid 和 ready 同时有效才算完成该通道握手。`nice_rsp_valid` 应在最后一次写应答之后出现。若总线正确、数值仍错，用算术和进位 TB 比较 out_acc，再比较 out_y。[自检平台](../tb/README.md)
+总线检查以 `valid` 和 `ready` 同时有效的周期为准。逐笔核对地址、数据和错误信号后，检查 `nice_rsp_valid` 是否在末笔写应答后出现。数值问题可通过[算术与进位测试](../tb/README.md)分别比较 `out_acc` 和 `out_y`。
 
 2026-11-03：发布通过 200 MHz 布局前 STA 的完整核心源文件，映射后的单元修复单独保存在 server_eda。

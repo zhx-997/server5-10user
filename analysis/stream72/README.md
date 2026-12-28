@@ -1,8 +1,8 @@
 # Stream72 验证记录与复算
 
-[仓库首页](../../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [赛题与计分](../../docs/requirements.md) · [开源工程对照](../refs/README.md)
+[各版验证记录](../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [赛题与计分](../../docs/requirements.md) · [开源工程对照](../refs/README.md)
 
-本目录保存 Stream72 的逐项记录、汇总结果和复核脚本。CSV 中一行对应一层 FC1 计算，JSON 按测试集、硬件配置或物理设计阶段汇总。查找一个结果时，先确定测试集，再确定阵列行数、取数方式和写应答时序。
+本目录保存 Stream72 的逐项记录、汇总结果和复核脚本。CSV 中一行对应一层 FC1 计算，JSON 按测试集、硬件配置或物理设计阶段汇总。`cycles.csv` 同时保留了 GPIO72 的对照行，需用 `design` 列区分。早期 P8 系列的四版日志见 [fc1/](../fc1/README.md)。
 
 ## 测试集与计时范围
 

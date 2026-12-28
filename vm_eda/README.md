@@ -1,36 +1,27 @@
-> 2026-11-01 整理更新：本目录原有技术说明保留。最新完成度以工作区根 README 和 fix1 报告为准；本轮只整理本地资料，不自动同步新文档到 VM/服务器。 results 中保留摘要与关键 STA，完整原始网表/SDF/日志归档到 99_归档；VM 实际运行目录不受本地整理影响。
-> [工作区首页](../README.md) · [调试导读](../02_项目导读/03_调试与E203接入.md)
+# v1 与 v2 · 虚拟机验证流程
 
-# RHEL7 虚拟机独立验证流程
+[技术文档表](../docs/README.md) · [跨工具报告](REPORT.md) · [两版原始记录](results/README.md) · [fix1 交付包](../releases/20261101_fix1/README.md)
 
-工作目录固定为 `/home/eda/kwt_vm_20261101`，用户 `eda`。所有输出仅写此目录；`/opt/eda2` 的工具、库和许可证文件只读。密码不放进脚本。
+本目录保存 v1、v2 的 RHEL 7 验证脚本与结果摘要。两版的 RTL 功能仿真覆盖完整 NICE 加速器，使用行为 SRAM。虚拟机的物理测量对象是 64 项点积单元。服务器的完整核测量另列于 [SMIC40 修复说明](smic40/README.md)和[跨工具报告](REPORT.md)。
 
-原始包保存在 `baseline/v1`、`baseline/v2`，验证工作副本在 `work/v1`、`work/v2`。原包逐文件 SHA-256 已核对。脚本位于 `flow`，结果位于 `results`，失败尝试保留在 `results/<version>/history`。
+## 工程目录与压缩包
 
-工具以实际 banner 为准：Xcelium 20.03-s001、Genus 21.10-p002_1、Tempus 21.12-s107_1。Genus 安装目录虽然叫 GENUS212，不能据此写成版本 21.2。
+| 仓库路径 | fix1 包内对应位置 | 内容 |
+|:---|:---|:---|
+| [vm_eda/](./) | `flow/` | 构建入口、工具环境与检查脚本 |
+| [v1/](../v1/README.md) 或 [v2/](../v2/README.md) | `work/v1/` 或 `work/v2/` | 对应交付阶段的源码与测试台 |
+| [results/](results/README.md) | `results/v1/` 或 `results/v2/` | 功能、结构、静态时序和 SDF 报告 |
 
-```bash
-cd /home/eda/kwt_vm_20261101
-source flow/env.sh
-python3 flow/run_regression.py v1
-python3 flow/run_regression.py v2
-python3 flow/run_timing.py v1
-python3 flow/run_timing.py v2
-python3 flow/close_timing.py v1
-python3 flow/close_timing.py v2
-python3 flow/audit_sdf.py v1
-python3 flow/audit_sdf.py v2
-```
+原虚拟机脚本检查 `KWT_VM_ROOT` 和工程布局。以下目标在原验证环境的包根目录下执行，`flow/` 指解压后的目录。仓库中的 [Makefile](Makefile) 与 [env.sh](env.sh) 直接放在本页所在目录。
 
-从头跑全部检查用 `make -C flow -j2 all`；只核对现有结果用 `make -C flow check`。脚本在再运行时归档旧结果。VM 门级仿真使用将负 timing limit 收紧为零的兼容 SDF，原始 SDF 和 Liberty STA 保留，差异由 `audit_sdf.py` 核查，详见报告。
+## 运行目标与数据来源
 
-功能仿真覆盖完整 NICE 加速器 RTL，使用已有的独立 golden 向量和行为 SRAM。虚拟机的映射时序实验使用 GPDK045 basicCells 的 slow（0.9 V / 125 °C）及 fast（1.1 V / 0 °C）库，只针对没有 SRAM 宏依赖的 `kwt_dot64`。SMIC40 与 GPDK045 的面积和频率不能直接横向对比。
+| 目标或阶段 | 脚本 | 检查内容 |
+|:---|:---|:---|
+| `make -C flow functional-v1`、`functional-v2` | [run_regression.py](run_regression.py) | 默认配置、替代布局、静音激活三组测试 |
+| 点积综合与静态时序 | [run_timing.py](run_timing.py) · [close_timing.py](close_timing.py) | Genus 映射、Tempus 双角检查与缓冲调整 |
+| 修复前后连接 | [audit_eco.py](audit_eco.py) | 旁路新增同相缓冲，比较原单元类型和引脚连接 |
+| 动态回标 | [audit_sdf.py](audit_sdf.py) · [run_gate.py](run_gate.py) | 对照原始和兼容 SDF，在两个角分别核对 32 个点积 |
+| `make -C flow check` | [summarize.py](summarize.py) | 汇总两版已有结果，分别检查约束、注释与功能标记 |
 
-在已检查的虚拟机安装目录中没有发现赛用 RAMSP128X16/RAMSP1024X16 timing 库。因此此流程没有把存储器换成无时序黑盒后声称完整核心通过。完整核心的真实 SRAM 时序修复仍由服务器原库验证。
-
-`execution_completed` 只表示命令执行完成；setup、hold/removal、transition、capacitance、覆盖情况和 SDF 注释必须分别检查。没有 false path、multicycle path、禁用 timing check 或修改 golden 期望值。
-
-最终数值、修复入口和未解决事项见同目录 `REPORT.md`。
-
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
+完整流程使用 `make -C flow v1` 或 `make -C flow v2`。记录对应 Xcelium 20.03-s001、Genus 21.10-p002_1 和 Tempus 21.12-s107_1。GPDK045 的 slow 角为 0.9 V、125 °C，fast 角为 1.1 V、0 °C。静态时序使用原 Liberty，门级仿真使用经核对的兼容 SDF。

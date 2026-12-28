@@ -1,7 +1,5 @@
-# v2 / vm_activation
+# v2 · 静音激活与三级乘法的逐层核对
 
-指定模型首个 smoke 样本的 12 层 Dense1 激活回归；当前为静音。与两样本软件统计的覆盖范围不同。
+[运行结果](results.json) · [v2 输入文件](../../../../../../v2/vec/activation_smoke/rtl/README.md) · [v1 对照](../../../../v1/functional/raw/vm_activation/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../../../README.md)
+本组使用模型静音样本的 12 层激活，系统测试共 29 项。后续从验证集选出的 13 组硬件输入另存于 [real_speech/](../../../../../../v2/vec/real_speech/README.md)。

@@ -1,10 +1,14 @@
-# KWT-1 加速器组件验证工程（kwt-eda/soc/p7/uvm）
+# P7 · ICB 组件验证与 UVM 覆盖率
+
+[P7 整机工程](../README.md) · [ICB 主接口](../rtl/kwt43_icb_master.sv) · [组件记录](../results/local_component_checks.txt) · [整机日志](../results/xcelium_soc_20261224.log)
 
 ## 范围与结论
 
-本目录只验证加速器组件级协议与数据通路，结果不能作为整机 SoC 或 E203/NICE 集成通过的依据。2026-12-24 在虚拟机使用 Xcelium 20.03-s001 与 UVM 1.2 实际运行 `kwt_icb_test`，日志记录 `accepted=200 issued=199 responses=196 returned=195 aborted=5 cmd_stalls=72 ret_stalls=646`，`UVM_ERROR : 0`、`UVM_FATAL : 0`、`UVM_WARNING : 0`，功能覆盖率为 96.88%。日志保存于 `../results/xcelium_uvm_20261224.log`。该次运行同时报告 `DPIEXP/IMPDLL`，未生成隐式 `_sv_export.so`；最小 DPI 导出探针在同一 Xcelium 下也复现该诊断。组件功能与覆盖率结果已记录，工具进程退出状态尚不能作为零退出验收依据。整机 SoC 的 RTL 仿真另见 `../results/xcelium_soc_20261224.log`，不由本 UVM 用例证明。
+[UVM 日志](../results/xcelium_uvm_20261224.log)记录 P7 的 `kwt_icb_test`。Xcelium 20.03-s001 与 UVM 1.2 在 2026 年 12 月 24 日执行了 200 笔接收事务，195 笔返回，5 笔因复位中止。日志另列 `issued=199 responses=196 cmd_stalls=72 ret_stalls=646`。UVM 的警告、错误与致命错误计数均为 0，功能覆盖率为 96.88%。
 
-主机上的 Icarus Verilog 11.0 没有 UVM 类库。已实际编译并运行的是三个 Icarus SystemVerilog 自检测试：
+同次运行报告 `DPIEXP/IMPDLL`，未生成隐式 `_sv_export.so`。[最小 DPI 探针](../results/xcelium_dpi_probe_20261224.log)复现了该诊断。因此保留组件功能与覆盖率记录，工具进程零退出验收仍未完成。P7 的两次启动和 12 层输出另由[整机测试台](../tb/tb_soc_boot.sv)检查。
+
+Icarus Verilog 11.0 执行了下列三个 SystemVerilog 自检测试，结果与 UVM 覆盖率分开记录。
 
 | 测试 | 对象 | 实际结果 |
 | --- | --- | --- |

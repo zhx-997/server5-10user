@@ -1,7 +1,5 @@
-# v1 / functional
+# v1 · 独立核 RTL 功能验证
 
-完整加速器 RTL 功能回归：default、fallback、activation。results.json 记录源码 SHA 与各场景计数；raw 子目录保留原运行器结果 JSON。行为 SRAM/请求激励不等于真实 E203 CPU。
+[v1 汇总](../README.md) · [原始运行索引](raw/README.md) · [v2 同项测试](../../v2/functional/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../README.md)
+[results.json](results.json) 按运行标签汇总算术、ICB、矩阵与模型激活检查。测试台产生指令和存储应答。点积单元的 SDF 回标另见 [slow](../gate_eco_slow/README.md) 与 [fast](../gate_eco_fast/README.md)。

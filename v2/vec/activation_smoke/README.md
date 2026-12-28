@@ -1,9 +1,7 @@
-# 原模型 smoke 捕获
+# v2 · 模型激活与静音样例
 
-`report.json` 统计静音和 440 Hz 合成音调两样本的逐层误差/饱和；`layerXX_first.npz` 保存第一个样本各层的 float X/reference、整数 Y、完整 acc；`rtl/` 是这个首样本的 12 层 HEX。
+[v2 向量](../README.md) · [两条输入的记录](report.json) · [静音的 RTL 文件](rtl/README.md)
 
-已确认重放原层对象所得 logits 与原模型调用逐位相同。最大逐层汇总 NRMSE 约 0.0522%，仅针对这两个样本；不是真实语音验证集精度，不是分类准确率。所有层输出不能直接串接成完整识别。
+本目录沿用 [v1 的两条检查样本](../../../v1/vec/activation_smoke/README.md)。静音和 440 Hz 合成音调的最大逐层汇总 NRMSE 约为 0.0522%。每层的 `layerNN_first.npz` 保留静音输入对应的浮点激活、浮点参考、整数输出和完整累加值。
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../README.md)
+语音验证使用另一套输入。600 条输入的数值检查见[语音报告](../../validation_real_speech_20261102/README.md)，其中选出的 13 组硬件数据见 [real_speech/](../real_speech/README.md)。

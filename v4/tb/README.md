@@ -1,4 +1,8 @@
-# 功能验证与计时
+# v4 · INT16 与无损差分两种写回测试
+
+[v4 总览](../README.md) · [输出格式](../integration/README.md) · [软件解码](../py/codec.py) · [测量记录](../results/README.md)
+
+[原始矩阵测试](tb_kwt_system.sv)核对固定长度写回，[紧凑格式测试](tb_kwt_compact.sv)核对编码字及解码结果。两条路径应得到相同的 INT16 矩阵。与 [v3.1](../../v3.1/tb/README.md) 对照时采用 v4 复测的 NICE 握手周期。
 
 | 测试 | 判据 |
 |---|---|

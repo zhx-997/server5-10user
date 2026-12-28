@@ -1,6 +1,8 @@
-# v2 RTL 模块
+# v2 · 三级乘法与行间重叠的 RTL 模块
 
-本目录只含硬件逻辑。顶层职责由 `kwt_nice_core` 负责，平台真正替换入口在 `../integration/e203_subsys_nice_core.v`；通过 `../rtl.f` 编译，TB 和 Python 不进综合。
+[v2 总览](../README.md) · [调度变化](../ARCHITECTURE_V2.md) · [接口](../integration/README.md) · [测试台](../tb/README.md)
+
+[rtl.f](../rtl.f) 列出本版的 10 个模块。顶层 `kwt_nice_core` 通过[包装模块](../integration/e203_subsys_nice_core.v)接入 E203。与 [v1](../../v1/rtl/README.md) 相比，v2 将乘法拆为三级，允许写回上一行时计算下一行。后续 [v3](../../v3/rtl/README.md) 改用分段累加。
 
 | 文件 | 职责 | 主要接口/时序 |
 |---|---|---|
@@ -17,12 +19,10 @@
 
 组合关系：`nice_core → linear_core → x_buffer/w_panel → mac8 → 8×dot64 → mul16_pipe/quantize`；nice_core 与 linear_core 分时复用一个 icb_master。x_buffer/w_panel 经 sp_ram 例化 15 个实际存储宏。
 
-本版要点：v2 内部 clear 清乘法、dot 与预取状态；y_hold 和 MAC 响应寄存器组成两个结果槽，当前行慢写回时允许下一行先算完。
+内部 `clear` 同时清除乘法、点积与预取状态。`y_hold` 和 MAC 响应寄存器构成两个结果槽。写回阻塞时，下一行可先算完并保持结果。对应波形见[重叠测试](../tb/tb_kwt_overlap.sv)。
 
-调试规则：valid&&ready 才接收；流水 last 随乘积推进；写命令握手不是写完成；复位不清 SRAM，全装载后才读。数值 X/W/Y 为 int16，b 为 int32，acc 为 int40；F 分别 11/16/11、27、27。修改这些值须同步金模、转换、向量和接口契约。
+数据在 `valid && ready` 时接收，`last` 随乘积推进。写事务以应答返回为完成条件。复位后重新装载 SRAM。X、W、Y 的小数位分别为 11、16、11，偏置和累加器均保留 27 位小数。
 
 完整时序/内存例子见 [模块导读](../../02_项目导读/02_模块与数据流.md)。
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../README.md)
+[两版 RTL 与时序对照](../REPORT_V1_V2.md)

@@ -1,4 +1,8 @@
-# 生成、软件验证与交付
+# v4.3 · 四路码流生成、数值验证与交付
+
+[v4.3 总览](../README.md) · [定点参数来源](../../v4.2/py/README.md) · [四路向量](../vec/streams/README.md) · [结果](../results/README.md)
+
+[streams43.py](streams43.py) 组织独立核的输入、权重及输出码流。[Stream72 的精度程序](../../soc/stream72/accuracy.py)复用输入和参数编码，写回时直接取舍入后的 F11 整数。独立核解码后的误差与 Stream72 完整写回误差分别保存在 [v4.3](../results/accuracy.json) 和 [Stream72](../../analysis/stream72/accuracy.json)。
 
 | 文件 | 作用 |
 |---|---|

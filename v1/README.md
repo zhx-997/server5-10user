@@ -1,29 +1,30 @@
-# v1：保守实现对照基线
+# v1 · 八路 Dense1 独立核基线
 
-固定任务 `X[99,64] × W[64,256] + b[256] → Y[99,256]`。这是本科第一 Dense 加速器，不是完整语音识别硬件。先读 [项目导读](../02_项目导读/README.md)。
+[项目导读](../02_项目导读/README.md) · [技术文档表](../docs/README.md) · [下一版 v2](../v2/README.md) · [两版对照](../v2/REPORT_V1_V2.md)
 
-| 目录/文件 | 功能 | 建议阅读顺序 |
-|---|---|---|
-| [rtl](rtl/README.md) | 10 个可综合模块，8 lane、15 个内部 SRAM 宏 | 先 linear_core，再 dot64/mac8，最后 NICE/ICB |
-| [integration](integration/README.md) | E203 同名包装、RV32 驱动头、宏/时钟模板 | SoC 联调前必读，默认内存窗口关闭 |
-| [tb](tb/README.md) | 算术、总线、矩阵/错误/复位测试 | 根据症状选层级，不用分类结果猜硬件错误 |
-| [py](py/README.md) | 整数金模、转换、运行脚本 | 先 numeric_model，再 capture_activations |
-| [vec](vec/README.md) | 固定 golden/权重/模型 smoke | 可以直接仿真，不必重生成 |
-| [server_eda](server_eda/README.md) | 竞赛服务器专用综合/仿真流程 | 须使用实际服务器工具和库，勿在本地直接套跑 |
-| [build](build/README.md) | 结果摘要/新的运行输出 | 历史完整构建已归档 |
-| [dist](dist/README.md) | 历史打包脚本输出位置 | 正式交付以 ../releases 为准 |
-| implementation_spec.md | 数值、状态、地址、错误的实现规格 | 精确契约 |
-| rtl.f / sim.f / run.sh | 源文件顺序及 Linux 回归入口 | 加入正式平台 filelist 时核对路径 |
-| REVISION_FIX1.md | 本轮实现修复说明 | fix1 没改 RTL 算法 |
+v1 用一级寄存乘法和顺序调度实现八列并行的第一线性层。每项任务计算一张 99 × 256 输出矩阵。v2 保持数值格式、描述符和外部接口，改用三级乘法流水，并让相邻行的计算与写回重叠。两版共用的输入使逐周期比较有明确的基准。
 
-当前时序/VM 结论以 [fix1 报告](../vm_eda/REPORT.md) 为准；validation.md、旧 server_eda/RESULTS.md 与 v2 阶段报告保留其历史日期，不代表最新完成度。正式 CPU/共享 RAM 和真实语音验证集仍待验收。
+## 设计、测试与数据
 
-v1 保留一级寄存乘法和较保守的顺序调度，用来与 v2 作同条件对照；新增开发优先放在 v2，避免无意改变基线。
+| 查阅内容 | 文件与目录 | 适用范围 |
+|:---|:---|:---|
+| 数值、地址和错误处理 | [实现规格](implementation_spec.md) · [RTL 模块表](rtl/README.md) | 10 个可综合模块，8 路乘加，15 块局部 SRAM |
+| 处理器接口 | [integration/](integration/README.md) · [rtl.f](rtl.f) | E203 包装模块、RV32 驱动、存储宏和时钟模板 |
+| 软件参考与输入 | [py/](py/README.md) · [vec/](vec/README.md) | 整数模型、权重、固定向量和两条语音的中间激活 |
+| 功能验证 | [tb/](tb/README.md) · [sim.f](sim.f) · [run.sh](run.sh) | 算术、ICB 应答、完整矩阵、错误与复位 |
 
-本地快速检查：`python v1/py/run_xsim.py --tag learn --tops tb_kwt_arithmetic`（从工作区根执行）。私有 VM 用 `make -C flow v1`，不是在 Windows 本目录执行。
+## 验证记录与修订
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
+[validation.md](validation.md) 与 [server_eda/RESULTS.md](server_eda/RESULTS.md) 保留早期测试条件。[REVISION_FIX1.md](REVISION_FIX1.md) 说明同一 RTL 的时序修复，[fix1 报告](../vm_eda/REPORT.md)将 SMIC40 实现和虚拟机的 GPDK045 点积测试分开列示。2026 年 11 月 2 日的[服务器记录](SERVER_RESULTS.md)对应[本版操作手册](SERVER_GUIDE.md)。
 
-[返回工作区首页](../README.md)
+在已配置 XSim 的环境中，从仓库根目录执行单项测试。
 
-2026-11-02：服务器按 v1/v2 整理，操作见 [服务器指南](SERVER_GUIDE.md)，实测见 [本轮结果](SERVER_RESULTS.md)。
+```bash
+python v1/py/run_xsim.py --tag learn --tops tb_kwt_arithmetic
+```
+
+[Xcelium 功能测试](06_xcelium/README.md)和[服务器流程](server_eda/README.md)使用不同的运行环境。[build/](build/README.md) 和 [reports/](reports/README.md) 说明输出位置。
+
+## 发布与历史记录
+
+[原版与 fix1 整包](releases/README.md)按交付阶段区分，[分类包](packages/README.md)按用途区分。查早期打包脚本的输出见 [dist/](dist/README.md)，查修复前的中间资料见 [history/](history/README.md)。

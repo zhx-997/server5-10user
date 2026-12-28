@@ -1,7 +1,5 @@
-# v2 / vm_fallback
+# v2 · 三级乘法下的替代存储配置
 
-半字交换 KWT_TEST_SWAP 与 W bank 深度回退 KWT_TEST_W1024 的系统测试。验证可配置分支，不声明正式平台采用该配置。
+[原始结果](results.json) · [默认配置](../vm_default/README.md) · [v1 同项实验](../../../../v1/functional/raw/vm_fallback/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../../../README.md)
+本组在 v2 的行重叠控制下，同时开启 `KWT_TEST_SWAP` 和 `KWT_TEST_W1024`。29 项系统测试均通过。需要隔离乘法边界时使用默认配置中的独立测试。

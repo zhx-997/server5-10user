@@ -1,4 +1,8 @@
-# E203 接口与三种数据布局
+# v4.1 · 三种描述符格式与 Block8 驱动
+
+[v4.1 总览](../README.md) · [v4 无损格式](../../v4/integration/README.md) · [定点模型](../py/README.md) · [v4.2 分层格式](../../v4.2/integration/README.md)
+
+本版新增 [kwt_v41_block8.h](kwt_v41_block8.h)，与 [block8_driver_probe.c](block8_driver_probe.c) 配套。旧版 [kwt_v4_output.h](kwt_v4_output.h) 仍用于无损差分输出。选择解码函数时先核对描述符中的格式字。
 
 对外仍为 NICE custom3（funct7 0x40、funct3 6、rs1 指向八字描述符）和 32 位单笔 ICB。描述符依次为 magic、format、layer、X/W/b/Y 地址、保留 0。每个数据区按字对齐且互不重叠。默认 MEM_BYTES=0 会拒绝任务。测试基址 0x10000000 只属于 TB。公开平台的真实共享 SRAM 地址和固件调度仍应在整机核实。[包装](e203_subsys_nice_core.v) · [原始驱动](kwt_driver.h)
 

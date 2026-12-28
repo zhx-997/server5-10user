@@ -1,5 +1,7 @@
-# 测试数据
+# v4.1 · Block8 测试数据
 
-[fast](fast/README.md) 包含 14 套 Block8 输入和独立期望输出，软件重新计算而成。原始语音/合成 X、W、b 的字节取自 [v2/vec](../../v2/vec/README.md)。既有格式在 5 号机直接读同一份 v2 金值。
+[v4.1 总览](../README.md) · [软件模型](../py/README.md) · [传输格式](../integration/README.md) · [逐组测试](../results/workloads.json)
 
-仓库保存五个包中的 vectors.zip、冻结 SHA 和生成脚本。新克隆可从仓库根运行 `python v4.1/py/scalar_vectors.py` 或将 vectors.zip 解压到 v4.1，得到与发布记录同字节的文件。在 5 号机用 `make vectors` 做同样的还原与校验。
+[fast/](fast/README.md) 收录 14 组 Block8 输入和参考值的说明，每组 85 个数据文件。原始 INT16 和无损差分路径沿用 [v2 原始矩阵](../../v2/vec/README.md)。后续 [v4.2](../../v4.2/vec/README.md) 采用新的分层参数与残差编码。
+
+在仓库根目录运行 `python3 -B v4.1/py/scalar_vectors.py` 可生成并核对 1,190 个向量。预生成数据在 [vectors.zip](../packages/vectors.zip) 中，逐文件校验值见 [fast_manifest.json](../py/fast_manifest.json)。

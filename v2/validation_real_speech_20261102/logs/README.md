@@ -1,4 +1,8 @@
-# 验证原始日志
+# v2 · 语音验证的运行日志
+
+[v2 语音报告](../README.md) · [输入组](../../vec/real_speech/README.md) · [RTL 汇总](../rtl_results.json)
+
+每个类别目录的名字对应一组日志前缀。例如，`class_02` 的数据在 [yes 组](../../vec/real_speech/class_02/README.md)，逐层输出见 [class_02_tb_kwt_system.log](class_02_tb_kwt_system.log)，文件校验信息见 [class_02_results.json](class_02_results.json)。逐层选样组另见 [worst 的日志](worst_tb_kwt_system.log)。
 
 `capture_attempt1_name_audit.log` 是新增权重审计器首次失败记录：Keras 的变量显示名 `dense_5/kernel` 没有 checkpoint 中的完整父作用域。检查尚未进入语音测试。后续改为源码对象与 checkpoint 语义路径的明确映射，并核对所有模型权重，不改权重、不放宽逐位比较。
 

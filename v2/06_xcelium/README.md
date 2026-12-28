@@ -1,9 +1,5 @@
-# 简易 Xcelium 功能入口
+# v2 · Xcelium 功能测试
 
-`run.sh` 切到上级项目目录后调用 `py/run_linux.py --sim xrun --tag xcelium`，参数继续向后传。需要 Linux 已配置 xrun；默认算术/ICB/系统三个 TB。
+[v2 总览](../README.md) · [测试台](../tb/README.md) · [v1 同名入口](../../v1/06_xcelium/README.md)
 
-私有 VM 更完整、已适配的入口是其根目录 `make -C flow v1` 或 `v2`，包含 STA/SDF 和审计。此小入口只做 RTL 功能，不替代完整工具流程。
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../README.md)
+在已配置 `xrun` 的 Linux 环境中，[run.sh](run.sh) 调用本版 [run_linux.py](../py/run_linux.py)，其余参数转交给运行脚本。默认的算术、ICB 与矩阵检查使用 v2 的 RTL。三级乘法与行重叠的扩展记录见 [v2 虚拟机功能结果](../../vm_eda/results/v2/functional/README.md)。

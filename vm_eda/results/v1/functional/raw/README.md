@@ -1,7 +1,7 @@
-# v1 / raw
+# v1 · Xcelium 三组原始记录
 
-原回归运行器的简短 results.json；各子目录对应一个运行 tag，完整 stdout/编译日志已归档。
+[功能摘要](../README.md) · [v1 测试台](../../../../../v1/tb/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../../README.md)
+- [vm_default](vm_default/README.md) 使用默认布局，覆盖算术、ICB 和系统矩阵。
+- [vm_fallback](vm_fallback/README.md) 同时改变半字顺序和权重存储器深度。
+- [vm_activation](vm_activation/README.md) 保持矩阵测试流程，将输入替换为原模型的静音激活。

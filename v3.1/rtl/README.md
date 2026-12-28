@@ -1,4 +1,8 @@
-# RTL · 从指令、页缓冲到矩阵写回
+# v3.1 · 权重双页预取与四级乘法 RTL
+
+[v3.1 总览](../README.md) · [预取时序](../ARCHITECTURE.md) · [上一版 RTL](../../v3/rtl/README.md) · [预取测试](../tb/README.md)
+
+沿 `kwt_linear_core` 中的预取状态追踪下一面板已经写入的字数，再对照 `kwt_w_panel` 的页选择。与 [v4](../../v4/rtl/README.md) 比较时，本版每批仍处理一行，输出保持固定长度。
 
 综合顶层为 kwt_nice_core。只使用 [rtl.f](../rtl.f) 中的 10 个源文件。外部指令和 ICB 之间的访问协议继承 v3，变化均在计算核内部。
 
@@ -15,4 +19,4 @@
 | [kwt_mul16_pipe](kwt_mul16_pipe.sv) | **改动**。把 24 位重合部分的进位传播拆为两段，四级流水，每拍可接收一对输入，完整输出 signed32 |
 | [kwt_quantize](kwt_quantize.sv) | int40/F27 转 int16/F11，最近偶数舍入、饱和并给出 saturated |
 
-调试先看 nice_req、ICB 命令/应答握手。定位预取时同时看 group_n、panel_words、panel_state、issue_k、operand_read、mac_result_valid、take_result。STORE 拍不能发新的 W/X 读。定位精度时从 out_acc 到 out_y，最后检查所有 12,672 个写回字。[状态与边界](../ARCHITECTURE.md) · [自检平台](../tb/README.md)
+预取调试以 NICE 请求和 ICB 应答为时间基准。`group_n`、`panel_words` 和 `panel_state` 表示面板进度，`issue_k` 与 `operand_read` 表示取数位置。STORE 周期内不能发出新的 W 或 X 读请求。输出端在 `mac_result_valid` 与 `take_result` 交接后，依次核对 `out_acc`、`out_y` 和 12,672 个写回字。[自检平台](../tb/README.md)

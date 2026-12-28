@@ -1,4 +1,8 @@
-# class_02 · yes
+# v4 · class_02 关键词 yes
+
+[v3.1 同组输入](../../../../v3.1/vec/real_speech/class_02/README.md) · [v4 实测](../../../results/speech.json) · [v4.1 Block8](../../../../v4.1/vec/fast/class_02/README.md)
+
+本组 12 项无损写回共 94,704 个字，用时 1,642,237 个 NICE 周期。
 
 层 0 到 11 的源样本 ID 为 `[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]`。每个层号都有 X、W、b 三个输入文件和 Y、acc 两个独立期望文件。matrix_sat.hex 给出十二层各自的饱和计数。该目录用同一个代表样本的十二层激活。
 

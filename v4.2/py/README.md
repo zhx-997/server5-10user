@@ -1,4 +1,8 @@
-# 参考模型与复现
+# v4.2 · 参数标定、分层定点与残差编码
+
+[v4.2 总览](../README.md) · [分层参数](profile42.json) · [向量](../vec/precision/README.md) · [精度与样本记录](../results/README.md)
+
+本版把训练集上的步长选择和验证集上的误差计算分开。[v4.3](../../v4.3/py/README.md) 复用 `profile42.json`，改变码流布局及并行度。核对两版数值时比较各层累加结果和解码矩阵，物理传输字由各版单独生成。
 
 `select_training.py` 从本地 Speech Commands v0.02 归档选取 33 个训练 WAV。`capture_training.py` 用仓库 KWT-1 最佳 checkpoint 和上游预处理捕获 396 对训练层输入/输出。`calibrate.py` 在训练划分上选择步长和 Y 的 k，产物为 `profile42.json`。已冻结的参数供验证使用。[训练样本](../results/training_samples.json)
 

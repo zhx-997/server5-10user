@@ -1,4 +1,8 @@
-# 服务器 EDA 脚本
+# v4 · 两种写回格式的仿真与时序
+
+[运行步骤](../SERVER_GUIDE.md) · [服务器结果](../SERVER_RESULTS.md) · [公开数据](../results/README.md) · [运行报告](../reports/README.md)
+
+原始写回和无损差分写回在同一套 v4 电路上切换。与 v3.1 的对照使用重新测量的 NICE 周期。查看布局前时序时，按 [history/](../history/README.md) 区分初次候选与最终实现。
 
 [daily.py](daily.py) 负责 VCS 功能、成对计时、波形、日常 STA 与报告。它复用 v2 经 SHA 核对的工具启动和私有库配置，选择本版本 rtl.f、TB、网表与输出目录。原始模式和紧凑模式均从物理总线写回检查，按真实写数记录。
 

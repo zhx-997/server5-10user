@@ -1,4 +1,8 @@
-# RTL 模块导航
+# v4.2 · 四行八列与 Rice 编解码 RTL
+
+[v4.2 总览](../README.md) · [编译清单](../rtl.f) · [描述符](../integration/README.md) · [测试台](../tb/README.md)
+
+[v4.1](../../v4.1/rtl/README.md) 的 Block8 路径在本版仍可选择。分层定点模式按[配置文件](../py/profile42.json)选择移位量，[读端](kwt_rice_reader.sv)和[写端](kwt_rice_writer.sv)负责可变长度码流。[v4.3](../../v4.3/rtl/README.md) 继承数值参数，改为四路并行解码。
 
 | 层级 | 模块 | 职责 |
 |---|---|---|

@@ -1,4 +1,6 @@
-# 真实语音导出的 Dense1 激活
+# v3 · 八列分段累加核的语音激活
+
+[v3 向量](../README.md) · [v2 原始矩阵](../../../v2/vec/real_speech/README.md) · [逐层选样测试](../../results/xsim_worst/README.md)
 
 每个 class 目录代表一个类别的样例，用固定模型导出其 12 层各自的中间输入。worst 的各层可能来自不同样本。`make regress` 遍历这 13 组；需要快速复测较大误差输入时，直接用系统 TB 选择 worst。此前 v3 已在 worst 上得到 29/29；其它类别是否运行应以相应日志为准。
 

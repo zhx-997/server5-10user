@@ -1,4 +1,8 @@
-# 验证证据 · 从结论追溯到日志
+# v3 · 功能、首次映射与最终时序
+
+[v3 总览](../README.md) · [结果解读](../RESULTS.md) · [服务器记录](../SERVER_RESULTS.md)
+
+本级 [functional.json](functional.json) 与 [ppa.json](ppa.json) 对应最终 v3。[first_mapping/](first_mapping/README.md) 中的同名文件对应首次候选。复核测试输入时，[xsim_base/](xsim_base/README.md) 使用基础向量，[xsim_worst/](xsim_worst/README.md) 使用逐层选出的语音激活。
 
 | 材料 | 能回答的问题 |
 |---|---|

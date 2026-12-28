@@ -1,7 +1,5 @@
-# v1 / vm_fallback
+# v1 · 半字交换与大容量权重宏
 
-半字交换 KWT_TEST_SWAP 与 W bank 深度回退 KWT_TEST_W1024 的系统测试。验证可配置分支，不声明正式平台采用该配置。
+[原始结果](results.json) · [默认配置](../vm_default/README.md) · [v2 同项实验](../../../../v2/functional/raw/vm_fallback/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../../../README.md)
+同时启用 `KWT_TEST_SWAP` 与 `KWT_TEST_W1024`，核对半字交换和 1,024 字深度的权重存储器。v1 的系统测试共 29 项，均通过。

@@ -1,6 +1,8 @@
 # Stream72 的硬件设计与仿真
 
-[仓库首页](../../README.md) · [赛题要求](../../docs/requirements.md) · [整机测试台](tb/stream_tb.sv) · [验证记录与复算](../../analysis/stream72/README.md) · [综合与版图](../../physical/stream72/README.md)
+[整机版本表](../README.md) · [赛题要求](../../docs/requirements.md) · [整机测试台](tb/stream_tb.sv) · [验证记录与复算](../../analysis/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [图纸与源码](../../docs/stream72/README.md)
+
+本版通过内存映射寄存器启动。对照 [GPIO72](../gpio72/README.md) 时，可以沿 GPIO、共享 SRAM、乘加阵列的顺序检查数据通路。对照 [v4.3](../../v4.3/README.md) 时，重点看复用的点积单元和替换后的[完整矩阵写回器](rtl/fc1_writer.sv)。实际编译的模块由 [build.py](build.py) 选择。
 
 Stream72 计算 KWT-1 编码器前馈网络的第一个线性层（FC1）。一次任务使用一层的输入矩阵 $X$、权重矩阵 $W$ 和偏置 $b$，输出 $99\times256$ 个元素。每个输出通道共用一个偏置，计算式为
 
@@ -134,6 +136,8 @@ python3 -B soc/stream72/build.py build/hbird/rtl/e203 build/r4 --rows 4
 ### 4.1 单层时序对照
 
 两次仿真使用相同的 4 × 16 阵列、固件和 `worst` 第 0 层输入。共享 SRAM 在写入的同一周期应答，GPIO 包内每 5 个周期传送一个字。模式 2 在全部装载完成后开始取数，模式 3 按组取数。
+
+此处的 `+MODE=3` 选择定速 GPIO 和分组取数。在 [v4.3 独立核测试台](../../v4.3/tb/README.md)中，同名参数选择的是公共 E203 SRAM 控制器。
 
 ```bash
 for mode in 2 3; do

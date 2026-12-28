@@ -1,6 +1,14 @@
 # Stream72 的综合、时序分析与版图
 
-[仓库首页](../../README.md) · [RTL 和驱动](../../soc/stream72/README.md) · [验证记录与复算](../../analysis/stream72/README.md) · [阵列对照与整机面积](../../analysis/stream72/arrays.json) · [加速器版图](../../analysis/stream72/implementation.json) · [整机时序与等价性](../../analysis/stream72/chip.json)
+[技术文档与版本](../../docs/README.md) · [RTL 和驱动](../../soc/stream72/README.md) · [验证记录与复算](../../analysis/stream72/README.md) · [版图与示意图](../../docs/stream72/README.md)
+
+| 数据文件 | 设计层次及用途 |
+|:---|:---|
+| [implementation.json](../../analysis/stream72/implementation.json) | 独立综合的加速器与共享存储控制器、乘加列及加速器版图 |
+| [arrays.json](../../analysis/stream72/arrays.json) | 三种阵列和两组对照的整机映射面积、功耗与任务周期 |
+| [chip.json](../../analysis/stream72/chip.json) | 4 × 16 主配置的整机布线、寄生参数、时序复核及逻辑等价性 |
+
+本目录采用公开 Nangate45 工艺进行物理实现。第 5 节单列赛用 SMIC40 的接口。历史提交版的综合结果见[参赛材料](../../docs/archive/README.md)，P8.2 和 P8.3 的分模块测量见[公开库对照](../../analysis/ppa/README.md)。
 
 Stream72 采用分层物理设计。单个乘加列包含 4 个共享权重和偏置的乘加单元。完成单列布局布线后，提取其引脚位置和接口时序。加速器集成 16 个乘加列、72 块单端口 SRAM 及控制逻辑，整机通过 32 位系统总线与 E203 连接。
 

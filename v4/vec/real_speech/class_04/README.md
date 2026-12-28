@@ -1,4 +1,8 @@
-# class_04 · up
+# v4 · class_04 关键词 up
+
+[v3.1 同组输入](../../../../v3.1/vec/real_speech/class_04/README.md) · [v4 实测](../../../results/speech.json) · [v4.1 Block8](../../../../v4.1/vec/fast/class_04/README.md)
+
+本组 12 项无损写回共 111,938 个字，用时 1,751,540 个 NICE 周期。
 
 层 0 到 11 的源样本 ID 为 `[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]`。每个层号都有 X、W、b 三个输入文件和 Y、acc 两个独立期望文件。matrix_sat.hex 给出十二层各自的饱和计数。该目录用同一个代表样本的十二层激活。
 

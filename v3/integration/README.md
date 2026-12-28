@@ -1,4 +1,6 @@
-# E203 接入 · CPU 如何调用矩阵加速器
+# v3 · 八列独立核的 NICE 包装与驱动
+
+[v3 总览](../README.md) · [v2 接口](../../v2/integration/README.md) · [原始描述符](../../v1/integration/README.md#指令和描述符-abi) · [v3.1 接口](../../v3.1/integration/README.md)
 
 这组接口文件从 v2 复用。v3 改动位于点积单元内部，外部指令、数据格式、NICE 和单笔 ICB 协议沿用已有契约。
 

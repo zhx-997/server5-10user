@@ -1,9 +1,12 @@
-# VM 最终结果摘要
+# v1 与 v2 · GPDK045 点积时序与 RTL 功能记录
 
-先读 v1/summary.json、v2/summary.json，再按问题下钻。当前只保留最终 JSON 和双角关键 STA 文本；完整网表、原/兼容 SDF、所有日志及修复前报告已压缩入 99_归档/20261101_整理/05_VM原始验证产物.zip，fix1 正式包也含原结果。
+[流程与工具版本](../README.md) · [跨工具报告](../REPORT.md) · [早期原始产物](../../99_归档/20261101_整理/05_VM原始验证产物.zip)
 
-这次整理只改变本地阅读布局，VM 的 results 原样保留，`make -C flow check` 仍在 VM 执行。本地 Windows 目录不能直接当作完整 Tempus 运行目录。
+两版目录具有相同的结构。`functional/` 记录完整独立核的行为 SRAM 测试，`eco_dot/`、`sta_eco_*/` 和 `gate_eco_*/` 对应点积单元的结构、静态时序和门级仿真。下表余量取自各版 `summary.json` 中的 `timing.corners`，单位为 ns。
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
+| 版本与修复记录 | slow 建立 | slow 保持 | fast 建立 | fast 保持 | 两角门级验证 |
+|:---|---:|---:|---:|---:|:---|
+| [v1](v1/README.md) · [396 个缓冲器](v1/eco_dot/README.md) | +1.132 | +0.213 | +4.483 | +0.006 | [slow](v1/gate_eco_slow/README.md) · [fast](v1/gate_eco_fast/README.md) |
+| [v2](v2/README.md) · [526 个缓冲器](v2/eco_dot/README.md) | +1.260 | +0.076 | +4.467 | +0.007 | [slow](v2/gate_eco_slow/README.md) · [fast](v2/gate_eco_fast/README.md) |
 
-[返回工作区首页](../../README.md)
+四次门级测试均核对 32 个向量。若需核查完整 NICE 核在赛用工艺下的时序，参阅 [SMIC40 记录](../smic40/README.md)。后续 Stream72 的整机布线与寄生参数检查见[物理设计说明](../../physical/stream72/README.md)。

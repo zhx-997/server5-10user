@@ -1,16 +1,12 @@
-# v2 VM 验证摘要
+# v2 · 三级乘法与行重叠的虚拟机验证
 
-`summary.json` 把功能计数、RTL SHA、结构审计、时序和 SDF 产物关联在一起，最终 completed=true。范围是行为 SRAM 完整加速器 RTL + GPDK045 dot64 布局前 STA/SDF，不是完整 CPU/语音/物理签核。
+[v2 设计](../../../v2/README.md) · [两版对照](../README.md) · [v1 同层记录](../v1/README.md) · [汇总数据](summary.json)
 
-| 角 | setup slack ns | min slack ns |
-|---|---:|---:|
-| slow | 1.26 | 0.076 |
-| fast | 4.467 | 0.007 |
+| 对象 | 原始文件 | 记录内容 |
+|:---|:---|:---|
+| 完整独立核 | [功能检查](functional/README.md) | 沿用 v1 的三组输入，默认配置另测三级乘法及行间重叠 |
+| 点积单元结构 | [同相缓冲修复](eco_dot/README.md) | 原有 1,335 个单元，增加 526 个缓冲器 |
+| slow 角 | [静态时序](sta_eco_slow/README.md) · [动态回标](gate_eco_slow/README.md) | 建立 +1.260 ns，保持 +0.076 ns |
+| fast 角 | [静态时序](sta_eco_fast/README.md) · [动态回标](gate_eco_fast/README.md) | 建立 +4.467 ns，保持 +0.007 ns |
 
-functional 看 RTL；eco_dot 看缓冲等价审计；sta_eco_* 看双角约束/覆盖；gate_eco_* 看 32/32、注释完整性及网表/SDF SHA。timing_run/eco_run 只说明阶段执行，不能单独代替约束通过。
-
-修复前失败和完整原始产物在上级说明所列归档；请勿把已归档的 baseline sta_slow/fast 当作最终 STA。
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../README.md)
+[timing_run.json](timing_run.json) 和 [eco_run.json](eco_run.json) 记录执行阶段，最终判据保存在各工艺角的报告中。另一次 [v2 语音验证](../../../v2/validation_real_speech_20261102/README.md)使用 13 组向量，统计范围与本目录的静音用例不同。

@@ -1,6 +1,8 @@
-# 服务器工具流程
+# v4.3 · 公共存储控制器对照与独立核功耗
 
-入口统一使用上一级 Makefile；本目录的 Makefile 只转发目标。脚本只在用户的 v4.3 范围内产生输出，公共工艺库仅读。
+[服务器手册](../SERVER_GUIDE.md) · [服务器记录](../SERVER_RESULTS.md) · [测量数据](../results/README.md) · [运行日志](../reports/README.md)
+
+[版本根 Makefile](../Makefile) 定义构建目标，本目录的 [Makefile](Makefile) 负责转发。[paired43.py](paired43.py) 组织 v4.2 与 v4.3 的同接口比较，[power.tcl](power.tcl) 处理独立核的门级活动。后续 [Stream72 物理设计](../../physical/stream72/README.md)使用另一套整机网表和公开工艺库。
 
 | 文件 | 职责 |
 |---|---|

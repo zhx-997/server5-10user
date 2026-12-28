@@ -1,4 +1,8 @@
-# 可公开的证据
+# v4 · 原始写回与无损差分写回的测量
+
+[v4 总览](../README.md) · [同条件对照](../RESULTS.md) · [服务器记录](../SERVER_RESULTS.md)
+
+[first_candidate.json](first_candidate.json) 为首轮候选。[functional.json](functional.json) 对照 v3.1 和 v4 的 NICE 周期，[codec.json](codec.json) 检查编码与解码，[ppa.json](ppa.json) 和 [gate.json](gate.json) 分别给出最终网表的静态时序与动态回标结果。后续有损 Block8 版本见 [v4.1](../../v4.1/results/README.md)。
 
 | 文件 | 可以核对的结论 |
 |---|---|

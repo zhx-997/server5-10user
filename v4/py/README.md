@@ -1,4 +1,8 @@
-# 软件模型、回归与证据处理
+# v4 · 无损输出编码与数值对照
+
+[v4 总览](../README.md) · [输出接口](../integration/README.md) · [矩阵测试](../tb/README.md) · [编解码记录](../results/codec.json)
+
+本版从 [v2 原始矩阵](../../v2/vec/README.md)计算 INT16 结果，用 [codec.py](codec.py) 处理无损差分输出。[v4.1](../../v4.1/py/README.md) 的 Block8 还涉及量化，误差检查采用另一套参考值。
 
 [numeric_model.py](numeric_model.py) 和 [export_weights.py](export_weights.py) 逐字节复用 v2 的整数金模和参数转换脚本。前者从 X/W/b 独立计算 40 位累加、最近偶数舍入后的 Y 与饱和数，后者用 checkpoint 名称、形状和 SHA 校验并导出 12 层 W/b。传给导出器的新输出目录应和冻结 vec 分开。
 
@@ -8,4 +12,4 @@
 
 [run_xsim.py](run_xsim.py) 默认用 Vivado 2023.2、当前 rtl.f 和固定 v2 向量，检查退出码及 ALL PASS。[baseline.py](baseline.py) 在 build/v31_reference 隔离复跑 v3.1 原始 RTL，只添加 NICE 计时观察。[summarize.py](summarize.py) 验证实际测试文件、RTL、向量和日志 SHA 后汇总 12 层配对周期。[本地复现步骤](../history/README.md)
 
-[assets.py](assets.py) 按已冻结的 vector_manifest.json 恢复 952 个运行文件，并逐成员校验分类包。[delivery.py](delivery.py) 制作只含版本自有材料的上传包，服务器只在个人 home/v4 内写入、核对清单，检测独立改动后拒绝覆盖。
+[assets.py](assets.py) 按 [vector_manifest.json](vector_manifest.json) 核对 952 个运行文件，并逐项检查分类包成员。[delivery.py](delivery.py) 处理本版交付清单，安装前检查目标目录中的独立修改。

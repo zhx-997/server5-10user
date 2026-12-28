@@ -1,4 +1,6 @@
-# class_08 · on
+# v3 · class_08 关键词 on
+
+[v2 原始矩阵](../../../../v2/vec/real_speech/class_08/README.md) · [v3 分段累加测试](../../../tb/README.md) · [v3.1 同组预取](../../../../v3.1/vec/real_speech/class_08/README.md)
 
 层 0 到 11 的源样本 ID 为 `[8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]`。每个层号都有 X、W、b 三个输入文件和 Y、acc 两个独立期望文件。matrix_sat.hex 给出十二层各自的饱和计数。该目录用同一个代表样本的十二层激活。
 

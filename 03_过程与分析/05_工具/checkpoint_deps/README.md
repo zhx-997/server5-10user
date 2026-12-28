@@ -1,9 +1,5 @@
-# checkpoint_deps
+# v1、v2 · 模型参数读取依赖
 
-备用 tensorflow_checkpoint_reader 及依赖，供 export_weights.py --reader-deps 指定。它是读取 checkpoint 的工具，不是训练模型；与 TF 正常读取交叉核验曾通过。
+[运行环境索引](../README.md) · [v2 的参数导出程序](../../../v2/py/export_weights.py) · [权重与偏置](../../../v2/vec/weights/README.md)
 
-内部是第三方代码/安装数据，保留其原说明，不递归增加项目 README。
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../README.md)
+早期导出程序通过 `--reader-deps` 指向此处的 `tensorflow_checkpoint_reader` 及其依赖，读取指定检查点的张量。完整模型推理和各层激活提取另用 [TensorFlow 2.4 环境](../tf24_env/README.md)。参数名称、形状与数值范围见 [format.json](../../../v2/vec/weights/format.json)。

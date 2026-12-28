@@ -1,6 +1,14 @@
 # MGPR 与 KWT-Stream-Engine 复现记录
 
-[返回项目首页](../../README.md)　[Stream72 装载器](../../soc/stream72/rtl/fc1_loader.sv)　[计算控制器](../../soc/stream72/rtl/fc1_data.sv)
+[验证目录](../README.md) · [Stream72 装载器](../../soc/stream72/rtl/fc1_loader.sv) · [计算控制器](../../soc/stream72/rtl/fc1_data.sv)
+
+| 记录 | 对应输入 | 任务范围 |
+|:---|:---|:---|
+| [mgpr_soc.csv](mgpr_soc.csv) | 固定组 `worst`，从原始 F11 输入重编码 | 12 项 MGPR 整机 FC1 任务 |
+| [mgpr_audio.csv](mgpr_audio.csv) · [mgpr_audio_soc.csv](mgpr_audio_soc.csv) | 与 Stream72 相同的 12 组浮点操作数 | 前者列出量化误差和装载量，后者记录 E203 整机周期 |
+| [kse_soc.csv](kse_soc.csv) | KSE 自带的两份整机镜像 | 每项均计算完整的 12 层编码器 |
+
+三种 Stream72 阵列在相同接口下的选型实验见[本项目的验证记录](../stream72/README.md#固定任务的阵列对照)。
 
 分组计算需要同时满足两个条件。当前列组的权重和偏置必须齐备，对应的写请求也必须全部完成。MGPR 的参数组织和 KWT-Stream-Engine 的装载进度控制分别为这两个环节提供了参考。
 

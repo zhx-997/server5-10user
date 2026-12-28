@@ -1,4 +1,8 @@
-# E203 集成 · v3.1 的接口边界
+# v3.1 · 双页预取下的 E203 接口
+
+[v3.1 总览](../README.md) · [预取控制](../rtl/README.md) · [v3 同格式接口](../../v3/integration/README.md) · [v4 输出扩展](../../v4/integration/README.md)
+
+v3.1 在核内交替使用两页权重，CPU 仍按 v3 的八字描述符提交一项任务。软件只提供每个矩阵的首址，页号与补读位置由硬件维护。
 
 [e203_subsys_nice_core.v](e203_subsys_nice_core.v) 与 E203 官方配置头一起编译，保持 32 位 NICE/ICB 接口。用本版 [rtl.f](../rtl.f) 实例化完整加速器。页选择和乘法寄存级都在加速器内，描述符不需要包含页号或流水长度。
 

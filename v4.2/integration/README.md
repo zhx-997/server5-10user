@@ -1,4 +1,8 @@
-# E203 软件和内存格式
+# v4.2 · 分层定点描述符与 Rice 码流接口
+
+[v4.2 总览](../README.md) · [上一版 Block8](../../v4.1/integration/README.md) · [分层参数](../py/profile42.json) · [下一版四路布局](../../v4.3/integration/README.md)
+
+[kwt_v42_precision.h](kwt_v42_precision.h) 提供本版的编解码接口，[kwt_v42_profile.h](kwt_v42_profile.h) 保存逐层参数。v4.3 复用同一组量化参数，但将输入和权重分成四路，描述符与槽位应按各版成套使用。
 
 `e203_subsys_nice_core.v` 包装 32 位 NICE 请求/应答及 ICB 信号。集成时由平台在编译阶段提供经确认的 `KWT_MEM_BASE`、`KWT_MEM_BYTES`。默认窗口长度为零；验证用窗口是测试台分配的 0x10000000、512 KiB。复位须与未完成 ICB 响应的总线域一致。
 

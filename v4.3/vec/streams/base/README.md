@@ -1,3 +1,5 @@
-# base 数据组
+# v4.3 · base 合成压力组
 
-本组含 12 个逐层 Dense1 任务、100 个 hex。文件解释和数据来源见 [上级说明](../README.md) 与 [向量总览](../../README.md)；以 py/stream_manifest.json 逐字节核验。结果使用 workloads.json 同名组，不把名称当作穷尽最坏情况证明。
+[v2 原始输入](../../../../v2/vec/README.md) · [四路格式](../README.md) · [14 组测量](../../../results/workloads.json)
+
+每层分别装载合成输入和本层参数，12 项任务共用 100 个向量文件。同步 RAM 下合计读取 85,529 个字，写入 128,364 个字。后续 Stream72 在同一固定输入上改为[完整矩阵写回](../../../../analysis/stream72/README.md#固定任务的阵列对照)。

@@ -1,7 +1,7 @@
-# v2 / raw
+# v2 · Xcelium 三组原始记录
 
-原回归运行器的简短 results.json；各子目录对应一个运行 tag，完整 stdout/编译日志已归档。
+[功能摘要](../README.md) · [v2 测试台](../../../../../v2/tb/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../../../../README.md)
+- [vm_default](vm_default/README.md) 包含默认矩阵、行间重叠和三级乘法边界。
+- [vm_fallback](vm_fallback/README.md) 检查半字交换和权重存储器的替代配置。
+- [vm_activation](vm_activation/README.md) 使用与 v1 相同的静音激活。

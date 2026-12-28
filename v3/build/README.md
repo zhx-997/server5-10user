@@ -1,4 +1,8 @@
-# 生成产物 · 当前运行结果从哪里找
+# v3 · 构建目录与 XSim 记录
+
+[v3 总览](../README.md) · [基础向量日志](../results/xsim_base/README.md) · [逐层选样日志](../results/xsim_worst/README.md)
+
+本表说明运行时生成的目录。首次映射的电气检查与最终五单元修复分别见 [first_mapping/](../results/first_mapping/README.md) 和 [qualified200/](../implementation/qualified200/README.md)。
 
 | 路径 | 内容和用途 |
 |---|---|
@@ -9,4 +13,4 @@
 | `base`、`worst` | 首轮候选运行目录，供回溯；最终结果使用带 final 的目录 |
 | `transport`、`publish_session` | 本地个人工作区传输和安装过程的临时文件，不参与编译 |
 
-`make clean` 只清服务器 build/manual，先保存其记录。其它目录是可重建的工具输出；不要修改 simv、SDF 或仿真缓存来修复源码问题。本目录的说明随 Git 保存，原始工具生成物留在生成机器。
+`make clean` 先保存运行记录，再清理服务器的 `build/manual` 目录。原始工具输出保留在运行环境中，公开汇总见 [results/](../results/README.md)。

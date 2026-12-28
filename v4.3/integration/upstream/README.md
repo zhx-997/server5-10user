@@ -1,8 +1,8 @@
-# 原封不动的公共 E203 依赖
+# v4.3 · 公共 E203 SRAM 控制器测试依赖
 
-这些 Apache-2.0 文件从允许只读的公共 ZIP 中复制到本版，用于可复现地验证控制器。原文件未修改；逐文件 SHA-256 和原路径见 provenance.json。ZIP：
-`/storage1/admin_public_dir/SOC_RTL_2025/e203_hbirdv2-master_1013_update_sim.zip`
-SHA-256：`63f9a4203402ae28721f1333f255fcccaa98a70066293f88b80fb67fd25f7c69`。
+[接口布局](../README.md) · [公共控制器测试台](../../tb/tb_kwt_public_sram.sv) · [v4.2 同接口对照](../../results/paired_v42.json)
+
+本目录保存公共 E203 分发包中的原始 Apache-2.0 源文件。v4.3 的模式 3 将这些控制器接到一周期同步 RAM，供 v4.2 与 v4.3 在相同条件下比较。逐文件来源与 SHA-256 见 [provenance.json](provenance.json)。分发包 SHA-256 为 `63f9a4203402ae28721f1333f255fcccaa98a70066293f88b80fb67fd25f7c69`。
 
 sirv_sram_icb_ctrl 为命令旁路缓冲加一拍 SRAM 控制；sirv_1cyc_sram_ctrl 把同步 RAM 读数据对应到响应；sirv_gnrl_bufs/dffs 是原有握手级与寄存器；e203_clkgate 加 GENERIC_RVT_SMIC 提供原有门控时钟结构；config/e203_defines 是该公共配置。GENERIC_RVT_ARM 保留公共分发的可选原始原语文件，当前不编译它。
 

@@ -1,10 +1,14 @@
-# GitHub 初次同步记录
+# 2026-11-02 · 仓库首次导入与克隆检查
 
-- 2026-11-02：复制来源工作区 22435 个文件，1947408393 B，逐文件 SHA-256 一致。
-- 原始导入提交：`cd2bdc5bc51f7ea951f681fdc15a9ef9f54f4581`；所有原文件可由该提交恢复，LFS 对象须一起拉取。
-- `source_manifest.json`：来源路径/大小/SHA；`import.json`：仓库与 LFS 配置；`doc_path_fixes.json`：目录更名导致的当前文档调整。
-- 当前主线仅补 Git/LFS 协作元数据和路径说明，RTL/TB/数值脚本/向量及冻结 ZIP 内容不变。
-- 密码和访问令牌不写入项目；运行环境里第三方测试示例与用户凭据区分审查。
-- 工作日志和克隆验证完成记录后续位于根 `GitHub迁移记录.md`。
+[仓库首页](../README.md) · [早期工程归档](../99_归档/README.md) · [版本与报告对应表](../docs/README.md)
 
-[工作区首页](../README.md) · [协作说明](../GitHub协作说明.md)
+本目录对应首次导入。初始提交为 `cd2bdc5b`，当时登记 22,435 个文件，共 1,947,408,393 字节。后续版本的源文件和测量记录按各版本目录维护。
+
+| 记录 | 检查对象 |
+|:---|:---|
+| `source_manifest.json` | 首次导入前的文件名、大小和 SHA-256 |
+| `import.json` | 仓库初始化与大文件存储配置 |
+| `doc_path_fixes.json` | 调整目录名称时同步修改的引用 |
+| `clone_verification.json` | 导入后重新克隆时核对的提交及文件 |
+
+v1、v2 工程包按[冻结包索引](../releases/README.md)核对。v3 至 v4.3 的软件与硬件交付分别查各版 `releases/` 和 `packages/`。当前 Stream72 的实验数据见[验证记录](../analysis/stream72/README.md)。

@@ -1,4 +1,8 @@
-# worst：RTL 输入与独立期望
+# v2 · worst 逐层选样与独立期望值
+
+[13 组输入](../README.md) · [选样报告](../../../validation_real_speech_20261102/report.json) · [矩阵日志](../../../validation_real_speech_20261102/logs/worst_tb_kwt_system.log)
+
+第 7、8、11 层分别使用样本 287、15、88，其余层使用样本 0。这里的 `worst` 按原始数值误差逐层选择。复核某层输入时，使用该层的样本号定位源矩阵。
 
 层号 0—11 对应 manifest 样本 ID：`[0, 0, 0, 0, 0, 0, 0, 287, 15, 0, 0, 88]`。
 

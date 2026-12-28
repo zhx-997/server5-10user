@@ -1,15 +1,16 @@
-# 运行环境与取证工具
+# 模型环境、实现核查与交付工具
 
-| 目录 | 保留原因 / 使用方式 |
-|---|---|
-| tf24_env + python_runtimes | 可用 Python3.8/TF2.4/Addons 环境及其基础解释器；有绝对路径依赖，不能随意移动；模型提取需要 |
-| checkpoint_deps | 不加载 TensorFlow 时的 checkpoint 读取备用依赖；保留以复现早期导出 |
-| vnc_client_deps | 访问既有 VNC 的客户端依赖；不是 RTL/模型，也不参加交付综合 |
-| 各 *_20261101 取证目录 | 仅留少量关键证据/导航，完整脚本和迭代截图已归档 |
-| 整理工作区_20261101 | 本轮归档脚本、删除计划、目录文档生成与检查；日常无需重跑 |
+[过程资料总览](../README.md) · [历史归档](../../99_归档/README.md) · [验证记录](../../analysis/README.md)
 
-uv_cache 是包下载/解包缓存，确认 TF 环境独立可导入后清理；不包含用户写的 RTL。第三方环境内部成千上万个目录不逐个插入项目 README，以免修改依赖树；各环境根提供说明。
+## 按实验阶段查找
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
+| 日期与版本 | 资料 | 对应结果 |
+|:---|:---|:---|
+| 11 月 1 日，v1 | [模型核查](本轮查证_20261101/README.md) · [平台原件](服务器取证_20261101/README.md) · [RTL 接口](RTL实施取证_20261101/README.md) | [首次服务器检查](服务器验证_20261101/README.md) |
+| 11 月 1 日，v2 与 fix1 | [流水优化](V2优化_20261101/README.md) · [虚拟机与服务器对照](VM验证_20261101/README.md) | [跨工具报告](../../vm_eda/REPORT.md) · [工作区整理](整理工作区_20261101/README.md) |
+| 11 月 2 日，v1、v2 分版 | [服务器目录整理](服务器整理_20261102/README.md) | [分版说明存档](服务器整理_20261102/server_docs/README.md) |
+| 11 月 3 日，v3 | [正式交付脚本](v3正式交付_20261103/README.md) | [v3 交付清单](../../v3/releases/README.md) |
 
-[返回工作区首页](../../README.md)
+## 按依赖关系查找
+
+[tf24_env](tf24_env/README.md) 与 [python_runtimes](python_runtimes/README.md) 分别是模型运行环境和基础解释器。[checkpoint_deps](checkpoint_deps/README.md) 支持独立读取模型参数。[vnc_client_deps](vnc_client_deps/README.md) 属于历史平台操作工具。当前 Stream72 的构建与语音验证所需版本见[硬件说明](../../soc/stream72/README.md#5-语音样本与定点精度验证)。

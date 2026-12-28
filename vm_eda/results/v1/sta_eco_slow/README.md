@@ -1,7 +1,7 @@
-# v1 / sta_eco_slow
+# v1 · GPDK045 慢角点积时序
 
-最终 slow 角 STA。setup.rpt/hold.rpt 给路径，constraints.rpt/DRV 检查限制，coverage.rpt 记录未覆盖情况；sdf_compatibility_audit.json 验证仅将负检查限收紧为零。原始/兼容 SDF、tool.log 已归档；STA 始终使用原 Liberty。
+[v1 汇总](../README.md) · [快角](../sta_eco_fast/README.md) · [同角门级测试](../gate_eco_slow/README.md)
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
+0.9 V、125 °C 下，[建立余量](setup.rpt)为 +1.132 ns，[保持余量](hold.rpt)为 +0.213 ns。约束、电气限制和覆盖情况分别见 [constraints.rpt](constraints.rpt)、[drv.rpt](drv.rpt) 与 [coverage.rpt](coverage.rpt)。
 
-[返回工作区首页](../../../../README.md)
+静态时序采用原始 Liberty。供门级测试使用的[兼容 SDF](sdf_compatibility_audit.json)将 1,462 个负检查限收紧为零，其他延迟保持原值。

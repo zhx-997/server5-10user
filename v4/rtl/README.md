@@ -1,4 +1,8 @@
-# RTL 模块与连接
+# v4 · 三行八列、结果分页与无损写回 RTL
+
+[v4 总览](../README.md) · [架构](../ARCHITECTURE.md) · [输出格式](../integration/README.md) · [编解码测试](../tb/README.md)
+
+相对 [v3.1](../../v3.1/rtl/README.md)，v4 将计算与搬运分开，三个输入行共用权重。两种写回格式共用计算结果。后续 [v4.1](../../v4.1/rtl/README.md) 在 DMA 侧增加 Block8 读写路径。
 
 顶层 kwt_nice_core，仅编译 [rtl.f](../rtl.f) 的当前版本。单任务接口 `NICE → 描述符 → linear_core → tile_dma ↔ icb_master → 共享 RAM`。计算数据路径为 `x_buffer + w_panel → tile_compute → 3×mac8 → 24×dot64 → result_pages → row_pack → ICB`。
 
@@ -19,4 +23,4 @@
 | [kwt_mul16_pipe](kwt_mul16_pipe.sv) | 四级 signed16 乘法流水，完整 signed32，稳态每拍一对 |
 | [kwt_quantize](kwt_quantize.sv) | int40/F27 至 int16/F11 的最近偶数舍入和饱和 |
 
-定位错误先看 NICE/ICB 的有效及就绪信号，再看 group_n、dma_page、operand_read、result_commit、row_m、mac_acc。精度错误先查 40 位累加，再查量化输出，最后查物理写回和解码。[测试台](../tb/README.md)
+定位读写顺序问题时，按 NICE 和 ICB 握手核对 `group_n`、`dma_page`、`operand_read` 和 `result_commit`。数值差异可沿 `row_m` 对应的 40 位 `mac_acc`、量化输出、总线写回和解码矩阵逐级查找。[测试台](../tb/README.md)

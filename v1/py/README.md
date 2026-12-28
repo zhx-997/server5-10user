@@ -1,4 +1,8 @@
-# v1 PC 数值工具与回归入口
+# v1 · 整数参考模型与仿真脚本
+
+[v1 总览](../README.md) · [实现规格](../implementation_spec.md) · [输入矩阵](../vec/README.md) · [测试台](../tb/README.md)
+
+本目录从模型权重和输入激活生成独立核的参考值。数值计算在 [numeric_model.py](numeric_model.py)，硬件测试由 [run_xsim.py](run_xsim.py) 或 [run_linux.py](run_linux.py) 调用。600 条语音的批量验证由 [v2 脚本](../../v2/py/README.md)完成。
 
 | 文件 | 输入 → 输出 | 使用边界 |
 |---|---|---|
@@ -11,8 +15,4 @@
 | run_foundry_server.py / run_binding_server.py | 服务器真实宏/公共头 + 本方核 → 特定验证 | 有固定工作目录断言，属于早期专用入口；不用来自动改正式平台 |
 | package_release.py | 源码和指定历史 build → dist ZIP | 历史打包器依赖旧 build，归档后需先恢复；当前正式包见 releases |
 
-常用命令和真实音频注意事项见 [调试导读](../../02_项目导读/03_调试与E203接入.md)。只读已有 HEX 的 RTL 回归无需 TensorFlow；模型截取使用保留的 tf24_env，不能随意移动该环境。run_linux.py 首部“Xcelium 未本地验证”是初建时注释，当前 VM 实测结果以 fix1 报告为准；本轮保持发布源码字节，不据旧注释否认新证据。
-
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../README.md)
+使用已有十六进制向量即可执行 RTL 仿真。重新提取模型激活需要 [TensorFlow 环境](../../03_过程与分析/05_工具/tf24_env/README.md)。Xcelium 的实测计数见 [v1 功能记录](../../vm_eda/results/v1/functional/README.md)，各条命令的输入格式见[调试导读](../../02_项目导读/03_调试与E203接入.md)。

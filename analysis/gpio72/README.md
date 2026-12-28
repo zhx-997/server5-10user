@@ -1,4 +1,8 @@
-# KWT-1 FC1 的 GPIO 装载实验
+# GPIO72 的 E203 控制器与装载实验
+
+[验证目录](../README.md) · [GPIO72 源码](../../soc/gpio72/README.md) · [架构与接线](ARCHITECTURE.md) · [Stream72 对照](../stream72/README.md)
+
+本页将两组实验分开记录。[upstream.log](upstream.log) 采用上游 E203 控制器，比较两种 GPIO 应答方式。[results.log](results.log) 保留 P7 的处理器控制器，比较四种装载方式。两组均通过 NICE 启动 DMA。赛时固件逐字搬运的时间见 [CONTEST.md](../../CONTEST.md)。
 
 采用公开 E203 上游控制器，保留 72 个本地宏和 32 位 System Bus。整帧模式在两组各 12 项固定输入上分别达到 **762.02** 和 **708.74 任务/秒**，按 150 MHz 合并折算为 **734.41 任务/秒**。
 

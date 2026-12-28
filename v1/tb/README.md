@@ -1,6 +1,8 @@
-# v1 测试平台
+# v1 · 算术、总线与矩阵测试
 
-测试平台用来激励和核对 RTL，不参加综合，也不是已运行真实 CPU 的证明。
+[v1 总览](../README.md) · [被测 RTL](../rtl/README.md) · [固定输入](../vec/README.md) · [验证记录](../validation.md)
+
+本版由测试台发出 NICE 请求，使用行为存储器。点积和矩阵分别核对整数参考值。[v2 的测试](../../v2/tb/README.md)另覆盖三级乘法与行间重叠。
 
 | 文件 | 验证内容 | 通过意义 |
 |---|---|---|
@@ -14,6 +16,4 @@
 
 从根运行：`python v1/py/run_xsim.py --tag learn_system --tops tb_kwt_system`。原始日志归档，现有脚本会重建 build。
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../README.md)
+[v1 虚拟机功能记录](../../vm_eda/results/v1/functional/README.md)单列默认配置、存储宏替代配置和模型激活测试。

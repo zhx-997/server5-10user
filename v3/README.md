@@ -1,8 +1,12 @@
-# v3 · E203 八路 Dense1 加速器
+# v3 · 八路 Dense1 独立核与分段累加
 
-本版本完成 `Y[99,256] = X[99,64] × W[64,256] + b[256]`。E203 发送任务描述符，加速器写回矩阵并返回完成状态。每个编码器层用自己的 X、W 和 b 发一个任务；分类头在完整模型的软件流程中产生语音标签。本科三项必做分别覆盖点积与数值处理、Dense1、E203 集成和综合评估。[架构依据](ARCHITECTURE.md)
+[上一版 v2](../v2/README.md) · [下一版 v3.1](../v3.1/README.md) · [技术文档表](../docs/README.md)
 
-## 和 v2 相比，改进在哪里
+v3 延续 v2 的八列并行和完整矩阵写回，主要改变点积反馈及八路结果汇合方式。[ARCHITECTURE.md](ARCHITECTURE.md) 描述数据通路，[RESULTS.md](RESULTS.md) 说明频率和面积代价，[SERVER_RESULTS.md](SERVER_RESULTS.md) 列出服务器实际完成的测试。
+
+本版的 `qualified200` 是经过五个单元调整的实现。初次映射见 [first_mapping](results/first_mapping/README.md)，最终网表的用途见 [qualified200](implementation/qualified200/README.md)。使用相同输入比较预取收益时，查 [v3.1 的逐层对照](../v3.1/RESULTS.md)。
+
+## 与 v2 的结构和时序对照
 
 | 问题 | v2 | v3 | 实际影响 |
 |---|---|---|---|
@@ -13,7 +17,7 @@
 
 **八列分组沿用 v2。** 同一拍读一个 X，送给八个乘加器，各乘以一个 W。`64×8` 权重面板装入后服务 99 行，每行的 8 个 int16 结果占四个 32 位写事务。256 列分 32 组，4 路需 64 组，16 路需每拍 256 位权重。8 路是片内带宽、乘加器面积与任务周期之间的工程选择。X/W 精度均为 16 位，与并行度独立。8 个 RTL 源文件与 v2 逐字节相同，两处 RTL 差异在 dot64 和 mac8。[模块说明](rtl/README.md)
 
-## 一个任务怎样完成
+## 从 NICE 指令到完整矩阵写回
 
 1. NICE 顶层接收自定义指令和描述符地址，经 ICB 读回 8 个描述符字，检查头部、层号、地址及重叠。
 2. `linear_core` 将 6336 个 X 元素装进 7 个 SP1024×16，将当前 8 列权重装进 8 个 SP128×16。片内物理容量 16 KiB。SoC 共享存储预算另为 512 KiB。
@@ -35,12 +39,10 @@
 | [reports](reports/README.md)、[build](build/README.md) | 本次服务器命令及清理前保留的证据、当前仿真产物 |
 | [packages](packages/README.md)、[history](history/README.md)、[releases](releases/README.md) | 五个可解压的分类包、旧实验追溯、本次交付清单 |
 
-## 开始使用
+## 复现条件
 
-服务器进入 `/storage2/2026contest/server5/s5_10usr/v3`，执行 `make check` 跑七组基础功能和完整核心双角时序，执行 `make report` 重读结果。比赛 150 MHz 用 `make timing PERIOD=6.666667`。看波形先执行 `make waves`，然后执行 `make verdi`。[服务器操作手册](SERVER_GUIDE.md)
+在已配置工艺库的 v3 工程根目录，`make check` 检查七组基础功能和完整核心双角时序，`make report` 汇总已有结果。赛题 150 MHz 对应 `make timing PERIOD=6.666667`。波形生成与查看分别使用 `make waves` 和 `make verdi`。工具配置见[服务器操作手册](SERVER_GUIDE.md)。
 
 Windows 在克隆库根目录可执行 `python v3/py/assets.py package` 生成五个压缩包。需要本地仿真时执行 `python v3/py/run_xsim.py --tag final_base`，完整复现命令见 [py/README.md](py/README.md)。[本次服务器交付验收](SERVER_RESULTS.md)
 
-**使用边界。** 200 MHz 是当前完整加速器网表的布局前 STA 测试点，SS 的建立余量只有 0.194 ps。180 MHz 有 +0.555749 ns 的慢角建立余量。赛题统一用 150 MHz；共享 SRAM 正式地址、固件及 E203 顶层时序仍需整机联调。
-
-2026-11-03 工作记录：完成分段累加和五单元修复，建立逐目录导读、正式 v3 入口、冻结网表和分类交付包。
+200 MHz 为独立核布局前静态时序测试点，SS 建立余量为 0.194 ps。180 MHz 的慢角建立余量为 +0.555749 ns。赛题以 150 MHz 比较吞吐量。处理器启动、固件与共享存储器接入的记录另见[整机目录](../soc/README.md)。

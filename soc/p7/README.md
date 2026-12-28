@@ -1,14 +1,23 @@
-# E203 NICE · FC1 分组装载
+# P7 · 蜂鸟 E203 的 NICE 分组装载与压缩写回
 
-以 [460e89d](https://github.com/zhx-997/server5-10user/tree/460e89d840d60449ee1f28c37dd4fb82d1ddd026/soc/p7) 为对照。原有 CPU、固件和数值路径保留。本分支增加权重提交控制、改进 ICB 交接，并把流式装载接入 RTL 和门级测试。当前测试范围见 [验收状态](results/acceptance.json)。P6 的历史保持时间违例见 [参考记录](results/p6_reference.json)，新版本仍需同工艺的综合与静态时序分析。
+[整机版本表](../README.md) · [逐层周期](../../VERIFICATION.md#5-e203-固件驱动的系统仿真) · [组件验证](uvm/README.md) · [验收记录](results/acceptance.json)
 
-## 当前实测结果
+P7 在基线 `460e89d` 的 CPU、固件和数值路径上增加了权重组提交控制，并调整 ICB 请求与应答的交接。输入沿用 [v4.3 的四路码流](../../v4.3/vec/streams/README.md)。P7 写回有效压缩字，后续 [P8](../p8/README.md) 改为逐行写回 12,672 个结果字。
 
-2026-12-24 在虚拟机使用 Xcelium 20.03-s001 完成真实 E203 的 RTL 级整机仿真。平台为 `tb/tb_soc_boot.sv`，固件为 `firmware/firmware.hex`，输入为 `v4.3/vec/streams/worst`，共享 SRAM 使用行为模型。两次启动均通过，`SOC_EXECUTION_ALL_PASS tasks=12 checked_words=58547 boots=2`，12 层全部逐位一致。一次完整任务的计时窗口为 1,457,604 周期；按 150 MHz 周期换算为 9.717 ms、1234.90 tasks/s，单任务平均 121,467 周期。该换算使用实测周期数和目标周期，不代表门级时序或功耗达标。完整输出见 [整机仿真日志](results/xcelium_soc_20261224.log)。
+| 目录 | 内容与适用范围 |
+|:---|:---|
+| [firmware/](firmware/main.c) 与 [rtl/](rtl/) | 处理器创建描述符，NICE 接口启动计算，硬件按权重组更新进度 |
+| [tb/](tb/tb_soc_boot.sv) 与 [flow/](flow/run_p1_verification.py) | 整机启动、任务装载、结果读回和对照流程 |
+| [uvm/](uvm/README.md) | ICB 接口的组件级事务及覆盖率 |
+| [results/](results/) | P7 的 RTL 与组件测试日志。[P6 参考值](results/p6_reference.json)记录上一版的时序条件 |
+
+## P7 整机与组件测试
+
+2026 年 12 月 24 日的 [Xcelium 整机仿真](results/xcelium_soc_20261224.log)使用 20.03-s001 版工具、[固件映像](firmware/firmware.hex)、`worst` 输入及行为 SRAM。两次启动均通过，12 层共核对 58,547 个有效输出字。12 项合计 **1,457,604 个周期**，每项平均 121,467 个周期。按目标主频 150 MHz 折算，合计用时 9.717 ms，吞吐量约为 1,235 项/秒。
 
 UVM 组件测试已在同一虚拟机运行 Xcelium 与 UVM 1.2。日志记录 `accepted=200 returned=195 aborted=5 cmd_stalls=72 ret_stalls=646`，`UVM_ERROR : 0`、`UVM_FATAL : 0`，功能覆盖率报告为 96.88%。Xcelium 同时报告 `DPIEXP/IMPDLL`，未生成隐式 `_sv_export.so`；最小 DPI 导出探针也复现该工具诊断。因此该结果作为组件功能与覆盖率证据保留，工具进程退出状态尚不能作为零退出验收依据，见 [UVM 日志](results/xcelium_uvm_20261224.log) 和 [DPI 探针日志](results/xcelium_dpi_probe_20261224.log)。
 
-当前主机与虚拟机未找到可用的 Design Compiler 入口及 SMIC40 完整综合库，本版尚未完成综合、静态时序、门级功能一致性或整机功耗实测；600 样本精度评测也尚无完整记录。验收文件中这些项目保留未完成状态。
+P7 的[验收记录](results/acceptance.json)将本版综合、静态时序、门级一致性、整机功耗及 600 条样本精度列为未完成。下文 DC 脚本说明的是约束与检查方法。
 
 ## 从一次任务看实现
 
@@ -22,12 +31,12 @@ UVM 组件测试已在同一虚拟机运行 Xcelium 与 UVM 1.2。日志记录 `
 
 ## 验证与对照
 
-- [快速回归](../../README.md#复现)覆盖 ICB、进度控制、乘法流水、点积和带装载器的 12 层矩阵。矩阵平台在第一层故意延迟权重，检查反压恢复、读前写、输出位置、数值和槽尾保护字。它由测试平台发指令，使用行为存储模型。
+- [组件与矩阵测试](flow/run_local_units.py)覆盖 ICB、进度控制、乘法流水、点积和带装载器的 12 层矩阵。矩阵平台在第一层故意延迟权重，检查反压恢复、读前写、输出位置、数值和槽尾保护字。它由测试平台发指令，使用行为存储模型。
 - 完整功能入口 `python3 flow/run_p1_verification.py --paths flow/paths.tcl` 需要设置官方 E203、工艺模型、VCS、向量及历史对照目录。共 16 项，包括四次 ITCM、五个算术与协议检查、流式和串行两次当前 SoC、P5 对照及四种接口场景。每次整机运行须通过两次启动及 12 层、58,547 个有效输出字的核对。
 - `python3 flow/compare_load.py --soc performance_comparison.json` 校验逐层事务数，按总周期折算 150 MHz 吞吐。对照使用相同 RTL，串行组填满所有槽并等待装载结束，流式组只写有效字并提前启动。该对照衡量两项装载改动的合计效果。两组均从装载开始计时，至最后一笔结果写应答结束。
 - [门级入口](flow/run_p1_sdf.py) 与 RTL 使用[同一装载任务](tb/panel_load.svh)。完整验证需要原始授权环境。使用全新工作目录，避免覆盖旧的仿真或综合记录。
 
-用户恢复综合后才运行 `python3 flow/run_p3_dc.py`。综合入口核对功能日志、实际编译源码和输入校验值；任一项失败即终止。
+[综合入口](flow/run_p3_dc.py)核对功能日志、实际编译源码和输入校验值。任一项失败即终止。
 
 `verification/`、`work/` 保存本次运行记录。每次完整测试使用独立的工程版本目录，避免覆盖已有证据。`package_manifest.json` 记录交付包文件，迁移目录只调整 `paths.tcl`。
 

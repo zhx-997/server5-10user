@@ -1,4 +1,13 @@
-# 公开结果
+# v4.3 · 四路码流独立核的实验记录
+
+[v4.3 总览](../README.md) · [各项指标](../RESULTS.md) · [服务器条件](../SERVER_RESULTS.md) · [整机数据索引](../../analysis/README.md)
+
+| 对照问题 | 本版记录 | 关联版本 |
+|:---|:---|:---|
+| 同一存储控制器下的周期变化 | [paired_v42.json](paired_v42.json) 与 [extra.json](extra.json) | v4.2 复测与 v4.3，分别为 712,077 和 193,356 个周期 |
+| 不同总线条件的影响 | [workloads.json](workloads.json) | 模式定义见[本版测试台](../tb/README.md) |
+| 量化参数与输出误差 | [accuracy.json](accuracy.json) 与 [metric_fix.json](metric_fix.json) | 沿用 [v4.2 分层参数](../../v4.2/py/profile42.json)，本版含误差公式边界检查 |
+| 功耗与能耗 | [power_summary.json](power_summary.json) | 第 0 层独立核门级活动。整机窗口见 [Stream72](../../analysis/stream72/README.md) |
 
 本目录保存可复查的 JSON，不包含工艺模型、映射网表或音频。完整解读见 [RESULTS.md](../RESULTS.md)。
 

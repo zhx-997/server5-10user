@@ -1,6 +1,8 @@
-# v2 测试平台
+# v2 · 乘法流水、行间重叠与异常测试
 
-测试平台用来激励和核对 RTL，不参加综合，也不是已运行真实 CPU 的证明。
+[v2 总览](../README.md) · [被测 RTL](../rtl/README.md) · [语音向量](../vec/real_speech/README.md) · [语音验证报告](../validation_real_speech_20261102/README.md)
+
+v2 保留 [v1](../../v1/tb/README.md) 的算术、总线与矩阵测试，并增加[流水边界](tb_kwt_mul_pipeline.sv)、[行间重叠](tb_kwt_overlap.sv)和[异常恢复](tb_kwt_negative.sv)。表中的系统测试由测试台产生 NICE 请求。
 
 | 文件 | 验证内容 | 通过意义 |
 |---|---|---|
@@ -16,6 +18,4 @@
 
 从根运行：`python v2/py/run_xsim.py --tag learn_system --tops tb_kwt_system`。原始日志归档，现有脚本会重建 build。
 
-工作日志：2026-11-01 补充目录导航；功能源码和固定向量未修改。历史原始产物已按哈希归档，正式 ZIP 保持原字节。
-
-[返回工作区首页](../../README.md)
+在[服务器记录](../SERVER_RESULTS.md)中，58 项异常场景与 13 组语音输入的 377 项测试分开统计。

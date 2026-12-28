@@ -1,6 +1,6 @@
-# 版本复现顺序
+# v4.1 · Block8 向量与实验复现
 
-先读 [HISTORY](../HISTORY.md) 的格式选择依据。本地从仓库根运行下列命令。vectors 的输入始终来自冻结 v2。5 号机的滚动原始过程和阶段上传包只在个人 v4.1 目录。
+[HISTORY.md](../HISTORY.md) 记录格式选择依据。本页给出从 [v2 原始输入](../../v2/vec/README.md)生成 [Block8 数据](../vec/fast/README.md)的步骤，命令在仓库根目录执行。服务器运行阶段另见 [reports/](../reports/README.md)。
 
 ```powershell
 python v4.1/py/make_fast_vectors.py

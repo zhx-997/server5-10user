@@ -1,4 +1,8 @@
-# 测试台与通过条件
+# v4.3 · 四种总线条件下的独立核测试
+
+[v4.3 总览](../README.md) · [四路向量](../vec/streams/README.md) · [公共控制器](../integration/upstream/README.md) · [结果字段](../results/README.md)
+
+本目录的 `MODE` 选择总线应答模型。下表的模式 3 用于比较 v4.2 和 v4.3。后续 [Stream72 整机测试](../../soc/stream72/README.md#41-单层时序对照)也有 `MODE` 参数，其中模式 3 选择按组取数和定速 GPIO 传输，两处参数的含义不同。
 
 | 测试文件 | 用途 |
 |---|---|
@@ -21,4 +25,4 @@ RTL 模式逐一对照所有有效 MAC 的 40 位和；内存端逐字核对 Y �
 python -B v4.3/py/run_xsim.py --tops tb_kwt_public_sram --tag public_manual
 python -B v4.3/py/run_xsim.py --tops tb_kwt_stream_dot --tag dot_manual
 ```
-默认 Vivado 2023.2 安装于 D:/vivado，可用 `--bin` 覆盖。全回归和 EDA 命令见 [服务器手册](../SERVER_GUIDE.md)。这些测试不是完整 E203 CPU 固件验收。
+Vivado 2023.2 的程序目录可通过 `--bin` 指定。全套测试与 EDA 命令见[服务器手册](../SERVER_GUIDE.md)。处理器实际执行固件的记录见 [P7 整机实验](../../VERIFICATION.md#5-e203-固件驱动的系统仿真)。

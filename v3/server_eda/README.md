@@ -1,4 +1,8 @@
-# EDA 流程 · 仿真、映射与验收
+# v3 · 独立核综合、单元调整与验收
+
+[运行步骤](../SERVER_GUIDE.md) · [实测结果](../SERVER_RESULTS.md) · [公开摘要](../results/README.md) · [运行报告](../reports/README.md)
+
+本版先映射八列分段累加核心，再调整五个单元。[初次映射](../results/first_mapping/README.md)保留首次测量，[qualified200](../implementation/qualified200/README.md) 对应调整后的网表。对比预取设计时使用 [v3.1](../../v3.1/server_eda/README.md) 自己重新综合的网表。
 
 版本根 Makefile 是统一入口，本目录的 [Makefile](Makefile) 将同名命令转回上级。日常使用见 [服务器手册](../SERVER_GUIDE.md)。
 

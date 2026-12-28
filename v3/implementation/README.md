@@ -1,4 +1,6 @@
-# 映射实现 · 服务器私有目录
+# v3 · 初次映射、qualified200 与重新综合
+
+[v3 总览](../README.md) · [首次候选](../results/first_mapping/README.md) · [五单元修复](qualified200/README.md) · [测量摘要](../results/ppa.json)
 
 `qualified200/` 对应经过 200 MHz 鉴定的 v3 完整核心。`rebuilt/` 是 `make synth` 成功后从当前源代码产生的实现，用 `NETLIST=rebuilt` 显式选择。版本根 `make timing` 默认检查 qualified200。
 

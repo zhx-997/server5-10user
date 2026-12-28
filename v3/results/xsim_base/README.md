@@ -1,4 +1,8 @@
-# 最终基础回归 · Windows XSim
+# v3 · XSim 基础向量测试
+
+[v3 结果目录](../README.md) · [编译与校验记录](results.json) · [矩阵日志](tb_kwt_system.log) · [语音激活对照](../xsim_worst/README.md)
+
+本目录按测试顶层保存七份日志。与 `xsim_worst` 对照时，先匹配 `tb_kwt_system` 的输入组和层号，再核对核心周期。
 
 results.json 给出实际编译的 RTL/TB 和向量 SHA。每个 tb_*.log 对应一个自检顶层。检查算术 260、v3 专项进位 7、ICB 4、系统 29、重叠 5、异常恢复 58 和乘法边界 524288 的完整通过计数。乘法测试含空拍和复位时总检查次数为 527566。
 
