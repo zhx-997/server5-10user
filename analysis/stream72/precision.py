@@ -23,13 +23,13 @@ def digest(path):
 
 
 data = json.loads(a.report.read_text())
-weights = root / "01_核心参考/keyword-transformer-master/models_data_v2_12_labels/kwt1"
+weights = root / "reference/kwt/models_data_v2_12_labels/kwt1"
 for name, path in {
     "weights_data": weights / "best_weights.data-00000-of-00001",
     "weights_index": weights / "best_weights.index",
-    "profile": root / "v4.3/py/profile42.json",
-    "rice": root / "v4.3/py/rice.py",
-    "metric": root / "v4.3/py/precision_metrics.py",
+    "profile": root / "reference/py/profile42.json",
+    "rice": root / "reference/py/rice.py",
+    "metric": root / "reference/py/precision_metrics.py",
     "qualification_script": root / "soc/stream72/accuracy.py",
 }.items():
     verify(digest(path) == data[f"{name}_sha256"], name)

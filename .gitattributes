@@ -1,17 +1,11 @@
-01_核心参考/keyword-transformer-master/models_data_v2_12_labels/kwt3/best_weights.data-00000-of-00001 filter=lfs diff=lfs merge=lfs -text
-01_核心参考/keyword-transformer-master/models_data_v2_12_labels/kwt3/last_weights.data-00000-of-00001 filter=lfs diff=lfs merge=lfs -text
-03_过程与分析/05_工具/tf24_env/Lib/site-packages/tensorflow/python/_pywrap_tensorflow_internal.lib filter=lfs diff=lfs merge=lfs -text
-03_过程与分析/05_工具/tf24_env/Lib/site-packages/tensorflow/python/_pywrap_tensorflow_internal.pyd filter=lfs diff=lfs merge=lfs -text
-# Keep checked source/vector bytes reproducible in Windows and Linux clones.
-v2/vec/** -text
-v2/server_eda/easy.py -text
-v3/** -text
-v3.1/** -text
-v4/** -text
-v4.1/** -text
-v4.2/** -text
-v4.3/** -text
-soc/stream72/** text eol=lf
-analysis/refs/** text eol=lf
-analysis/stream72/** text eol=lf
-physical/stream72/** text eol=lf
+* text=auto eol=lf
+reference/raw/** -text
+reference/kwt/** -text
+reference/py/** -text
+*.png binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.npz binary
+*.index binary
+*.data-00000-of-00001 binary

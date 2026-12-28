@@ -1,22 +1,23 @@
-# 蜂鸟 E203 整机工程
+# 蜂鸟 E203 与 Stream72 源码索引
 
-[仓库首页](../README.md) · [技术文档版本表](../docs/README.md) · [各版验证记录](../analysis/README.md)
+[仓库首页](../README.md) · [整机设计说明](stream72/README.md) · [输入与定点参考](../reference/README.md) · [仿真记录](../analysis/stream72/README.md)
 
-本目录按接入 E203 的方式分版。每套工程都调用第一线性层计算核，但装载源、启动方式和写回电路有所不同。赛时固件逐字装载的方案另见 [CONTEST.md](../CONTEST.md)。
+[build.py](stream72/build.py) 是整机编译入口。`firmware()` 生成 E203 启动映像并核对逐层量化参数，`rtl()` 列出计算与传输电路，`platform()` 将本目录的平台文件与指定版本的 E203 组合。综合使用相同的源文件选择函数，存储器和时钟模型由[综合入口](../physical/stream72/map.py)选取。
 
-| 目录 | 数据进入共享 SRAM 的方式 | 启动与输出 | 构建或验证入口 |
-|:---|:---|:---|:---|
-| [p7/](p7/README.md) | 装载器用邮箱字发布已写入的权重组数 | NICE，压缩写回 | [组件与矩阵测试](p7/flow/run_local_units.py) · [整机日志](../VERIFICATION.md#5-e203-固件驱动的系统仿真) |
-| [p8/](p8/README.md) | 在原系统译码器上游仲裁装载与计算请求 | NICE，逐行完整写回 | [P8.3 构建](p8/run.py) · [P8 至 P8.3 对照](../analysis/fc1/README.md) |
-| [gpio72/](gpio72/README.md) | DMA 从 GPIO 接收数据，经原系统总线写入 | NICE，完整写回 | [构建脚本](gpio72/build.py) · [控制器对照](../analysis/gpio72/README.md) |
-| [stream72/](stream72/README.md) | DMA 通过 GPIO 收包，校验完成并收到写应答后按组取数 | 内存映射寄存器，完整写回 | [构建脚本](stream72/build.py) · [逐项验证](../analysis/stream72/README.md) |
+## 一次任务经过的模块
 
-## 源码复用关系
+| 阶段 | 文件 | 可核对的接口或行为 |
+|:---|:---|:---|
+| 固件启动 | [stream.S](stream72/firmware/stream.S) · [link.ld](stream72/firmware/link.ld) | 从指令存储器启动，发出清零与计算命令，轮询状态码 |
+| 总线接入 | [整机顶层](stream72/platform/kwt_e203_soc_top.v) · [子系统](stream72/platform/e203_subsys_main.v) · [总线桥](stream72/rtl/fc1_bridge.sv) | 处理器和 DMA 在原有系统总线上访问共享 SRAM |
+| 数据装载 | [装载器](stream72/rtl/fc1_loader.sv) · [读取器](stream72/rtl/fc1_reader.sv) · [解码器](stream72/rtl/kwt43_unpack.sv) | 核对 GPIO 包校验字，按已完成的分组取数，解出输入和权重 |
+| 乘加与量化 | [阵列](stream72/rtl/fc1_array.sv) · [乘法器](stream72/rtl/kwt_mul16_pipe.sv) · [点积](stream72/rtl/kwt43_dot.sv) · [量化](stream72/rtl/kwt_quantize.sv) | 默认 4 行、16 列，每个点积累加 64 项乘积与一份偏置 |
+| 写回与检查 | [写回器](stream72/rtl/fc1_writer.sv) · [整机测试台](stream72/tb/stream_tb.sv) | 按行写回 12,672 个字，比较地址、数据和最终读回结果 |
 
-[v4.3 的文件清单](../v4.3/rtl.f)描述独立核。P7、P8 和 GPIO72 在集成时分别选择计算模块、总线主接口和写回器。P8 的 [run.py](p8/run.py) 会在单独的构建目录应用 [integration.patch](p8/integration.patch)，替换独立核的写回器、乘法器和总线主接口。
+## 同名模块的选用条件
 
-Stream72 使用自己的 [fc1_bridge](stream72/rtl/fc1_bridge.sv) 和 [fc1_data](stream72/rtl/fc1_data.sv)。其中 [点积单元](../v4.3/rtl/kwt43_dot.sv)来自 v4.3，[乘法器](p8/rtl/kwt_mul16_pipe.sv)来自 P8，[子系统顶层](p7/rtl/e203_subsys_top.v)来自 P7。共享存储控制器可在[同周期应答](stream72/platform/kwt_shared_sram.sv)和[下一周期应答](p8/rtl/kwt_shared_sram.sv)之间选择。两份文件定义同名模块，由构建脚本按参数选用。
+同一份设计中只编译一份 `kwt_shared_sram.sv`。默认的 [commit](stream72/platform/kwt_shared_sram.sv) 在写入当周期返回应答，指定 `--write-ack registered` 时选取[下一周期应答的版本](stream72/platform/registered/kwt_shared_sram.sv)。两者的[配对实验](stream72/README.md#51-两种写应答方式的配对实验)保持输入、固件和阵列配置一致。
 
-## 对照一项任务
+`kwt_banked_sram.sv` 有两种实现。[仿真版本](stream72/tb/kwt_banked_sram.sv)提供可读写的存储器模型，[赛用综合版本](../physical/stream72/kwt_banked_sram.sv)实例化存储器宏。公开工艺的映射和面积换算见[物理设计目录](../physical/README.md)。
 
-P7 的有效结果字数随码流长度变化。P8、GPIO72 和 Stream72 都写回 99 × 256 个 INT16 元素，每层固定写回 12,672 个 32 位字。比较总线流量时，应分别核对输入和参数装载、加速器读请求及结果写回。各项的计时起点见[验证目录](../analysis/README.md)。
+从[硬件说明第 4 节](stream72/README.md#4-rtl-仿真与组件测试)可依次完成组件、串口和整机测试。历史 P7、P8 系列和 GPIO72 的源码位置见[归档目录](../docs/README.md#历史版本)。

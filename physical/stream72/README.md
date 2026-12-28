@@ -8,7 +8,7 @@
 | [arrays.json](../../analysis/stream72/arrays.json) | 三种阵列和两组对照的整机映射面积、功耗与任务周期 |
 | [chip.json](../../analysis/stream72/chip.json) | 4 × 16 主配置的整机布线、寄生参数、时序复核及逻辑等价性 |
 
-本目录采用公开 Nangate45 工艺进行物理实现。第 5 节单列赛用 SMIC40 的接口。历史提交版的综合结果见[参赛材料](../../docs/archive/README.md)，P8.2 和 P8.3 的分模块测量见[公开库对照](../../analysis/ppa/README.md)。
+本目录记录 Stream72 在 Nangate45 典型角下的综合、布局布线和时序分析。第 5 节说明如何接入赛用 SMIC 40 nm HVT 工艺库。参赛版由固件逐字装载，使用赛用库取得的两份综合结果见[提交材料对照表](../../docs/archive/README.md#两次综合的结果)。
 
 Stream72 采用分层物理设计。单个乘加列包含 4 个共享权重和偏置的乘加单元。完成单列布局布线后，提取其引脚位置和接口时序。加速器集成 16 个乘加列、72 块单端口 SRAM 及控制逻辑，整机通过 32 位系统总线与 E203 连接。
 
@@ -108,7 +108,7 @@ Yosys 给函数内部的临时信号编号，避免将源文件路径带进活�
 
 ```bash
 bash physical/stream72/gate.sh "$RUN/hierarchical.v" "$PDK" build/r4/fw.hex \
-  v4.3/vec/streams build/gate
+  build/streams build/gate
 build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee build/audio-rtl.log
 build/gate/obj/Vstream_tb +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee build/audio-gate.log
 python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.log \
@@ -124,7 +124,7 @@ python3 -B analysis/stream72/check_gate.py build/gate/worst.log build/gate/base.
 iverilog -g2012 -s stream_tb -DFC1_MAPPED -DFC1_ROWS=4 -o build/gate/check.vvp \
   soc/stream72/tb/stream_tb.sv physical/stream72/models.sv \
   build/gate/cells.v build/soc/hierarchical.v
-vvp build/gate/check.vvp +VEC=v4.3/vec/streams/worst +FW=build/r4/fw.hex \
+vvp build/gate/check.vvp +VEC=build/streams/worst +FW=build/r4/fw.hex \
   +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=1
 ```
 
@@ -343,7 +343,7 @@ OpenROAD 在整机电源网络检查中采用默认开关活动率，传播 50 �
 
 ```bash
 bash physical/stream72/gate_activity.sh build/soc "$PDK" build/r4/fw.hex \
-  v4.3/vec/streams build/power build/validation600/tasks
+  build/streams build/power build/validation600/tasks
 python3 -B analysis/stream72/check_gate.py build/power/worst.log build/power/base.log \
   --speech build/audio-rtl.log build/power/audio.log --record build/power/gate.csv
 cmp build/gate.csv build/power/gate.csv
@@ -423,7 +423,7 @@ python3 -B analysis/stream72/pin_coverage.py "$POWER_DIR" build/power/pin_covera
 本实验依赖第 4.1 节的 4 × 16 功耗记录和逐引脚检查结果。按[硬件说明](../../soc/stream72/README.md)编译 `r2`、`r8` 和 `registered`，沿用第 3 节的 Bash 环境。各阵列与应答电路分别综合，仿真前核对各版本的驱动二进制文件是否一致。
 
 ```bash
-fixed=v4.3/vec/streams
+fixed=build/streams
 validation=build/validation600
 audio=$validation/tasks
 for rig in r2 r8 registered; do
@@ -488,6 +488,27 @@ python3 -B analysis/stream72/compare_arrays.py collect \
 
 ## 5. 赛用 SMIC40 工艺接口
 
-`--target contest` 使用项目保存的标准端口定义，检查 8 个 RAMSP1024X16、64 个 RAMSP128X16、24 个 RAMSP8KX32、8 个 RAMSP4KX64。前两项构成新增存储，后两项组成共享 SRAM 和两个 TCM。计数在综合及展开层次后执行，要求 0 个组合强连通分量并通过结构检查。处理器上游的看门狗保留原异步复位反馈，平台移植时需核对复位脉冲及恢复和移除时间。
+`--target contest` 按[存储器宏端口](memory_ports.sv)和[加速器存储声明](cells.sv)展开设计，再由[综合脚本](map.tcl)检查各型号实例数和组合逻辑环路。平台存储器中，`RAMSP8KX32` 和 `RAMSP4KX64` 每块均为 32 KiB，分别接 32 位和 64 位数据端口。
 
-[Design Compiler 脚本](contest_dc.tcl)使用 `STREAM72_PATHS` 指定的私有库路径配置和 `STREAM72_LISTS` 指定的源文件清单目录。清单应在获授权的运行环境中生成，`sources.f` 不包含端口声明或公开库模型。脚本按原项目的 HVT、慢快角、Milkyway 和 TLU+ 组合准备，未在赛用服务器执行。仓库只提供可公开的 RTL、测试、约束和统计记录。
+| 用途 | 宏型号和数量 | 容量 |
+|:---|:---|---:|
+| 加速器内部 | 8 × `RAMSP1024X16`、64 × `RAMSP128X16` | 32 KiB |
+| [共享 SRAM](../../soc/stream72/platform/kwt_shared_sram.sv) | 16 × `RAMSP8KX32` | 512 KiB |
+| 数据紧耦合存储器（DTCM） | 8 × `RAMSP8KX32` | 256 KiB |
+| 指令紧耦合存储器（ITCM） | 8 × `RAMSP4KX64` | 256 KiB |
+
+共享 SRAM 和 DTCM 共用同一型号，因此综合报告把两者合计为 24 块。`--target contest` 要求组合强连通分量为零，并通过结构检查。处理器上游的看门狗保留原异步复位反馈，平台移植时需核对复位脉冲及恢复和移除时间。
+
+[Design Compiler 脚本](contest_dc.tcl)从 `STREAM72_LISTS` 目录读取 [map.py](map.py) 生成的 `sources.f` 和 `includes.f`。`sources.f` 使用[存储器宏实例](kwt_banked_sram.sv)，省去仅供结构检查的端口声明。仿真用的[同名行为模型](../../soc/stream72/tb/kwt_banked_sram.sv)由 RTL 构建脚本单独加载。
+
+`STREAM72_PATHS` 指向本地 Tcl 文件，需在具备授权的环境中配置下列变量。
+
+| 变量 | 用途 |
+|:---|:---|
+| `RUN_ROOT` | 保存网表、时序报告和运行目录 |
+| `LIB_PATH` | SMIC 40 nm HVT 标准单元的快角与慢角库 |
+| `SMALL_SRAM_DERIVED`、`LARGE_SRAM_ROOT` | 加速器内部存储及平台存储的时序库 |
+| `TECHNOLOGY_FILE`、`MW_REFERENCE` | Milkyway 工艺文件与参考库 |
+| `TECH_MAP`、`RC_DIRECTORY` | 层映射以及含 `CMAX.tluplus`、`CMIN.tluplus` 的目录 |
+
+Stream72 的赛用接口验证到结构检查和源文件清单生成。赛用库和服务器上的 DC 拓扑综合记录对应[参赛版](../../CONTEST.md#参赛环境--smic-40-nm-hvt)。

@@ -1,4 +1,0 @@
-compile: exit 0, 4.78s
-elaborate_tb_kwt_system: exit 0, 11.55s
-tb_kwt_system: exit 0, 117.42s
-ALL PASS, 29/29 NICE/matrix scenarios PACK=1 WAW=7

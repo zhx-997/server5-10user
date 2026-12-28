@@ -11,7 +11,7 @@ args = parser.parse_args()
 sys.path.insert(0, str(args.mgpr.resolve() / "numeric"))
 from convert import convert
 
-raw = Path(__file__).resolve().parents[2] / "v2/vec"
+raw = Path(__file__).resolve().parents[2] / "reference/raw"
 for name, source in (("worst", raw / "real_speech/worst"), ("base", raw)):
     for layer in range(12):
         prefix = f"layer{layer:02}"

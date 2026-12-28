@@ -6,7 +6,7 @@
   "period": 5,
   "mode": 3,
   "firmware_sha256": "659ebf5c18615ab53adac3c5d7643f48e50da4a135d65b7dddf171d39d123628",
-  "accuracy_sha256": "e90577b11451ecdad764ed9f52acfe4efa1605dd306bd44ecb596ba948071480",
+  "accuracy_sha256": "c050015e0bb13ff37009738bf552571ecdf902240abb33cd50e09d073d55b10a",
   "registered": {
     "tasks": 7200,
     "cycles": 433325396,

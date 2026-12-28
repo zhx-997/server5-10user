@@ -1,8 +1,8 @@
 # Stream72 的硬件设计与仿真
 
-[整机版本表](../README.md) · [赛题要求](../../docs/requirements.md) · [整机测试台](tb/stream_tb.sv) · [验证记录与复算](../../analysis/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [图纸与源码](../../docs/stream72/README.md)
+[整机源码索引](../README.md) · [赛题要求](../../docs/requirements.md) · [整机测试台](tb/stream_tb.sv) · [验证记录与复算](../../analysis/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [图纸与源码](../../docs/stream72/README.md)
 
-本版通过内存映射寄存器启动。对照 [GPIO72](../gpio72/README.md) 时，可以沿 GPIO、共享 SRAM、乘加阵列的顺序检查数据通路。对照 [v4.3](../../v4.3/README.md) 时，重点看复用的点积单元和替换后的[完整矩阵写回器](rtl/fc1_writer.sv)。实际编译的模块由 [build.py](build.py) 选择。
+蜂鸟 E203 通过内存映射寄存器启动 Stream72。固件给出层号和传输参数，DMA 从 GPIO 分组装载输入和权重，计算结果经[写回器](rtl/fc1_writer.sv)按行写入共享 SRAM。[构建脚本](build.py)从本目录选择电路、平台接口和仿真模型，量化参数与原始矩阵见[数值参考](../../reference/README.md)。
 
 Stream72 计算 KWT-1 编码器前馈网络的第一个线性层（FC1）。一次任务使用一层的输入矩阵 $X$、权重矩阵 $W$ 和偏置 $b$，输出 $99\times256$ 个元素。每个输出通道共用一个偏置，计算式为
 
@@ -43,9 +43,9 @@ $$
 
 **图 2　64 项点积的数据通路。** 累加器以偏置为初值，红色虚线表示部分和及进位的反馈路径。最后一个乘积到达后，电路保存当前点积的累加结果，两级进位合并可与下一次点积重叠执行。[TikZ 源码](../../docs/stream72/dot.tex)
 
-按[量化参数](../../v4.3/py/profile42.json)，输入 X 和权重 W 的小数位数分别为 11 和 16。乘积有 27 位小数，偏置采用相同的小数位数。由于 X 的最低 1 位和 W 的最低 3 位已清零，[四级乘法器](../p8/rtl/kwt_mul16_pipe.sv)采用 15 × 13 位有符号乘法，乘积低位补 4 个零以恢复原定点尺度。
+按[量化参数](../../reference/py/profile42.json)，输入 X 和权重 W 的小数位数分别为 11 和 16。乘积有 27 位小数，偏置采用相同的小数位数。由于 X 的最低 1 位和 W 的最低 3 位已清零，[四级乘法器](rtl/kwt_mul16_pipe.sv)采用 15 × 13 位有符号乘法，乘积低位补 4 个零以恢复原定点尺度。
 
-[点积单元](../../v4.3/rtl/kwt43_dot.sv)将 40 位累加器分为低 14 位、中 13 位和高 13 位。段间进位寄存一个周期后参与累加。最后一项完成后合并剩余进位，按最接近值舍入，等距时取偶数。超出 INT16 范围的结果按上下限饱和，输出保留 11 位小数。
+[点积单元](rtl/kwt43_dot.sv)将 40 位累加器分为低 14 位、中 13 位和高 13 位。段间进位寄存一个周期后参与累加。最后一项完成后合并剩余进位，按最接近值舍入，等距时取偶数。超出 INT16 范围的结果按上下限饱和，输出保留 11 位小数。
 
 [阵列](rtl/fc1_array.sv)每批处理 4 行、16 列，连续 64 个周期接收操作数。99 行分为 25 批，最后一批仅写回 3 行。256 列分为 16 组，发出全部局部存储器读请求共需 25 × 16 × 64 = 25,600 个周期。计算期间，控制器可访问另一页存储器，依次写回上一组结果并预取下一组权重。
 
@@ -85,7 +85,7 @@ $$
 
 读操作在下一周期返回数据。写回器允许在前一笔应答返回前发出后续请求，但 E203 的存储译码器在共享 SRAM 接口上只允许一笔未完成请求。所有访问最终通过同一个 32 位端口。任务耗时包含末笔写请求到应答返回的等待时间。
 
-第 4 节默认采用同周期写应答。构建[延迟一个周期应答的对照版](../p8/rtl/kwt_shared_sram.sv)时，增加 `--write-ack registered` 并指定独立输出目录。比较时保持固件、发送间隔和 `+MODE=3` 一致。
+第 4 节默认采用同周期写应答。构建[延迟一个周期应答的对照版](platform/registered/kwt_shared_sram.sv)时，增加 `--write-ack registered` 并指定独立输出目录。比较时保持固件、发送间隔和 `+MODE=3` 一致。
 
 ### 3.3 地址分配与控制寄存器
 
@@ -127,8 +127,8 @@ export TMPDIR="$PWD/build/scratch"
 git clone --filter=blob:none --sparse https://github.com/riscv-mcu/e203_hbirdv2.git build/hbird
 git -C build/hbird switch --detach 9f3e34f337f5d0a1236a285871ffa2032491617a
 git -C build/hbird sparse-checkout set rtl/e203
-python3 -B v4.3/py/scalar_vectors.py
-bash soc/stream72/tb/components.sh build/components v4.3/vec/streams
+python3 -B reference/py/scalar_vectors.py
+bash soc/stream72/tb/components.sh build/components build/streams
 bash soc/stream72/tb/uart.sh build/hbird/rtl/e203 build/uart
 python3 -B soc/stream72/build.py build/hbird/rtl/e203 build/r4 --rows 4
 ```
@@ -137,11 +137,9 @@ python3 -B soc/stream72/build.py build/hbird/rtl/e203 build/r4 --rows 4
 
 两次仿真使用相同的 4 × 16 阵列、固件和 `worst` 第 0 层输入。共享 SRAM 在写入的同一周期应答，GPIO 包内每 5 个周期传送一个字。模式 2 在全部装载完成后开始取数，模式 3 按组取数。
 
-此处的 `+MODE=3` 选择定速 GPIO 和分组取数。在 [v4.3 独立核测试台](../../v4.3/tb/README.md)中，同名参数选择的是公共 E203 SRAM 控制器。
-
 ```bash
 for mode in 2 3; do
-  build/r4/sim +VEC=v4.3/vec/streams/worst +FW=build/r4/fw.hex +MODE=$mode +PERIOD=5 +FIRST=0 +LAYERS=1
+  build/r4/sim +VEC=build/streams/worst +FW=build/r4/fw.hex +MODE=$mode +PERIOD=5 +FIRST=0 +LAYERS=1
 done
 ```
 
@@ -162,13 +160,14 @@ done
 
 ```bash
 for suite in worst base; do
-  build/r4/sim +VEC=v4.3/vec/streams/$suite +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12
+  build/r4/sim +VEC=build/streams/$suite +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12 | tee "build/r4/$suite.log"
 done
-build/r4/sim +VEC=v4.3/vec/streams/worst +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=1 +BAD_CHECK
+python3 -B analysis/stream72/check_gate.py build/r4/worst.log build/r4/base.log --rows 4 --mode 3
+build/r4/sim +VEC=build/streams/worst +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=1 +BAD_CHECK
 python3 -B analysis/stream72/verify.py
 ```
 
-`verify.py` 分别复核[同周期写应答](../../analysis/stream72/commit.csv)和[延迟一个周期应答及 GPIO72](../../analysis/stream72/cycles.csv)的记录。构建 32 路和 128 路阵列时，将 `--rows` 分别设为 2 和 8，并使用独立的构建目录。GPIO 逐字应答对应 `+MODE=1`。
+`check_gate.py` 将本次仿真的 24 项逐层记录与[同周期写应答数据](../../analysis/stream72/commit.csv)核对。`verify.py` 同时复核[延迟一个周期应答及 GPIO72](../../analysis/stream72/cycles.csv)的记录。构建 32 路和 128 路阵列时，将 `--rows` 分别设为 2 和 8，并使用独立的构建目录。GPIO 逐字应答对应 `+MODE=1`。
 
 <details>
 <summary>复现五种配置的整机周期统计</summary>
@@ -184,7 +183,7 @@ for pair in 2-3 4-3 8-3 4-1 4-2; do
   rows=${pair%-*}
   mode=${pair#*-}
   for suite in worst base; do
-    "build/r$rows/sim" +VEC="v4.3/vec/streams/$suite" +FW="build/r$rows/fw.hex" \
+    "build/r$rows/sim" +VEC="build/streams/$suite" +FW="build/r$rows/fw.hex" \
       +MODE="$mode" +PERIOD=5 +FIRST=0 +LAYERS=12
   done > "build/$pair.log"
 done
@@ -214,7 +213,7 @@ cmp analysis/stream72/commit.csv build/rebuilt.csv
 下载 Speech Commands V2 需要 Python 3.10 或更新版本。指定的 KWT-1 模型和 `best_weights` 在独立环境中运行，使用 Python 3.8.20、TensorFlow CPU 2.4.0、TensorFlow Addons 0.12.1、NumPy 1.19.5、SciPy 1.7.3 和 protobuf 3.20.3。
 
 ```bash
-python3 -B v2/py/download_speech_commands.py --out build/commands
+python3 -B reference/py/download_speech_commands.py --out build/commands
 ```
 
 切换到模型环境后执行以下命令。
@@ -226,7 +225,7 @@ python3 -B analysis/stream72/precision.py --report build/validation600/accuracy.
 build/r4/sim +VEC=build/validation600/tasks +FW=build/r4/fw.hex +MODE=3 +PERIOD=5 +FIRST=0 +LAYERS=12
 ```
 
-选样时使用种子 59185，按[样本记录](../../v4.3/results/accuracy_provenance.json)逐项核对，每类 50 条，静音使用全零波形。脚本先核对 162 个模型张量，再逐条执行浮点推理。每层 FC1 的输入取自这一层注意力之后第一次归一化的输出。
+选样时使用种子 59185，按[样本记录](../../reference/accuracy_provenance.json)逐项核对，每类 50 条，静音使用全零波形。脚本先核对 162 个模型张量，再逐条执行浮点推理。每层 FC1 的输入取自这一层注意力之后第一次归一化的输出。
 
 写回器直接存储 F11 格式的 INT16 整数。控制字保留 `sy` 字段，写回阶段不再移位。与浮点参考比较时，写回值除以 2,048。例如，整数 2,048 对应实数 1.0。脚本以双精度浮点数逐元素复核舍入，40 位整数在该精度下可精确表示。
 

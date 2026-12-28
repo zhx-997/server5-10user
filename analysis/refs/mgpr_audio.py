@@ -12,15 +12,15 @@ from types import SimpleNamespace
 import numpy as np
 
 root = Path(__file__).resolve().parents[2]
-kwt = root/"01_核心参考/keyword-transformer-master"
-sys.path.insert(0, str(root/"v4.3/py"))
+kwt = root/"reference/kwt"
+sys.path.insert(0, str(root/"reference/py"))
 sys.path.insert(0, str(kwt))
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import tensorflow as tf
 import tensorflow_addons as tfa
 from kws_streaming.models import models, kws_transformer
-from make_vectors43 import emit, pairs
+from vector_io import emit, pairs
 from numeric_model import encode
 from precision_metrics import nrmse_from_sums
 from streams43 import frame
@@ -98,8 +98,8 @@ def main():
     status.assert_existing_objects_matched()
     status.expect_partial()
     require(len(model.weights) == evidence["checkpoint_tensors"], "checkpoint")
-    cases = json.loads((root/"v4.3/results/accuracy_provenance.json").read_bytes())
-    profiles = json.loads((root/"v4.3/py/profile42.json").read_bytes())["profiles"]
+    cases = json.loads((root/"reference/accuracy_provenance.json").read_bytes())
+    profiles = json.loads((root/"reference/py/profile42.json").read_bytes())["profiles"]
     validation = set((args.data/"validation_list.txt").read_text().splitlines())
     records = []
     require(len(evidence["validation_tasks"]) == 12, "task count")

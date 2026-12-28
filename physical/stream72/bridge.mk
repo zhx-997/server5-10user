@@ -1,9 +1,9 @@
 export DESIGN_NAME = fc1_bridge
 export PLATFORM = nangate45
-export VERILOG_FILES = $(sort $(wildcard $(FC1_ROOT)/soc/stream72/rtl/*.sv)) \
-                       $(FC1_ROOT)/v4.3/rtl/kwt43_unpack.sv \
-                       $(FC1_ROOT)/v4.3/rtl/kwt_sp_ram.sv \
-                       $(FC1_ROOT)/analysis/ppa/memory.sv
+export VERILOG_FILES = $(sort $(wildcard $(FC1_ROOT)/soc/stream72/rtl/fc1_*.sv)) \
+                       $(FC1_ROOT)/soc/stream72/rtl/kwt43_unpack.sv \
+                       $(FC1_ROOT)/soc/stream72/rtl/kwt_sp_ram.sv \
+                       $(FC1_ROOT)/physical/stream72/memory.sv
 export VERILOG_DEFINES = -DFC1_HARD_COLUMN
 export SDC_FILE = $(FC1_ROOT)/physical/stream72/stream.sdc
 export ADDITIONAL_LEFS = $(COLUMN_DIR)/fc1_column.lef \

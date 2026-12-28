@@ -24,9 +24,9 @@ out.mkdir(parents=True, exist_ok=True)
 sources, includes = ([] if a.target in ("chip", "shared") else rtl()), []
 top = "fc1_bridge"
 if a.target in ("macros", "contest"):
-    sources.append(root / "analysis/gpio72/cells.sv")
+    sources.append(here / "cells.sv")
 else:
-    sources.append(root / "analysis/ppa/memory.sv")
+    sources.append(here / "memory.sv")
 if a.target == "shared":
     top = "kwt_shared_sram"
     stage, _ = platform(a.e203.resolve(strict=True), a.write_ack)
@@ -41,7 +41,7 @@ if a.target in ("soc", "chip", "contest"):
     soc, includes = platform(stage, a.write_ack)
     if a.target == "contest":
         sources.extend(p for p in soc if p.name != "sirv_sim_ram.v")
-        sources.append(root / "soc/p7/rtl/kwt_banked_sram.sv")
+        sources.append(here / "kwt_banked_sram.sv")
         sources.append(here / "contest_tcm.sv")
         sources.append(here / "memory_ports.sv")
     else:

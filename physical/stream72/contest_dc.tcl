@@ -1,5 +1,5 @@
 # Run only with the licensed standard-cell, memory, Milkyway and RC views.
-# STREAM72_PATHS defines the same library variables as soc/p7/flow/paths.tcl.
+# STREAM72_PATHS supplies the library and technology paths listed in README.md.
 set_app_var sh_continue_on_error false
 set initial_errors [get_message_info -error_count]
 if {![shell_is_in_topographical_mode]} {error "dc_shell -topographical_mode is required"}

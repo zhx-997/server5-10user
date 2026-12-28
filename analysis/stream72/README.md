@@ -1,8 +1,8 @@
 # Stream72 验证记录与复算
 
-[各版验证记录](../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [赛题与计分](../../docs/requirements.md) · [开源工程对照](../refs/README.md)
+[验证目录](../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md) · [赛题与计分](../../docs/requirements.md) · [开源工程对照](../refs/README.md)
 
-本目录保存 Stream72 的逐项记录、汇总结果和复核脚本。CSV 中一行对应一层 FC1 计算，JSON 按测试集、硬件配置或物理设计阶段汇总。`cycles.csv` 同时保留了 GPIO72 的对照行，需用 `design` 列区分。早期 P8 系列的四版日志见 [fc1/](../fc1/README.md)。
+本目录保存 Stream72 的逐项记录、汇总结果和复核脚本。CSV 中一行对应一层 FC1 计算，JSON 按测试集、硬件配置或物理设计阶段汇总。默认的同周期写应答使用 [commit.csv](commit.csv)。[cycles.csv](cycles.csv) 同时记录了延迟一周期写应答的 Stream72 和 GPIO72，按 `design` 列区分。
 
 ## 测试集与计时范围
 
@@ -29,7 +29,7 @@ python3 -B analysis/stream72/compare_arrays.py check
 | 入口 | 读取的文件 | 检查结果 |
 |:---|:---|:---|
 | [verify.py](verify.py) | [cycles.csv](cycles.csv)、[commit.csv](commit.csv) | 12 种 RTL 配置各 24 项，合计 288 项、3,649,536 个结果字 |
-| [precision.py](precision.py) | [accuracy.json](accuracy.json)、[模型权重](../../01_核心参考/keyword-transformer-master/models_data_v2_12_labels/kwt1)、[量化参数](../../v4.3/py/profile42.json) | 核对模型、量化参数及脚本的校验值，按平方和重算 12 层误差，输出 `INT16_F11_PASS` |
+| [precision.py](precision.py) | [accuracy.json](accuracy.json)、[模型权重](../../reference/kwt/models_data_v2_12_labels/kwt1/)、[量化参数](../../reference/py/profile42.json) | 核对模型、量化参数及脚本的校验值，按平方和重算 12 层误差，输出 `INT16_F11_PASS` |
 | [compare_arrays.py](compare_arrays.py) 的 `check` | 下文五份门级 CSV、[arrays.json](arrays.json)、[implementation.json](implementation.json)、[功耗](power.json)与[活动覆盖](pin_coverage.json) | 输出五组 `ARRAY_PASS` 和三项 `AUDIO_12_LOCAL`，分别对应固定任务和语音任务 |
 
 重新生成结果时，[硬件说明第 4、5 节](../../soc/stream72/README.md#4-rtl-仿真与组件测试)列出向量生成、固件编译、RTL 仿真及语音输入导出步骤。[物理设计说明第 3、4 节](../../physical/stream72/README.md#3-综合与物理实现流程)列出网表生成、门级仿真、活动采集和 `compare_arrays.py collect` 的输入路径。
@@ -80,5 +80,9 @@ python3 -B analysis/stream72/compare_arrays.py check
 | 整机布线、时序与逻辑等价性 | [chip.json](chip.json) 的 `extracted`、`replay` 和 `equivalence` | [chip.py](chip.py)、[等价性检查](../../physical/stream72/equivalence.tcl) |
 
 对 550 条不同录音和 50 条静音输入逐层统计，最大 NRMSE 出现在第 4 层，为 0.111691%。两种写应答电路各完成 7,200 项 RTL 仿真，每版核对 91,238,400 个结果字。按样本号和层号配对，同周期写应答使每项任务减少 14,828 至 17,253 个周期，整批吞吐量提高 35.15%。
+
+### 精度报告与仿真日志的对应关系
+
+`paired.json` 的 `accuracy_sha256` 和 `arrays.json` 的 `inputs.accuracy_sha256` 均指向本目录的 [accuracy.json](accuracy.json)。配对统计采用两套原始仿真日志。按当前目录重新导出 600 份任务清单后，逐项核对了各层的输入、权重、偏置和期望输出，合计 28,800 个文件，均与仿真当时的文件逐字节一致。归档分支的精度报告对应原目录下的脚本，脚本校验值随路径调整而变化。
 
 门级验证的语音组第 0 层与 `worst` 第 0 层使用相同的输入、权重和偏置。每种配置执行 36 次，覆盖 35 组不同的操作数。五组共执行 180 次，计 2,280,960 个结果字，逐项周期数和计算结果均与 RTL 记录相符。

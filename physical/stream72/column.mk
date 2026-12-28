@@ -2,9 +2,9 @@ export DESIGN_NAME = fc1_column
 export PLATFORM = nangate45
 override MAX_ROUTING_LAYER = metal6
 export MAX_ROUTING_LAYER
-export VERILOG_FILES = $(FC1_ROOT)/v4.3/rtl/kwt_quantize.sv \
-                       $(FC1_ROOT)/soc/p8/rtl/kwt_mul16_pipe.sv \
-                       $(FC1_ROOT)/v4.3/rtl/kwt43_dot.sv \
+export VERILOG_FILES = $(FC1_ROOT)/soc/stream72/rtl/kwt_quantize.sv \
+                       $(FC1_ROOT)/soc/stream72/rtl/kwt_mul16_pipe.sv \
+                       $(FC1_ROOT)/soc/stream72/rtl/kwt43_dot.sv \
                        $(FC1_ROOT)/soc/stream72/rtl/fc1_array.sv
 export SDC_FILE = $(FC1_ROOT)/physical/stream72/stream.sdc
 export CORE_UTILIZATION = 45

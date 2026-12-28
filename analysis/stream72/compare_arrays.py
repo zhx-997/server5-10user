@@ -238,7 +238,7 @@ if __name__ == "__main__":
     check.add_argument("--accuracy", type=Path, default=here/"accuracy.json")
     parser = commands.add_parser("collect", help="collect results from gate simulations and power reports")
     for subcommand in (check, parser):
-        subcommand.add_argument("--manifest", type=Path, default=here.parents[1]/"v4.3/py/stream_manifest.json")
+        subcommand.add_argument("--manifest", type=Path, default=here.parents[1]/"reference/py/stream_manifest.json")
     for key in ("soc", "activity", "builds"):
         parser.add_argument("--"+key, nargs=3, type=Path, required=True, metavar=("R2", "R4", "R8"))
     parser.add_argument("--areas", nargs=4, type=Path, required=True, metavar=("R2", "R4", "R8", "REGISTERED"))

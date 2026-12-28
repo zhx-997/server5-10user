@@ -11,13 +11,13 @@ from types import SimpleNamespace
 os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '2')
 os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 sys.dont_write_bytecode = True
-ROOT = Path(__file__).resolve().parents[2] / "v4.3"
+ROOT = Path(__file__).resolve().parents[2] / "reference"
 sys.path.insert(0, str(ROOT / "py"))
 import numpy as np
 from numeric_model import encode, quantize
 from rice import math_layer
 from precision_metrics import nrmse_from_sums, REFERENCE_RMS_FLOOR
-from make_vectors43 import emit, pairs
+from vector_io import emit, pairs
 from streams43 import frame
 
 SEED = 59185
@@ -59,7 +59,7 @@ def main():
     a = p.parse_args()
     assert 1 <= a.per_class <= 50
     a.out.mkdir(parents=True, exist_ok=True)
-    repo = ROOT.parent / '01_核心参考/keyword-transformer-master'
+    repo = ROOT / 'kwt'
     sys.path.insert(0, str(repo))
     import tensorflow as tf
     import tensorflow_addons as tfa
@@ -95,7 +95,7 @@ def main():
             rel = 'generated:zero16000' if class_id == 0 else pools[label][n]
             samples.append(dict(id=len(samples), path=rel, split='validation', label=label,
                                 class_id=class_id, silence_copy=n if class_id == 0 else None))
-    expected = json.loads((ROOT / "results/accuracy_provenance.json").read_text())
+    expected = json.loads((ROOT / "accuracy_provenance.json").read_text())
     assert samples == expected[:len(samples)]
     (a.out / 'manifest.json').write_text(json.dumps(samples, indent=2) + '\n')
     task_dir = a.out / "tasks"
@@ -156,7 +156,7 @@ def main():
     params = []
     for i, block in enumerate(transformer.enc_layers):
         w, b = block.ffn.layers[0].get_weights()
-        exported = np.load(ROOT.parent / 'v2/vec/weights' / ('layer%02d.npz' % i))
+        exported = np.load(ROOT / 'raw/weights' / ('layer%02d.npz' % i))
         assert np.array_equal(w, exported['w_float']) and np.array_equal(b, exported['b_float'])
         wi, ws = encode(w, 16, 16)
         bi, bs = encode(b, 32, 27)

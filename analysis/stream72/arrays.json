@@ -4,7 +4,7 @@
   "firmware_binary_sha256": "659ebf5c18615ab53adac3c5d7643f48e50da4a135d65b7dddf171d39d123628",
   "inputs": {
     "fixed_manifest_sha256": "ffe96b9ff10c9179db2a98ab77615b1e9c6145a0d25d52a82a66ac975ed26a39",
-    "accuracy_sha256": "e90577b11451ecdad764ed9f52acfe4efa1605dd306bd44ecb596ba948071480",
+    "accuracy_sha256": "c050015e0bb13ff37009738bf552571ecdf902240abb33cd50e09d073d55b10a",
     "executions": 36,
     "distinct_operands": 35,
     "repeated": [

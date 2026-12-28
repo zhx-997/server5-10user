@@ -2,12 +2,12 @@
 
 [技术文档目录](../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md)
 
-本目录对应寄存器启动的 Stream72。上一级的 [architecture.svg](../architecture.svg) 与 [performance.svg](../performance.svg) 对应 P8 系列，两版的装载与启动方式不同。
+四张设计图对应寄存器启动的 Stream72。系统图说明装载和写回经过的总线，点积图展开单个计算单元，时序图对照两种取数方式，布局图标出乘加列与存储器的位置。
 
 | 图件 | 可编辑源文件 | 图中数据或电路来源 |
 |:---|:---|:---|
 | [整机数据通路](system.svg) | [system.tex](system.tex) | [接口选择](../../soc/stream72/rtl/fc1_bridge.sv)与[数据控制](../../soc/stream72/rtl/fc1_data.sv) |
-| [64 项点积](dot.svg) | [dot.tex](dot.tex) | [乘法器](../../soc/p8/rtl/kwt_mul16_pipe.sv)与[分段累加](../../v4.3/rtl/kwt43_dot.sv) |
+| [64 项点积](dot.svg) | [dot.tex](dot.tex) | [乘法器](../../soc/stream72/rtl/kwt_mul16_pipe.sv)与[分段累加](../../soc/stream72/rtl/kwt43_dot.sv) |
 | [装载与计算重叠](schedule.svg) | [schedule.tex](schedule.tex) | [commit.csv](../../analysis/stream72/commit.csv) 中 `worst` 第 0 层、4 行阵列、模式 2 和 3 |
 | [宏单元布局](floorplan.svg) | [floorplan.tex](floorplan.tex) | [整机坐标](../../physical/stream72/chip_place.tcl)与[加速器坐标](../../physical/stream72/place.tcl) |
 

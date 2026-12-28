@@ -5,25 +5,24 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-v43 = root / "v4.3"
-p7 = root / "soc/p7"
-p8 = root / "soc/p8"
+reference = root / "reference"
 
 
 def rtl():
-    return [*sorted((here / "rtl").glob("*.sv")),
-            v43 / "rtl/kwt43_unpack.sv",
-            v43 / "rtl/kwt_quantize.sv", v43 / "rtl/kwt_sp_ram.sv",
-            v43 / "rtl/kwt43_dot.sv", p8 / "rtl/kwt_mul16_pipe.sv"]
+    directory = here / "rtl"
+    return [*sorted(directory.glob("fc1_*.sv")),
+            directory / "kwt43_unpack.sv", directory / "kwt_quantize.sv",
+            directory / "kwt_sp_ram.sv", directory / "kwt43_dot.sv",
+            directory / "kwt_mul16_pipe.sv"]
 
 
 def platform(up, write_ack="commit"):
-    memory = {"registered": p8/"rtl/kwt_shared_sram.sv",
+    memory = {"registered": here/"platform/registered/kwt_shared_sram.sv",
               "commit": here/"platform/kwt_shared_sram.sv"}[write_ack]
     design = [here / "platform/kwt_e203_soc_top.v", here / "platform/e203_subsys_main.v",
-              here / "platform/apb_uart.v", p7 / "rtl/e203_subsys_top.v",
+              here / "platform/apb_uart.v", here / "platform/e203_subsys_top.v",
               memory]
-    inc = [here / "platform", here / "tb", p8 / "tb", p7 / "tb", v43 / "rtl"]
+    inc = [here / "platform", here / "tb", here / "rtl"]
     local = {p.name for p in design} | {"config.v"}
     for folder in ["core", "general", "subsys", "perips", "debug", "mems", "fab"]:
         sources = sorted((up / folder).rglob("*.v"))
@@ -41,11 +40,11 @@ def firmware(out):
     exe = out / "stream.elf"
     data = out / "stream.bin"
     subprocess.run(["riscv64-unknown-elf-gcc", "-march=rv32imac_zicsr", "-mabi=ilp32",
-                    "-nostdlib", "-nostartfiles", "-Wl,--no-relax", "-T", p7 / "firmware/link.ld",
+                    "-nostdlib", "-nostartfiles", "-Wl,--no-relax", "-T", here / "firmware/link.ld",
                     here / "firmware/stream.S", "-o", exe], check=True)
     subprocess.run(["riscv64-unknown-elf-objcopy", "-O", "binary", exe, data], check=True)
     binary = data.read_bytes()
-    profiles = json.loads((v43 / "py/profile42.json").read_text())["profiles"]
+    profiles = json.loads((reference / "py/profile42.json").read_text())["profiles"]
     table = b"".join((x+16*w+256*y).to_bytes(4, "little")
                      for x, w, y in [p["shifts"] for p in profiles])
     if not binary.endswith(table) or len(binary) > 16384 or len(binary) % 4:
@@ -70,8 +69,8 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True, parents=True)
     firmware(out)
     soc, inc = platform(a.e203.resolve(strict=True), a.write_ack)
-    sources = [here / "tb/stream_tb.sv", v43 / "tb/kwt_sram_sim.sv",
-               p8 / "tb/kwt_banked_sram.sv", *rtl(), *soc]
+    sources = [here / "tb/stream_tb.sv", here / "tb/kwt_sram_sim.sv",
+               here / "tb/kwt_banked_sram.sv", *rtl(), *soc]
     options = ["--lint-only"] if a.lint else ["--binary"]
     if a.activity:
         options = ["--cc", "--exe", "--build", "--trace-saif", "--trace-underscore",
