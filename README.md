@@ -8,6 +8,13 @@
 
 赛时提交的报告、技术文档和演示稿集中在 [docs/archive/](docs/archive/README.md)。`v1/` 至 `v4.3/` 按版本保存独立计算核，`soc/` 保存接入蜂鸟 E203 后的整机工程。当前整机版本为 **Stream72**。
 
+| 版本 | 工艺与标准单元库 | 仿真、综合与物理设计 |
+|:---|:---|:---|
+| [参赛版 · GPIO 装载](CONTEST.md) | **SMIC 40 nm HVT** | **Synopsys VCS** 整机 RTL 仿真，**Design Compiler（DC）** 拓扑综合与时序分析 |
+| [赛后重构 · Stream72](physical/stream72/README.md) | **Nangate45** | Verilator、Icarus Verilog 仿真，Yosys 综合，OpenROAD 布局布线，KLayout 检查版图 |
+
+[参赛技术文档](docs/archive/KWT-FC1-submission.docx)表 18 列出了 SMIC 40 nm 标准单元库与 SRAM 模型。Stream72 保留了面向赛用库的 [DC 脚本](physical/stream72/contest_dc.tcl)，当前公布的 Stream72 版图、时序与功耗数据来自 Nangate45。
+
 ## 赛题与参赛材料
 
 | 查阅内容 | 文档 | 资料范围 |

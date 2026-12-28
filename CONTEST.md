@@ -4,6 +4,12 @@
 
 [项目首页](README.md) · [赛题与评分](docs/requirements.md) · [设计报告与答辩材料](docs/archive/README.md) · [独立核与 P7 研究版本](VERIFICATION.md)
 
+## 参赛环境 · SMIC 40 nm HVT
+
+整机 RTL 仿真使用 **Synopsys VCS 2020.03-SP2-6**，加载 E203 启动固件和平台 SRAM 功能模型，逐层核对 12 组固定输入的写回结果。综合使用 **Synopsys Design Compiler T-2022.03-SP5-5** 的拓扑模式，顶层为 `kwt_e203_soc_top`，目标频率为 150 MHz。
+
+[提交版技术文档](docs/archive/KWT-FC1-submission.docx)表 18 列出了 SMIC 40 nm HVT 标准单元与存储器模型。下文的面积和时序来自这套环境，赛后 Stream72 的 Nangate45 结果见[物理设计记录](physical/stream72/README.md)。
+
 ## 竞赛版的数据通路
 
 设计任务是用蜂鸟 E203 调度一个定点矩阵加速器。一次任务计算 **Y = XW + b**，其中 X 为 99 × 64，W 为 64 × 256。12 个任务使用对应编码器层的输入和参数。
