@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream72 · 从指令到版图</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#080f18;--ink:#f0f4fa;--light:#a1b3c6;--line:#2c3b4b;--accent:#ffd082;--mark:#182432;--song:"Noto Serif SC","Songti SC",SimSun,serif;--mono:Consolas,monospace}
+body[data-film="1"]{--bg:#f7f6f2;--ink:#141718;--light:#535c60;--line:#ced1cf;--accent:#0c4249;--mark:#e4ebe8}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--song)}
+main{width:min(1580px,94%);margin:0 auto;padding:clamp(18px,3.5vh,45px) 0}
+header,.controls,.line,.switch{display:flex;align-items:center}
+header{justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1,h2,p{margin:0}
+h1{font:600 35px/1.2 "Times New Roman",serif;letter-spacing:-1.2px}
+h1 small{font:500 15px var(--mono);color:var(--light);letter-spacing:.02em;margin-left:20px}
+button,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;white-space:nowrap}
+button{padding:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.switch{border:1px solid var(--line);padding:3px;gap:3px}
+.switch button{padding:7px 19px;font-size:15px}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,22%);gap:clamp(20px,2.5vw,42px);margin:26px 0 14px}
+#deck{min-width:0;align-self:start}
+.stage{background:#050a10;aspect-ratio:16/9;position:relative;isolation:isolate}
+video{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;cursor:pointer}
+video:focus{outline:0}
+#hits{position:absolute;inset:0;pointer-events:none}
+#hits button{position:absolute;pointer-events:auto;background:none;cursor:zoom-in}
+#hits button:hover,#hits button:focus-visible{outline:3px solid #206876;outline-offset:2px;background:#13677716}
+#deck:fullscreen{background:var(--bg);display:flex;justify-content:center;align-items:center;flex-direction:column}
+#deck:fullscreen .stage,#deck:fullscreen .playbar{width:min(100vw,calc((100vh - 98px)*16/9))}
+.line{justify-content:space-between;gap:12px}
+.playbar{padding:15px 0 0}
+.rail{position:relative;width:100%;height:18px}
+input[type=range]{display:block;width:100%;height:18px;cursor:pointer;accent-color:var(--accent);margin:0;position:relative;z-index:1}
+.controls{gap:14px;margin-top:10px}
+.controls button,.controls select{min-height:36px;min-width:30px;line-height:1;border-radius:2px}
+.controls button:hover,.controls button[aria-pressed=true],.controls select:hover{color:var(--accent);background:var(--mark)}
+.controls .txt{font-size:14px;padding:0 11px}
+.controls select{font:15px var(--mono);padding:0 4px}
+option{color:var(--ink);background:var(--bg)}
+svg{width:20px;height:20px;display:block;fill:currentColor;margin:auto}
+.space{flex:1}
+#stamp,#count,.length,.ordinal{font:15px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+#stamp{white-space:nowrap}
+#count,.length,.ordinal{color:var(--light)}
+#count{font-size:13px}
+aside{border-top:2px solid var(--ink)}
+aside h2{font-size:18px;font-weight:600}
+aside>.line{padding:13px 4px 17px}
+.chapter{width:100%;display:grid;grid-template-columns:32px auto 47px;align-items:center;gap:3px;text-align:left;padding:clamp(8px,.77vw,15px) 6px;border-top:1px solid var(--line);line-height:1.55;white-space:normal;font-size:clamp(14px,1.15vw,18px)}
+.chapter:last-child{border-bottom:1px solid var(--line)}
+.chapter .length,.chapter .ordinal{font-size:13px}
+.chapter .length{text-align:right}
+.chapter[aria-current=true],.chapter:hover{background:var(--mark);color:var(--accent)}
+.chapter[aria-current=true] .ordinal{color:var(--accent)}
+.tip{margin-top:16px;font-size:14px;color:var(--light)}
+.note{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(155px,23%) 1fr;gap:14px}
+.note h2{font-size:21px;line-height:1.45}
+.note p{max-width:60em;font-size:16px;line-height:1.9;color:var(--light)}
+@media(max-width:930px){
+ .panes{grid-template-columns:1fr;gap:20px;margin-top:16px}
+ #chapters{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+ .controls{gap:8px}
+ .note{margin-top:16px;grid-template-columns:1fr;gap:6px}
+ .tip{margin-top:8px}
+}
+@media(max-width:560px){
+ main{width:94%}
+ h1{font-size:29px}
+ h1 small{font-size:12px;margin-left:11px}
+ .switch{width:100%}
+ .switch button{flex:1}
+ .controls{display:grid;grid-template-columns:28px 28px 28px 1fr 60px 57px 28px;gap:2px}
+ .controls button,.controls select{min-width:0;padding:0}
+ .controls select{width:100%;font-size:12px}
+ .controls .txt{font-size:13px;padding:0}
+ #stamp{font-size:11px;text-align:center}
+ #count,.space{display:none}
+ .chapter{grid-template-columns:22px 1fr;line-height:1.5;padding:11px 2px;font-size:14px}
+ .chapter .length{display:none}
+ #chapters{gap:0 7px}
+ .note p{font-size:15px}
+}
+@media(max-width:345px){
+ .controls{grid-template-columns:26px 26px 26px 1fr 56px 52px 26px;gap:1px}
+ #stamp{font-size:10px}
+}
+</style>
+</head>
+<body data-film="0">
+<main>
+  <header>
+    <h1>Stream72<small>E203  /  KWT-1  /  150 MHz</small></h1>
+    <nav class="switch" aria-label="视频选择">
+      <button id="physical" aria-pressed="true">三维版图</button>
+      <button id="logical" aria-pressed="false">指令与模块</button>
+    </nav>
+  </header>
+  <div class="panes">
+    <section id="deck" aria-label="动画">
+      <div class="stage">
+        <video id="film" preload="auto" playsinline muted aria-label="Stream72 演示视频"></video>
+        <div id="hits" hidden></div>
+      </div>
+      <div class="playbar">
+        <div class="rail"><input id="seek" type="range" min="0" max="779" step="1" value="0" aria-label="视频帧"></div>
+        <div class="controls">
+          <button id="toggle" aria-label="播放" title="播放或暂停 · 空格">
+            <svg id="start" viewBox="0 0 20 20"><path d="M4 2L19 10L4 18Z"/></svg>
+            <svg id="pause" hidden viewBox="0 0 20 20"><path d="M4 2H8V18H4ZM12 2H16V18H12Z"/></svg>
+          </button>
+          <button id="back" aria-label="上一帧" title="上一帧 · 左方向键"><svg viewBox="0 0 20 20"><path d="M2 3H4V17H2ZM18 3L5 10L18 17Z"/></svg></button>
+          <button id="forth" aria-label="下一帧" title="下一帧 · 右方向键"><svg viewBox="0 0 20 20"><path d="M16 3H18V17H16ZM2 3L15 10L2 17Z"/></svg></button>
+          <span id="stamp"></span><span id="count"></span>
+          <span class="space"></span>
+          <button class="txt" id="repeat" aria-pressed="false">单段循环</button>
+          <select id="rate" aria-label="播放速度">
+            <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+          </select>
+          <button id="expand" aria-label="全屏" title="全屏"><svg viewBox="0 0 20 20"><path d="M1 7V1H7V3H3V7ZM13 1H19V7H17V3H13ZM19 13V19H13V17H17V13ZM7 19H1V13H3V17H7Z"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="line"><h2>章节</h2><span id="total" class="length"></span></div>
+      <nav id="chapters" aria-label="演示章节"></nav>
+      <p class="tip" id="tip"></p>
+    </aside>
+  </div>
+  <article class="note"><h2 id="heading"></h2><p id="caption"></p></article>
+</main>
+<script>
+"use strict"
+const films=[
+ {file:"chip",duration:26,chapters:[
+ [0,"整片布局","整片宽高为 3.48 mm。指令存储器位于左侧，右侧的方形硬宏是 FC1 加速器。金色轮廓用于标注当前关注的模块。"],
+ [4,"控制桥引脚","第 53 个周期，控制桥接收 0x052322C2。金色连线对应 c_data[1]，从 M5 经两处过孔接入 M3。"],
+ [8,"局部存储器","加速器宽高为 1.48 mm，内部有 8 块输入存储器、32 块权重存储器和 32 块结果存储器。宏位置来自布线后的 OpenDB 数据库。"],
+ [13,"乘加列","16 个乘加列按四行四列放置。第 0 列位于阵列左下角，单个列宏的宽高均为 197.78 µm。"],
+ [17,"写回过孔","总线桥在第 17,953 个周期送出 0x00090028。m_data[3] 的局部连线通过 via5 从 M5 接到 M6，下一周期共享 SRAM 接收写入。"],
+ [21,"共享 SRAM","输出起点 0xA0018000 对应第 24 块存储器。最后一个字落在第 36 块，末笔写应答标志本次性能计时结束。"]]},
+ {file:"execution",duration:104,chapters:[
+ [0,"系统总图","选择总图中的任意编号可以跳到该环节。T 表示整机周期。动画按环节变速，各段会回看同一任务中彼此重叠的时间区间。"],
+ [22,"处理器发令","地址 0x800000EC 处的 sw a0, 0(s2) 把 a0 中的 0x052322C2 写入 0xA0080000。该启动字指定层号 2、定速 GPIO 和分组取数。"],
+ [30,"总线切换","控制桥切换外设和存储请求的来源，同时保留处理器轮询本地状态寄存器的通路。"],
+ [38,"分包装载","第一个包有 2,043 个有效字，后续 16 个参数包共 4,889 个有效字。校验通过且在途写请求全部得到应答后，才允许读取相应数据。"],
+ [48,"存储应答","共享 SRAM 在读请求的下一周期返回数据，在写入当周期应答。控制桥比存储器晚一个周期收到应答。"],
+ [56,"四路解码","四路解码器分别移动位游标，恢复相邻四行的数据。第 25 批只剩下三行，最后一路的写入被屏蔽。"],
+ [66,"双页缓冲","阵列从 B 页取第 1 组权重时，DMA 依次写回第 0 组、预取第 2 组。两项总线传输分时进行。"],
+ [76,"并行点积","每个 k 对应 4 个输入和 16 个权重。首个输出的累加结果为 2,637,310，舍入后为 40。"],
+ [86,"成对写回","整数 40 占低半字，9 占高半字。第一笔写入的数据为 0x00090028，地址为 0xA0018000。"],
+ [96,"完成确认","第 44,971 个周期收到末笔 SRAM 写应答。第 44,981 个周期，处理器读到空闲状态。第 44,991 个周期，固件写 GPIOB 通知发送端。"]]}
+]
+const el=id=>document.getElementById(id)
+const video=el("film"), range=el("seek"), fps=30
+let film=0, chapter=-1, loop=false
+const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")
+const frame=()=>Math.min(films[film].duration*fps-1,Math.max(0,Math.floor(video.currentTime*fps+0.001)))
+const indexAt=sec=>films[film].chapters.findLastIndex(item=>item[0]<=sec+0.00001)
+function selectChapter(i){
+  if(chapter===i) return
+  chapter=i
+  const item=films[film].chapters[i]
+  el("heading").textContent=item[1]
+  el("caption").textContent=item[2]
+  Array.from(el("chapters").children).forEach((b,j)=>b.setAttribute("aria-current",String(j===i)))
+  el("hits").hidden=!(film===1 && i===0)
+}
+function update(){
+  const view=films[film], n=frame()
+  range.value=n
+  el("stamp").textContent=time(video.currentTime)+" / "+time(view.duration)
+  el("count").textContent="帧 "+(n+1)
+  el("start").toggleAttribute("hidden",!video.paused)
+  el("pause").toggleAttribute("hidden",video.paused)
+  el("toggle").setAttribute("aria-label",video.paused?"播放":"暂停")
+}
+function jump(i){
+  selectChapter(i)
+  video.currentTime=films[film].chapters[i][0]
+  video.play()
+  update()
+}
+function source(i){
+  if(video.hasAttribute("src") && i===film) return
+  film=i
+  chapter=-1
+  document.body.dataset.film=i
+  const view=films[i]
+  video.src="media/"+view.file+".mp4"
+  video.playbackRate=Number(el("rate").value)
+  range.max=String(view.duration*fps-1)
+  el("total").textContent=time(view.duration)
+  el("tip").textContent=i===0?"金属与过孔按版图几何构造。高亮表示所选信号或功能区。":"点击总图中的模块可跳转。左右方向键逐帧查看，空格暂停或播放。"
+  el("physical").setAttribute("aria-pressed",String(i===0))
+  el("logical").setAttribute("aria-pressed",String(i===1))
+  el("chapters").replaceChildren()
+  view.chapters.forEach(([s,name],j)=>{
+    const b=document.createElement("button")
+    b.className="chapter"
+    for(const [cls,label] of [["ordinal",String(j+1-i).padStart(2,"0")],["name",name],["length",time(s)]]){
+      const l=document.createElement("span")
+      l.className=cls
+      l.textContent=label
+      b.append(l)
+    }
+    b.onclick=()=>jump(j)
+    el("chapters").append(b)
+  })
+  selectChapter(0)
+  video.play()
+  update()
+}
+function move(n){
+  video.pause()
+  const current=Math.min(+range.max,Math.max(0,n))
+  video.currentTime=(current+.10)/fps
+  selectChapter(indexAt(video.currentTime))
+  update()
+}
+function tick(){
+  if(!video.paused && !video.seeking && chapter>=0){
+    const view=films[film]
+    const end=view.chapters[chapter+1]?.[0]??view.duration
+    if(loop && video.currentTime>=end) video.currentTime=view.chapters[chapter][0]
+    else selectChapter(indexAt(video.currentTime))
+    update()
+  }
+  requestAnimationFrame(tick)
+}
+for(const [j,point] of [[190,243],[596,243],[1004,243],[1410,243],[1410,496],[1004,496],[596,496],[190,496],[800,142]].entries()){
+  const btn=document.createElement("button"), w=j===8?404:280,h=j===8?58:99
+  btn.setAttribute("aria-label",films[1].chapters[j+1][1])
+  btn.title=films[1].chapters[j+1][1]
+  Object.assign(btn.style,{left:(point[0]-w/2)/16+"%",top:(point[1]-h/2)/9+"%",width:w/16+"%",height:h/9+"%"})
+  btn.onclick=()=>jump(j+1)
+  el("hits").append(btn)
+}
+el("toggle").onclick=video.onclick=()=>video.paused?video.play():video.pause()
+el("back").onclick=()=>move(frame()-1)
+el("forth").onclick=()=>move(frame()+1)
+el("physical").onclick=()=>source(0)
+el("logical").onclick=()=>source(1)
+el("expand").onclick=()=>document.fullscreenElement?document.exitFullscreen():el("deck").requestFullscreen()
+el("repeat").onclick=()=>{loop=!loop;el("repeat").setAttribute("aria-pressed",String(loop))}
+el("rate").onchange=()=>{video.playbackRate=Number(el("rate").value)}
+range.oninput=()=>move(Number(range.value))
+video.onpause=video.onplay=video.onseeked=update
+video.onended=()=>jump(loop?chapter:0)
+video.onerror=()=>{el("caption").textContent="请将本页和同一目录下的 media 文件夹一同打开。"}
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("select,input") || e.altKey || e.metaKey || e.ctrlKey) return
+  if(e.key===" "){e.preventDefault();el("toggle").click()}
+  if(e.key==="ArrowLeft"){e.preventDefault();move(frame()-1)}
+  if(e.key==="ArrowRight"){e.preventDefault();move(frame()+1)}
+})
+source(0)
+tick()
+</script>
+</body>
+</html>

@@ -2,11 +2,19 @@
 
 2026 年全国大学生嵌入式芯片与系统设计竞赛 · 芯片设计赛道本科生组
 
-[工程目录](#工程目录)　[参赛材料](#参赛材料)　[复现与验证](#复现与验证)　[历史版本](#历史版本)
+[工程目录](#工程目录)　[一条指令的执行过程](#一条指令的执行过程)　[参赛材料](#参赛材料)　[复现与验证](#复现与验证)　[历史版本](#历史版本)
 
 `main` 保存赛后整机工程 **Stream72** 和[参赛时提交的技术资料](docs/archive/README.md)。两者都计算 KWT-1 前馈网络的第一个线性层（FC1）。赛时由蜂鸟 E203 逐字搬运输入，Stream72 改用 DMA 分组装载，处理器通过寄存器启动任务。
 
 本仓库从参赛团队的早期协作仓库派生。沿用的计算核、后续完成的整机设计及两项开源工程对照，分别列在[仓库来源与演进](docs/README.md#仓库来源与演进)中。历次开发版本集中保存在 **`archive/kwt-history`** 分支。
+
+[![从 3.48 mm 见方的整机版图进入控制桥引脚、乘加阵列和写回过孔，再回到共享存储器](docs/stream72/animation/media/chip.webp)](docs/stream72/animation/media/chip.mp4)
+
+**Stream72 布线后版图。** 右侧为 1.48 mm × 1.48 mm 的加速器。两处特写分别沿启动位 `c_data[1]` 和写回数据位 `m_data[3]` 展开金属与过孔。几何取自 Nangate45 布线结果，金色标注对应本次仿真涉及的模块及局部连线。
+
+[三维版图视频 · 26 秒 · 1080p](docs/stream72/animation/media/chip.mp4) · [整机与九个环节 · 1 分 44 秒 · 1080p](docs/stream72/animation/media/execution.mp4) · [图层与数据来源](docs/stream72/animation/README.md#三维版图)
+
+下载仓库后，用浏览器打开 [player.html](docs/stream72/animation/player.html)，可按章节切换两部视频。在“指令与模块”的系统总图上点击任意编号，即可查看该模块的工作过程。
 
 ## 工程目录
 
@@ -18,11 +26,30 @@
 | [physical/](physical/README.md) | 综合约束、布局布线、寄生参数提取、时序和等价性检查 | [从乘加列到整机版图](physical/stream72/README.md) |
 | [docs/](docs/README.md) | 赛题原文、模型论文、参赛文件和设计图 | [赛题逐项对照](docs/requirements.md) · [图纸与源文件](docs/stream72/README.md) |
 
+## 一条指令的执行过程
+
+以验证集中的语音样本 `yes` 为例，观察编码器第 2 层的 FC1 计算。层号从 0 开始。[固件](soc/stream72/firmware/stream.S)执行 `sw a0, 0(s2)`，把启动字 `0x052322C2` 写入地址 `0xA0080000`。下图以测试台发出任务信息为第 1 个周期，右上角的 `T` 是整机周期数。
+
+[![E203 发令后，GPIO 分组装载、四路解码、阵列计算与写回在同一周期轴上展开](docs/stream72/animation/media/overview.gif)](docs/stream72/animation/README.md)
+
+第 10,286 个周期，读端已经开始取数。直到第 34,990 个周期，装载器才写入最后一个有效字。下方四条时间带显示各阶段重叠的区间，箭头表示数据与控制信号的方向。分段动画沿用总图中的编号。
+
+| 处理器与装载 | 存储与调度 | 计算与返回 |
+|:---|:---|:---|
+| [① 处理器发令](docs/stream72/animation/README.md#1-处理器发令) | [④ 共享存储器应答](docs/stream72/animation/README.md#4-共享存储器应答) | [⑦ 并行点积](docs/stream72/animation/README.md#7-并行点积) |
+| [② 总线切换](docs/stream72/animation/README.md#2-总线切换) | [⑤ 四路解码](docs/stream72/animation/README.md#5-四路解码) | [⑧ 成对写回](docs/stream72/animation/README.md#8-成对写回) |
+| [③ 分包装载](docs/stream72/animation/README.md#3-分包装载) | [⑥ 双页缓冲](docs/stream72/animation/README.md#6-双页缓冲) | [⑨ 完成确认](docs/stream72/animation/README.md#9-完成确认) |
+
+<details>
+<summary>静态数据通路与 LaTeX 图纸</summary>
+
 ![Stream72 整机数据通路，GPIO 装载、读取与结果写回共用蜂鸟 E203 的系统总线](docs/stream72/system.svg)
 
 **图 1　Stream72 数据通路。** [固件](soc/stream72/firmware/stream.S)给出层号及传输参数。[装载器](soc/stream72/rtl/fc1_loader.sv)确认一组数据写入共享 SRAM 后，[计算阵列](soc/stream72/rtl/fc1_array.sv)即可开始处理。每层的 99 × 256 个 INT16 结果由[写回器](soc/stream72/rtl/fc1_writer.sv)按行写成 12,672 个 32 位字。
 
 [点积流水线](docs/stream72/dot.svg) · [装载与取数时序](docs/stream72/schedule.svg) · [宏单元布局](docs/stream72/floorplan.svg) · [整机布线原图](docs/stream72/routing.png)
+
+</details>
 
 ## 参赛材料
 

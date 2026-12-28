@@ -3,6 +3,9 @@ reference/raw/** -text
 reference/kwt/** -text
 reference/py/** -text
 *.png binary
+*.gif binary
+*.webp binary
+*.mp4 binary
 *.pdf binary
 *.docx binary
 *.pptx binary

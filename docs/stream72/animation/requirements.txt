@@ -1,0 +1,6 @@
+numpy>=1.26
+Pillow>=10
+skia-python==144.1
+imageio-ffmpeg>=0.5
+moderngl==5.13.0
+glcontext==3.3.0

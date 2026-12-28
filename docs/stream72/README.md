@@ -2,6 +2,15 @@
 
 [技术文档目录](../README.md) · [硬件设计与仿真](../../soc/stream72/README.md) · [综合与版图](../../physical/stream72/README.md)
 
+## 动画与对应的实验
+
+| 内容 | 观察对象 | 依据 |
+|:---|:---|:---|
+| [整机总图](animation/media/overview.gif) · [九段分解动画](animation/README.md#1-处理器发令) | 编码器第 2 层的一次 FC1 任务，从处理器发令至完成确认 | [整机事件](animation/trace.npz)与[门级逐层记录](../../analysis/stream72/gate.csv)的 `audio` 第 2 层 |
+| [彩色三维版图](animation/README.md#三维版图) | 整片、加速器、单个乘加列、启动与写回引脚 | [最终布线记录](../../analysis/stream72/chip.json)和[版图几何](animation/geometry/) |
+
+## 静态图纸
+
 四张设计图对应寄存器启动的 Stream72。系统图说明装载和写回经过的总线，点积图展开单个计算单元，时序图对照两种取数方式，布局图标出乘加列与存储器的位置。
 
 | 图件 | 可编辑源文件 | 图中数据或电路来源 |

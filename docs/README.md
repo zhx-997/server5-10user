@@ -2,6 +2,8 @@
 
 [仓库首页](../README.md) · [赛题要求](requirements.md) · [参赛文件](archive/README.md) · [设计图与版图](stream72/README.md)
 
+[一条指令的执行过程](stream72/animation/README.md)以第 2 层的一次整机任务为例，按指令、总线、装载、解码、计算和写回顺序串联九段动画。[三维版图](stream72/animation/README.md#三维版图)把其中两个信号定位到布线后的金属层和过孔。
+
 ## 参赛版与 Stream72
 
 两套设计都由蜂鸟 E203 调度，输出矩阵均为 99 × 256。早期材料中的 Dense1 和源码中的 FC1 指同一个线性层。区分文档时，可先查输入由谁写入共享 SRAM，再查处理器如何发起计算。
