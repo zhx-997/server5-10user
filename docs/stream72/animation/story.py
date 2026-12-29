@@ -1,18 +1,21 @@
 from pathlib import Path
+import json
 import math
 
 import numpy as np
 import skia as sk
 
-from plate import INK, MID, RULE, PALE, PAPER, Plate, clamp, count, cue, matrix, matrix_picture, num, word
+from plate import INK, MID, RULE, PALE, PAPER, Plate, clamp, count, cue, ease, matrix, matrix_picture, num, step, word
 
 
-NAMES = ("overview","command","bridge","loader","sram","decode","pages","array","writer","status")
-LENGTH = (22,8,8,10,8,10,10,10,10,8)
+NAMES = ("overview","command","bridge","loader","sram","decode","pages","array","writer","status",
+         "activation","projection","recognition")
+LENGTH = (30,8,8,10,8,10,10,10,10,8,8,10,10)
 TITLES = (
     "从寄存器写入到整层结果返回", "蜂鸟 E203 发出启动指令", "控制桥切换总线请求源",
     "从 GPIO 分包接收数据", "共享 SRAM 的读写应答", "四路码流还原输入矩阵",
     "双页缓冲与分组预取", "四行十六列并行点积", "按行写回完整矩阵", "从末笔应答到处理器确认",
+    "从 SRAM 读回矩阵并恢复数值", "第二线性层与残差连接", "从分类向量到识别结果",
 )
 
 
@@ -42,6 +45,18 @@ class Trace:
         if not (self.total==44971 and int(self.launch[0,2])==0x052322c2 and
                 int(self.sums[-1])==2637310 and int(self.y[0,0])==40):
             raise ValueError("Unexpected task")
+        with np.load(Path(__file__).with_name("recognition.npz"),allow_pickle=False) as data:
+            self.host={name:data[name] for name in data.files}
+        self.recognition=json.loads(Path(__file__).with_name("recognition.json").read_bytes())
+        self.maps={}
+        for name in ("gelu","fc2","hidden"):
+            values=np.abs(self.host[name])
+            self.maps[name]=matrix_picture(np.sqrt(values/values.max()))
+        head=self.host
+        summands=head["gelu"][0].astype("f8")*head["fc2_kernel"][:,0]
+        self.projection_sum=head["fc2_bias"][0]+np.r_[0.,np.cumsum(summands)]
+        if abs(self.projection_sum[-1]-self.host["fc2"][0,0])>2.e-6:
+            raise ValueError("FC2 sum")
 
 
 class Scene(Plate):
@@ -73,6 +88,9 @@ class Scene(Plate):
 
     def overview(self):
         t,d=self.t,self.d
+        if t>=22:
+            self.after_sram(t-22)
+            return
         c=int(cue(t,(0,1),(.6,1),(2,45),(2.45,53),(3.1,54),(3.8,62),(4.5,87),
                   (7.0,10280),(7.65,10286),(10.1,16335),(11.6,17954),(16.2,34990),
                   (18.8,44175),(19.9,44971),(20.5,44975),(21.25,44981),(21.6,44991)))
@@ -158,6 +176,65 @@ class Scene(Plate):
         else:
             caption="处理器已读到空闲状态。整层写回 12,672 字，用时 299.81 μs"
         self.close(("处理器发令","分包装载","取数与计算","写回与应答"),caption,(3.8,3.85,11.15,3.2))
+
+    def after_sram(self,u):
+        d=self.d
+        self.head("从共享存储器到关键词输出","KWT-1    /    Host    /    Sample 02")
+        self.text(800,163,"第 2 层 FC1 的结果由测试台读出，后续运算在主机上执行",31,"cn")
+        centers=(282,800,1318)
+        for j,(x,topic) in enumerate(zip(centers,("读回与激活","第二线性层与残差","后续编码与分类"))):
+            self.badge(x-167,246,10+j,True,21)
+            self.text(x+15,246,topic,32,"strong")
+        for x in (527,1045):
+            self.flow([(x-33,411),(x+62,411)],u*.82,1.7<=u<=4.5 if x==527 else u>=4.4)
+        self.bracket(71,321,417,180)
+        matrix(self.g,d.pic_y,80,326,399,170)
+        pos=ease(step(u,.2,1.98))
+        self.g.save()
+        self.g.clipRect(sk.Rect.MakeXYWH(80,326,399*pos,170))
+        matrix(self.g,d.maps["gelu"],80,326,399,170)
+        self.g.restore()
+        self.cursor(80+399*pos,312,507)
+        self.mono(281,557,"99 × 256",31)
+        self.text(281,618,"F11 → GELU",30,"r")
+        for j,name in enumerate(("fc2","hidden")):
+            x=624+j*223
+            self.bracket(x-7,300,147,217)
+            self.rect(x,305,133,207,PALE)
+            self.g.save()
+            self.g.clipRect(sk.Rect.MakeXYWH(x,305,133*step(u,2+1.2*j,3.1+1.2*j),207))
+            matrix(self.g,d.maps[name],x,305,133,207)
+            self.g.restore()
+            self.mono(x+66,557,"99 × 64",26)
+            self.text(x+66,618,"FC2" if j==0 else "层归一化",27,"cn")
+        self.text(803,411,"+",47,"r")
+        self.text(803,309,"X",30,"i")
+        self.arrow(803,332,803,383)
+        scores=np.asarray(d.recognition["runs"]["one"]["softmax"])
+        best=scores.argmax()
+        state=d.host["cls"]
+        n=min(11,2+int(10*step(u,4.3,6.35)))
+        for row in range(10):
+            y=301+row*23
+            self.mono(1157,y+9,f"{row+2:02d}",20,gray=MID)
+            if row+2<=n and u>=4.25:
+                for k,item in enumerate(state[row+3]):
+                    self.rect(1185+k*5,y,5.04,18,round(127-item*115/np.max(np.abs(state))),aa=False)
+            else:
+                self.line(1185,y+9,1505,y+9,1.4,208)
+        self.text(1327,557,"CLS    1 × 64",27,"m")
+        if u>=6.35:
+            self.text(1327,618,f"{d.recognition['classes'][best].upper()}    {scores[best]:.2%}",44,"b")
+        else:
+            self.text(1327,618,"分类头   64 → 12",28,"cn")
+        self.line(67,677,1533,677,1.4,RULE)
+        self.text(800,709,"矩阵灰度表示幅值，分类向量的浅色与深色分别表示负值与正值",23,"cn",MID)
+        comments=("测试台按地址顺序读回 12,672 个字，拆成 25,344 个有符号整数",
+                  "GELU 之后，第二线性层把每行 256 项投影为 64 项，再加入残差并归一化",
+                  "后续九层依次更新分类向量，分类头读取最后一层的第 0 行",
+                  "样本 2 的十二个类别中，yes 得分最高，与标签一致")
+        self.footer(u,8,("恢复数值","投影与归一化","后续编码","关键词输出"),
+                    comments[sum(u>=v for v in (2,4.3,6.35))],(2,2.3,2.05,1.65))
 
     def waveform(self,cycle,start,end,rows,top,spacing,x0=319,width=1190):
         slots=np.arange(start,end+1)
@@ -632,3 +709,182 @@ class Scene(Plate):
              "处理器在第 44,991 周期向 GPIOB 写入 0x400，通知发送端")
         self.close(("末笔写应答","应答返回","读取空闲","通知发送端"),msg[sum(t>=a for a in (1.95,3.78,6.43))],
                    (1.95,1.83,2.65,1.57))
+
+    def activation(self):
+        t,d=self.t,self.d
+        self.head(TITLES[10],"KWT-1    /    Host    /    Layer 02",10)
+        # Pick complete adjacent pairs from row zero, including negative samples.
+        j=int(cue(t,(0,0),(2.45,0),(4.2,6),(5.65,12),(6.05,14),(7.3,26)))
+        j=2*(j//2)
+        x=d.y[0,j:j+2].astype(float)/2048
+        z=d.host["gelu"][0,j:j+2]
+        self.text(382,155,"从共享存储器读出的一个字",31,"strong")
+        self.mono(386,216,f"{word(d.store[j//2 if j<16 else 792+(j//2-8),2])}",36)
+        for a,xx in enumerate((230,546)):
+            lane=1-a
+            value=int(d.y[0,j+lane])
+            self.mono(xx,275,"[31:16]" if a==0 else "[15:0]",25,gray=MID)
+            self.rect(xx-158,306,316,76,INK if lane==0 else PAPER,INK,2.2)
+            self.mono(xx,344,f"{value&65535:04X}",40,gray=PAPER if a else INK)
+            self.mono(xx,423,f"Y[0,{j+lane}] = {value}",27,limit=302)
+            self.flow([(xx,453),(xx,520)],t*.63,True)
+            self.text(xx+79,484,"÷ 2048",25,"r")
+            self.mono(xx,560,f"{x[lane]:+.8f}",32)
+            self.text(xx,633,"GELU",26,"i")
+            self.mono(xx,683,f"{z[lane]:+.7f}",31)
+        self.line(774,122,774,713,1.25,RULE)
+        self.text(1175,156,"高斯误差线性单元",30,"strong")
+        self.text(1175,215,"GELU(x) = x Φ(x)",32,"i")
+        def pos(v,q):
+            return (1160+v*94,586-q*91)
+        self.arrow(828,586,1514,586,1.7)
+        self.arrow(1160,686,1160,245,1.7)
+        for k in (-3,-2,-1,1,2,3):
+            self.line(1160+94*k,581,1160+94*k,590,1.6)
+            self.text(1160+94*k,633,str(k),23,"r")
+        for k in (1,2,3):
+            self.line(1154,586-91*k,1166,586-91*k,1.6)
+            self.text(1136,586-91*k,k,23,"r")
+        self.text(1514,610,"x",24,"i")
+        v=np.linspace(-3.46,3.42,251)
+        self.wire([pos(s,.5*s*(1+math.erf(s/math.sqrt(2)))) for s in v],3.)
+        if abs(x[1]-x[0])*94<18:
+            # The two real samples would share a pixel near the origin.
+            # Keep their location on the full curve and expand the interval.
+            center=float(x.mean())
+            half=max(float(np.ptp(x))*.86,.001)
+            x0,x1=center-half,center+half
+            def gelu(a):
+                return .5*a*(1+math.erf(a/math.sqrt(2)))
+            z0,z1=gelu(x0),gelu(x1)
+            def inset(a,b):
+                return 839+231*(a-x0)/(x1-x0),445-117*(b-z0)/(z1-z0)
+            p,q=pos(center,float(z.mean()))
+            self.rect(p-12,q-12,24,24,None,INK,2)
+            self.wire([(p-12,q-12),(1085,474)],1.35,118,True)
+            self.text(955,275,"局部放大",25,"strong")
+            self.rect(820,307,268,156,PAPER,INK,1.8)
+            self.wire([inset(v,gelu(v)) for v in np.linspace(x0,x1,48)],2.1)
+            for i in (1,0):
+                a,b=inset(x[i],z[i])
+                self.line(a,b,a,462,1.6,MID,True)
+                self.dot(a,b,9 if i else 6,PAPER if i else INK,INK,2)
+            self.mono(820,490,f"{x0:.5f}",21,align="left")
+            self.mono(1088,490,f"{x1:.5f}",21,align="right")
+        else:
+            for i in (1,0):
+                p,q=pos(x[i],z[i])
+                self.line(p,q,p,586,1.7,100,True)
+                self.dot(p,q,9 if i else 6,PAPER if i else INK,INK,2)
+        self.dot(1010,684,6,INK)
+        self.text(1067,683,"低半字",24)
+        self.dot(1260,684,8,PAPER,INK,2)
+        self.text(1319,683,"高半字",24)
+        captions=("处理器确认完成后，仿真程序按地址顺序读回 12,672 个字",
+                  "低半字 40 对应 0.01953125，高半字 9 对应约 0.00439453",
+                  "先按有符号整数解释每个半字，再除以 2,048",
+                  "软件模型逐元素应用 GELU，矩阵仍为 99 行、256 列")
+        self.close(("读取结果","拆分半字","恢复实数","非线性变换"),
+                   captions[sum(t>=k for k in (1.15,2.5,5.4))],(1.15,1.35,2.9,2.6))
+
+    def projection(self):
+        t,d=self.t,self.d
+        a=d.host
+        self.head(TITLES[11],"KWT-1    /    Host    /    Layer 02",11)
+        k=int(round(256*ease(step(t,.3,4.7))))
+        self.text(294,168,"GELU 输出",30,"strong")
+        self.text(870,168,"第二线性层",30,"strong")
+        self.text(1409,168,"归一化输出",30,"strong")
+        for key,x,w,label in (("gelu",76,438,"99 × 256"),("fc2",799,142,"99 × 64"),
+                              ("hidden",1340,142,"99 × 64")):
+            self.rect(x,231,w,186,PALE)
+            frac={"gelu":1.,"fc2":step(t,3.4,5.2),"hidden":step(t,7.1,9.1)}[key]
+            self.g.save()
+            self.g.clipRect(sk.Rect.MakeXYWH(x,231,w*frac,186))
+            matrix(self.g,d.maps[key],x,231,w,186)
+            self.g.restore()
+            self.bracket(x-7,227,w+14,194)
+            self.text(x+w/2,456,label,29,"r")
+        self.cursor(76+438*k/256,223,423)
+        self.flow([(525,323),(785,323)],t*.82,t<5.2,n=2)
+        self.text(654,278,"256 项点积",26)
+        self.text(654,364,"权重 256 × 64",25,"cn")
+        self.flow([(951,323),(1061,323)],t,4.6<=t<=7.25)
+        self.dot(1086,323,24,INK if 4.6<=t<=7.25 else PAPER,INK,2.1)
+        self.text(1086,322,"+",36,"r",PAPER if 4.6<=t<=7.25 else INK)
+        self.flow([(1086,201),(1086,298)],t,4.6<=t<=7.25)
+        self.text(1086,168,"残差输入 X",27,"strong")
+        self.flow([(1111,323),(1327,323)],t,6.84<=t,n=2)
+        self.text(1220,280,"层归一化",25)
+        self.line(66,500,1534,500,1.5,RULE)
+        if t<5.2:
+            self.text(75,555,"第 0 行、第 0 列",27,"strong",align="left")
+            self.mono(75,610,f"k = {k:3d} / 256",30,align="left")
+            self.mono(75,668,f"FC2  {d.projection_sum[k]:+.7f}",30,align="left")
+            self.line(520,607,1522,607,1.4,159)
+            self.line(520,522,520,692,1.4)
+            xy=[(520+3.88*i,607-425*y) for i,y in enumerate(d.projection_sum)]
+            if k>0:
+                self.wire(xy[:k+1],2.7)
+            self.dot(*xy[k],6)
+            for i in (0,64,128,192,256):
+                self.text(520+i*3.88,714,i,22,"r",MID)
+            for tick in (-.15,0,.15):
+                self.text(507,607-425*tick,f"{tick:g}",23,"r",MID,"right")
+        else:
+            self.text(800,562,"第 0 行、第 0 列的残差加法",29,"strong")
+            self.mono(800,619,f"{a['x'][0,0]:.7f}  +  {a['fc2'][0,0]:.7f}  =  {a['residual'][0,0]:.7f}",35)
+            self.text(800,693,f"按该行全部 64 项归一化，再做仿射变换，首项为 {a['hidden'][0,0]:.7f}",28,"cn")
+        captions=("第二线性层的每个输出通道都读取 256 项激活值",
+                  "每行从 256 项投影为 64 项，恢复与残差输入相同的宽度",
+                  "第二线性层的输出与本层 FC1 的输入逐元素相加",
+                  "第 2 层输出为 99 × 64，继续作为第 3 层的输入")
+        self.close(("逐项点积","降维","残差相加","层归一化"),
+                   captions[sum(t>=k for k in (3.4,5.2,7.1))],(3.4,1.8,1.9,2.9))
+
+    def recognition(self):
+        t,d=self.t,self.d
+        self.head(TITLES[12],"KWT-1    /    Host    /    12 classes",12)
+        state=d.host["cls"]
+        layer=min(11,2+int(10*step(t,.25,4.65)))
+        row=d.recognition["runs"]["one"]
+        labels=d.recognition["classes"]
+        scores=np.asarray(row["softmax"])
+        best=int(scores.argmax())
+        self.text(414,163,"各编码器输出中的分类向量",31,"strong")
+        self.text(414,210,"第 0 行     /     64 个分量",24,"cn",MID)
+        for j in range(2,12):
+            y=261+(j-2)*39
+            self.mono(95,y+13,f"{j:02d}",23,gray=INK if j<=layer else 154)
+            if j>layer:
+                self.line(138,y+13,738,y+13,1.1,214)
+                continue
+            for k,entry in enumerate(state[j+1]):
+                g=round(130-entry*116/np.max(np.abs(state)))
+                self.rect(139+k*9.33,y,9.4,27,g,aa=False)
+            if j==layer:
+                self.rect(134,y-4,607,35,None,INK,2.25)
+                self.tip(122,y+13,0,10)
+        self.text(419,682,"浅色为负，深色为正。各行使用同一灰度标尺",24,"cn",MID)
+        self.line(791,129,791,716,1.5,RULE)
+        self.text(1171,164,"12 类输出",31,"strong")
+        self.text(1171,207,"Softmax",26,"i",MID)
+        for i,value in enumerate(scores):
+            y=252+31*i
+            self.mono(982,y,labels[i].strip("_"),23,gray=INK if i==best else MID,align="right")
+            self.line(1004,y,1394,y,1.25,207)
+            if t>=5.55+.105*i:
+                self.rect(1004,y-8,390*value,16,INK if i==best else 94)
+                self.text(1522,y,f"{value:.2%}",26,"b" if i==best else "r",align="right")
+        if t<4.6:
+            self.text(1170,678,f"第 {layer} 层",32,"strong")
+        elif t<6.95:
+            self.mono(1170,678,"[CLS]    1 × 64    →    1 × 12",28)
+        else:
+            self.text(1170,674,f"{labels[best].upper()}     {scores[best]:.4%}",46,"b")
+        captions=("后续 9 层依次接收前一层输出，左图记录每层第 0 行",
+                  "分类头只读取最后一层的分类向量，输出 12 个原始分数",
+                  "对 12 个分数做 Softmax，最高分对应模型预测的关键词",
+                  "样本 2 的识别结果为 yes，与验证集标签一致")
+        self.close(("后续编码器","读取分类向量","计算类别分数","识别结果"),
+                   captions[sum(t>=k for k in (4.6,5.55,6.95))],(4.6,.95,1.4,3.05))

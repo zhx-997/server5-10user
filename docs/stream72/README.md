@@ -6,7 +6,10 @@
 
 | 内容 | 观察对象 | 依据 |
 |:---|:---|:---|
-| [整机总图](animation/media/overview.gif) · [九段分解动画](animation/README.md#1-处理器发令) | 编码器第 2 层的一次 FC1 任务，从处理器发令至完成确认 | [整机事件](animation/trace.npz)与[门级逐层记录](../../analysis/stream72/gate.csv)的 `audio` 第 2 层 |
+| [语音识别短片](animation/studio/README.md) | 一秒语音、封装开盖、裸片和仪器上的识别结果 | [镜头说明](animation/studio/README.md#镜头与数据来源)区分三维示意模型、布线几何和推理数据 |
+| [14 部分章影片](animation/studio/README.md#分章影片) · [静态图](animation/plates/) | 每章对照一处芯片局部或一组仪器读数，展开对应的计算过程 | [仓库首页](../../README.md#stage-0)逐节列出实现依据，[本地播放器](animation/player.html)支持连续观看和单段循环 |
+| [系统总图](animation/media/overview.gif) · [第 1 至 9 节](animation/README.md#1-处理器发令) | 编码器第 2 层的一次 FC1 任务，从处理器发令至完成确认 | [整机事件](animation/trace.npz)与[门级逐层记录](../../analysis/stream72/gate.csv)的 `audio` 第 2 层 |
+| [第 10 至 12 节](animation/README.md#10-读回与激活) | 主机从共享 SRAM 的结果恢复定点数值，接续网络直至输出关键词 | [中间矩阵](animation/recognition.npz)和[同一样本的三组结果](animation/README.md#同一样本的对照实验) |
 | [彩色三维版图](animation/README.md#三维版图) | 整片、加速器、单个乘加列、启动与写回引脚 | [最终布线记录](../../analysis/stream72/chip.json)和[版图几何](animation/geometry/) |
 
 ## 静态图纸

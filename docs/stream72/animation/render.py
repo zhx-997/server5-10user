@@ -30,7 +30,7 @@ def vector(book,trace,index,t,path):
 
 
 def main():
-    p=argparse.ArgumentParser(description="Render the ten Stream72 trace views.")
+    p=argparse.ArgumentParser(description="Render the Stream72 and KWT-1 trace views.")
     p.add_argument("fonts",type=Path)
     p.add_argument("out",type=Path)
     p.add_argument("--scene",type=int,nargs="+",default=list(range(len(NAMES))))

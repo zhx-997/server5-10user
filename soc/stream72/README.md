@@ -181,6 +181,29 @@ $$
 
 </details>
 
+### 3.4 完成通知后的结果读回
+
+固件通过 GPIOB 发出 `0x400` 完成通知后，[仿真读回模块](../../docs/stream72/animation/readback.sv)直接访问共享 SRAM 的存储数组。该模块通过 `bind` 接入测试台，按地址递增顺序记录 12,672 个字，不占用系统总线。主机用读回的矩阵继续执行 KWT-1。第 3.2 节的 FC1 计时截止于末笔写应答，读回和软件推理单独记录。
+
+<details>
+<summary>⑩ 至 ⑫　同一次第 2 层计算如何得到关键词</summary>
+
+**⑩ 读回与激活**　先取低半字，再取高半字。按有符号整数解释，除以 2,048 后逐元素计算 GELU。首字 `0x00090028` 的两个整数依次为 40 和 9。
+
+![按地址还原输出矩阵，并对 99 × 256 个实数计算 GELU](../../docs/stream72/animation/media/activation.gif)
+
+**⑪ 投影与残差**　第二线性层将每行映射回 64 维。主机加上原来的 FC1 输入，按行做层归一化。
+
+![第二线性层点积、残差和逐行归一化](../../docs/stream72/animation/media/projection.gif)
+
+**⑫ 关键词输出**　第 3 至 11 层接着更新第 0 行的分类向量。分类头输出 12 个分数，该样本的最高分对应 `yes`。
+
+![后续编码器更新分类向量，分类头给出 12 个类别的分数](../../docs/stream72/animation/media/recognition.gif)
+
+[从语音重做对照实验](../../docs/stream72/animation/README.md#从语音重做对照实验) · [单次 FC1 与 12 层串联的区别](../../docs/stream72/animation/README.md#同一样本的对照实验)
+
+</details>
+
 ## 4. RTL 仿真与组件测试
 
 仿真环境为 Linux，依赖 Git、Python 3、RISC-V 裸机 GCC、Verilator 5.032、G++、Make 和 Icarus Verilog。以下命令在仓库根目录执行，工程路径不含空格。测试台通过 ITCM 端口装入固件，通过 GPIO 传输任务数据。

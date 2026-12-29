@@ -2,7 +2,7 @@
 
 [仓库首页](../README.md) · [赛题要求](requirements.md) · [参赛文件](archive/README.md) · [设计图与版图](stream72/README.md)
 
-[一条指令的执行过程](stream72/animation/README.md)以第 2 层的一次整机任务为例，按指令、总线、装载、解码、计算和写回顺序串联九段动画。[三维版图](stream72/animation/README.md#三维版图)把其中两个信号定位到布线后的金属层和过孔。
+[识别短片](stream72/animation/studio/README.md)跟踪一条语音从输入到输出关键词的过程。查阅具体数值时，[第 1 至 9 节](stream72/animation/README.md#1-处理器发令)给出蜂鸟 E203 启动第 2 层 FC1 后的整机时序，[第 10 至 12 节](stream72/animation/README.md#10-读回与激活)沿用同一次计算的结果，说明主机如何完成分类。[三维版图](stream72/animation/README.md#三维版图)可查启动位和写回数据位所在的金属层与过孔。
 
 ## 参赛版与 Stream72
 
