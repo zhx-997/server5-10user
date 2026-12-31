@@ -1,0 +1,15 @@
+{
+  "layers": 12,
+  "checked_outputs": 304128,
+  "q128_commit": "4840d2610182dcf552ccfa6fa77e867e36b3d121",
+  "stream_log_sha256": "4379a9539cebcd1ef6712024dba14e9a5277e350b892d84c0f417309d6628fe5",
+  "q128_log_sha256": "d5cb7c4887d1d32549c628eecfa76a47412bbec0815ddab659cd1cf5e6ea63d1",
+  "stream_cycles": 377362,
+  "q128_cycles": 384082.0,
+  "stream_throughput": 4769.955639412554,
+  "q128_throughput": 4686.4992371420685,
+  "ratio": 1.0178078343871402,
+  "faster": 10,
+  "stream_inputs": 70939,
+  "q128_inputs": 108978
+}

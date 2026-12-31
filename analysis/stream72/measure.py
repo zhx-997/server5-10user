@@ -104,7 +104,8 @@ def check_gate_rows(records, write_ack, row_count=4, mode=3):
     return suites
 
 
-def soc_evidence(soc, sta, sta_log):
+def soc_evidence(soc, sta, sta_log, small_count=64):
+    require(small_count in (16, 64), "unknown SRAM organization")
     result = dict(mapped_soc_sha256=sha(soc/"hierarchical.v"))
     require(sha(sta/"hierarchical.v") == result["mapped_soc_sha256"], "netlist changed")
     for name in ("coverage.rpt", "limits.rpt"):
@@ -119,8 +120,8 @@ def soc_evidence(soc, sta, sta_log):
     result["soc_buffered_sha256"] = {k: sha(sta/k) for k in ("buffered.odb", "buffered.sdc", "buffered.v")}
     platform = json.loads((soc / "mapped.json").read_text())["design"]
     require(platform["num_cells_by_type"]["fakeram45_1024x32"] == 264, "SoC 1024")
-    require(platform["num_cells_by_type"]["fakeram45_128x32"] == 64, "SoC 128")
-    result["soc_mapping"] = dict(stdcell_um2=platform["area"], memory_macros=328,
+    require(platform["num_cells_by_type"]["fakeram45_128x32"] == small_count, "SoC 128")
+    result["soc_mapping"] = dict(stdcell_um2=platform["area"], memory_macros=264+small_count,
                                  shared_KiB=512, itcm_KiB=256, dtcm_KiB=256)
     return result
 

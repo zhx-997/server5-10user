@@ -3,6 +3,9 @@
 // each returning word prevents overfilling an unpacker under arbitrary stalls.
 module fc1_reader #(parameter PACK_LOW_FIRST=1)(
   input wire clk,rst_n,start,weights,input wire [3:0] group_index,
+`ifdef FC1_STREAM24
+  input wire [4:0] released, input wire weight_slot,
+`endif
   input wire [3:0] sx,sw,input wire [31:0] xb,wb,bb,
   output wire done,output reg [1:0] error,
   output wire mem_valid,output wire [31:0] addr,input wire mem_ready,
@@ -39,21 +42,47 @@ module fc1_reader #(parameter PACK_LOW_FIRST=1)(
   wire signed [16:0] tokens[0:3];
   reg selected_valid;
   reg [1:0] selected;
+  wire issue;
+`ifdef FC1_STREAM24
+  wire [3:0] readable,exhausted;
+  for(genvar ch=0;ch<4;ch=ch+1) begin : loaded
+    assign readable[ch]=is_w || {1'b0,cursor[ch][11:8]}<released;
+    assign exhausted[ch]=!symbol_valid[ch] && remaining[ch]==0 && reserved[ch]==0;
+  end
+  // emit is registered. Reserve the next SRAM edge before decoding W.
+  wire can_emit=!is_w || weight_slot;
+  wire truncated=|exhausted;
+  reg [4:0] bias_sent;
+  wire bias_issue=state==BIAS_REQ && bias_sent<16;
+  wire bias_response=state==BIAS_REQ && bias_sent>{1'b0,bias_q};
+  always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) bias_sent<=0;
+    else if(state==IDLE) bias_sent<=0;
+    else if(bias_issue && mem_ready) bias_sent<=bias_sent+1'b1;
+  end
+`else
+  wire [3:0] readable=4'hf;
+  wire can_emit=1'b1;
+  wire truncated=!pending && !issue && remaining[0]==0 && remaining[1]==0 &&
+                 remaining[2]==0 && remaining[3]==0;
+  wire bias_issue=state==BIAS_REQ;
+  wire bias_response=state==BIAS_WAIT;
+`endif
   integer n,ix;
   always @* begin
     selected=round_robin;selected_valid=0;
     for(n=0;n<4;n=n+1)begin
       ix=(round_robin+n)&3;
-      if(!selected_valid && remaining[ix]!=0 && {1'b0,level[ix]}+reserved[ix]<4)begin
+      if(!selected_valid && readable[ix] && remaining[ix]!=0 && {1'b0,level[ix]}+reserved[ix]<4)begin
         selected=ix[1:0];selected_valid=1;
       end
     end
   end
-  assign mem_valid=rst_n && (state==HEADER_REQ || state==BIAS_REQ || (state==STREAM&&selected_valid&&outstanding<4));
+  assign mem_valid=rst_n && (state==HEADER_REQ || bias_issue || (state==STREAM&&selected_valid&&outstanding<4));
   assign addr=state==HEADER_REQ?header_addr:state==BIAS_REQ?bias_addr:cursor[selected];
-  wire issue=mem_valid && mem_ready;
+  assign issue=mem_valid && mem_ready;
   // 返回就绪由预留槽位或当前可用槽位决定，避免依赖本拍请求握手。
-  assign ret_ready=rst_n && (state==HEADER_WAIT || state==BIAS_WAIT ||
+  assign ret_ready=rst_n && (state==HEADER_WAIT || bias_response ||
                     ((state==STREAM||state==DRAIN) && pending));
   wire acknowledge=ret_valid && ret_ready;
   wire [1:0] return_stream=tags[head];
@@ -76,7 +105,7 @@ module fc1_reader #(parameter PACK_LOW_FIRST=1)(
       end
     end
   end
-  wire consume=state==STREAM && &symbol_valid && !(acknowledge&&ret_err);
+  wire consume=state==STREAM && can_emit && &symbol_valid && !(acknowledge&&ret_err);
   wire final_symbol=is_w?symbol==255:symbol==1599;
   genvar s;
   generate for(s=0;s<4;s=s+1)begin: stream
@@ -102,7 +131,7 @@ module fc1_reader #(parameter PACK_LOW_FIRST=1)(
   assign x_write=rst_n && emit && !emit_w;
   assign w_write=rst_n && emit && emit_w;
   assign x_block=saved_block;assign value_k=saved_k;assign w_quad=saved_quad;assign values=saved_values;
-  assign b_write=state==BIAS_WAIT && acknowledge && !ret_err;
+  assign b_write=bias_response && acknowledge && !ret_err;
   assign bias_index=bias_q;assign bias_data=ret_data;
   assign done=state==FINISH;
   integer j;
@@ -171,16 +200,27 @@ module fc1_reader #(parameter PACK_LOW_FIRST=1)(
               else block_row<=block_row+1'b1;
             end
           end
-        end else if(!pending && !issue && remaining[0]==0 && remaining[1]==0 && remaining[2]==0 && remaining[3]==0)begin
+        end else if(truncated)begin
           error<=1;state<=DRAIN;
         end
       end
+`ifdef FC1_STREAM24
+      BIAS_REQ:begin
+        if(issue) bias_addr<=bias_addr+4;
+        if(acknowledge)begin
+          if(ret_err)begin error<=2;state<=DRAIN;end
+          else if(bias_q==15)state<=DRAIN;
+          else bias_q<=bias_q+1'b1;
+        end
+      end
+`else
       BIAS_REQ:if(issue)state<=BIAS_WAIT;
       BIAS_WAIT:if(acknowledge)begin
         if(ret_err)begin error<=2;state<=DRAIN;end
         else if(bias_q==15)state<=DRAIN;
         else begin bias_q<=bias_q+1'b1;bias_addr<=bias_addr+4;state<=BIAS_REQ;end
       end
+`endif
       DRAIN:begin
         if(!pending&&!emit)state<=FINISH;
       end

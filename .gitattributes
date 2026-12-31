@@ -11,5 +11,6 @@ reference/py/** -text
 *.docx binary
 *.pptx binary
 *.npz binary
+*.npy binary
 *.index binary
 *.data-00000-of-00001 binary

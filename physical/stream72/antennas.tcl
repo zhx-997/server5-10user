@@ -43,7 +43,24 @@ foreach net $sources {
     break
   }
 }
-if {$count+$covered<1100} {error "Too few protected nets, added $count with $covered already protected"}
+if {[info exists ::env(STREAM24_PNR)] && $::env(DESIGN_NAME) eq "fc1_bridge"} {
+  # Include every source net which actually drives a standard cell.
+  # Unused high bits of a 32-bit RAM have no connected sink.
+  set receivers 0
+  foreach net $sources {
+    if {$net eq "NULL"} {continue}
+    set used 0
+    set protected 0
+    foreach term [$net getITerms] {
+      set cell [$term getInst]
+      if {[[$cell getMaster] getName] eq "ANTENNA_X1"} {set protected 1}
+      if {[[$term getMTerm] getIoType] eq "INPUT" && ![[$cell getMaster] isBlock]} {set used 1}
+    }
+    if {$used && !$protected} {error "Missing antenna pad at [$net getName]"}
+    if {$used} {incr receivers}
+  }
+  if {!$receivers || $count+$covered<$receivers} {error "Incomplete input and memory pad coverage"}
+} elseif {$count+$covered<1100} {error "Too few protected nets, added $count with $covered already protected"}
 global_connect
 detailed_placement -quiet
 check_placement -placeable -verbose

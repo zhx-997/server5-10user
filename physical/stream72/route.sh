@@ -13,6 +13,10 @@ elif [[ $2 == chip ]]; then
   test -s "$BRIDGE_DIR/fc1_bridge.lef"
   test -s "$CHIP_NETLIST"
   openroad -no_init -no_splash -threads 2 -exit "$FC1_ROOT/physical/stream72/access.tcl"
+  if [[ ${STREAM24_PNR:-0} == 1 ]]; then
+    sha256sum "$BRIDGE_DIR/fc1_access.lef" "$BRIDGE_DIR/fc1_bridge_typ.lib" \
+      "$BRIDGE_DIR/6_final.gds" > "$WORK_HOME/bridge_inputs.sha256"
+  fi
 fi
 export NUM_CORES="${NUM_CORES:-4}"
 export TMPDIR="$WORK_HOME/scratch" TMP="$WORK_HOME/scratch" TEMP="$WORK_HOME/scratch"

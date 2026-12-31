@@ -4,6 +4,13 @@
 _start:
     la t0, trap
     csrw mtvec, t0
+#ifdef FC1_WAIT_IRQ
+    /* MEIE lets a pending external interrupt wake WFI. Keep global
+       interrupts masked so the status read completes the handshake. */
+    csrci mstatus, 8
+    li t0, 0x800
+    csrw mie, t0
+#endif
     li s0, 0x10012000
     li s1, 0x10040000
     li s2, 0xa0080000
@@ -27,7 +34,11 @@ poll:
     lw t2, 4(s0)
     andi t3, t2, 255
     li t4, 12
+#ifdef FC1_STREAM24
+    bgeu t3, t4, reject_header
+#else
     bgeu t3, t4, invalid
+#endif
     la t4, shifts
     slli t5, t3, 2
     add t4, t4, t5
@@ -66,12 +77,26 @@ transfer:
     sw a0, 0(s2)
     fence rw,rw
 busy:
+#ifdef FC1_WAIT_IRQ
+    wfi
+#endif
     lw a0, 0(s2)
     andi t0, a0, 1
     bnez t0, busy
     srli t0, a0, 8
     bnez t0, error
     ret
+#ifdef FC1_STREAM24
+reject_header:
+    /* Complete the request handshake before reporting an invalid layer.
+       The original high request must never acknowledge its own error. */
+    li t0, 256
+    sw t0, 8(s1)
+drop_request:
+    lw t0, 4(s1)
+    andi t0, t0, 1
+    bnez t0, drop_request
+#endif
 invalid:
     li t0, 0x25
     j error
@@ -82,7 +107,19 @@ error:
     slli t0, t0, 12
     or t0, t0, t1
     sw t0, 8(s1)
+#ifdef FC1_STREAM24
+    /* Retain the error until the host acknowledges it. A fresh clear
+       is required before the next task can start. */
+    j receipt
+#else
 1:  j 1b
+#endif
 .balign 4
 shifts:
+#ifdef FC1_WEIGHT_SHIFT
+    .equ wb, FC1_WEIGHT_SHIFT * 16
+    .word 514+wb, 514+wb, 514+wb, 514+wb, 259+wb, 259+wb
+    .word 258+wb, 259+wb, 259+wb, 513+wb, 514+wb, 514+wb
+#else
     .word 578, 578, 562, 562, 307, 307, 306, 307, 307, 561, 562, 578
+#endif

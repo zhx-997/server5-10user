@@ -1,4 +1,10 @@
-# MGPR 与 KWT-Stream-Engine 复现记录
+# 开源加速器复现记录
+
+[hhaxi Q128 的 12 项原始任务、同库综合及与 Stream24 的对照](q128/README.md)使用 Q128 发布的输入。MGPR 和 Stream72 的语音实验使用本项目的另一组输入，两组分别统计。
+
+[30248 决赛版](finals30248/README.md)采用配对乘法、行列校正和 12 位输出。复现记录包含其 14 项原始计算引擎测试、与 Stream24 共用浮点矩阵的 12 项精度检查及两种数据通路的总线耗时分析。
+
+同一组语音对应的 12 项 FC1 任务，[MGPR](mgpr_audio_soc.csv) 经主机接口装载 126,657 个字，共 544,958 周期。[Stream24](../stream24/results/gate.csv) 经 GPIO 装载 70,556 个字，共 376,195 周期。按 150 MHz 折算，分别为 3,303.01 和 4,784.75 项/秒。前者最大单项 NRMSE 为 0.010579%，后者为 0.325399%。两者的输入编码、输出精度和主机接口均不同。KWT-Stream-Engine 的两份整机记录覆盖 12 层完整编码器，计时范围见第 3 节。
 
 [验证目录](../README.md) · [Stream72 装载器](../../soc/stream72/rtl/fc1_loader.sv) · [计算控制器](../../soc/stream72/rtl/fc1_data.sv)
 

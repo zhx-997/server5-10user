@@ -1,5 +1,4 @@
-# Enter through the open channel between the ITCM and DTCM banks. The
-# original east-side route crossed the 1.48 mm accelerator hard block.
+# Enter through the open channel between the ITCM and DTCM banks.
 set_placement_padding -global -left 2 -right 2
 set dbtop [ord::get_db_block]
 set scale [$dbtop getDbUnitsPerMicron]
@@ -11,21 +10,47 @@ if {[llength [$pin getBPins]]!=1 || [$box xMax]>$scale} {error "Check hfextclk p
 # Translate the two gates and their OR cell as a group, keeping the
 # glitch-free selector close to the central trunk of the bus clock.
 set prefix u_e203_subsys_top.u_e203_subsys_main.u_e203_subsys_hclkgen
-set outnet [$dbtop findNet ${prefix}.gfcm_clk]
-if {$outnet eq "NULL"} {error "Missing bus clock"}
-set drivers {}
-foreach term [$outnet getITerms] {
-  if {[[$term getMTerm] getIoType] eq "OUTPUT"} {lappend drivers [$term getInst]}
-}
-if {[llength $drivers] != 1} {error "Clock source count"}
-set merge [lindex $drivers 0]
-if {![string match OR2_X* [[$merge getMaster] getName]]} {error "Unexpected clock selector"}
-set cluster [list $merge]
+# A mapped net can have a different name after hierarchy extraction.
+# Identify the selector by the two gate outputs and the OR input pins.
+set cluster {}
+set merges {}
+set inputs {}
 foreach edge {0 1} {
   set cell [$dbtop findInst ${prefix}.u_e203_subsys_gfcm.u_clk${edge}_clkgate.gate]
   if {$cell eq "NULL"} {error "Missing clock gate"}
   lappend cluster $cell
+  set driver [$cell findITerm GCK]
+  set visited {}
+  while {1} {
+    if {$driver eq "NULL" || [$driver getNet] eq "NULL"} {error "Disconnected clock selector"}
+    set net [$driver getNet]
+    if {[$net getName] in $visited} {error "Cycle in clock selector"}
+    lappend visited [$net getName]
+    set loads {}
+    foreach term [$net getITerms] {
+      if {[[$term getMTerm] getIoType] eq "INPUT"} {lappend loads $term}
+    }
+    if {[llength $loads] != 1} {error "Expected one receiver on [$net getName]"}
+    set sink [lindex $loads 0]
+    set receiver [$sink getInst]
+    set kind [[$receiver getMaster] getName]
+    if {[string match OR2_X* $kind]} {
+      lappend merges [$receiver getName]
+      lappend inputs [[$sink getMTerm] getName]
+      break
+    }
+    if {![regexp {^(CLK)?BUF_X[0-9]+$} $kind]} {error "Unexpected clock cell $kind"}
+    set driver [$receiver findITerm Z]
+  }
 }
+if {[llength [lsort -unique $merges]] != 1 || [lsort $inputs] ne {A1 A2}} {
+  error "The clock gates must drive the two inputs of the same OR gate"
+}
+set merge [$dbtop findInst [lindex $merges 0]]
+set outnet [[$merge findITerm ZN] getNet]
+if {$outnet eq "NULL"} {error "Unconnected bus clock"}
+set cluster [linsert $cluster 0 $merge]
+puts "CLOCK_SELECTOR [$merge getName] [$outnet getName]"
 lassign [$merge getLocation] originX originY
 set offsetX [expr {round(1650*$scale)-$originX}]
 set offsetY [expr {round(1727*$scale)-$originY}]

@@ -9,7 +9,7 @@ foreach ram {fakeram45_128x32 fakeram45_1024x32} {
   read_lef $kit/lef/$ram.lef
   read_liberty $kit/lib/$ram.lib
 }
-if {$top eq "kwt_e203_soc_top"} {
+if {$top in {kwt_e203_soc_top kwt_ffn1_soc}} {
   read_verilog $out/tied.v
 } else {
   read_verilog $out/mapped.v
@@ -17,6 +17,8 @@ if {$top eq "kwt_e203_soc_top"} {
 link_design $top
 if {$top eq "kwt_e203_soc_top"} {
   read_sdc $base/soc.sdc
+} elseif {$top eq "kwt_ffn1_soc"} {
+  read_sdc $base/../../analysis/refs/q128/soc.sdc
 } else {
   read_sdc $base/stream.sdc
 }
@@ -24,7 +26,7 @@ if {[info exists ::env(REPAIR)]} {
   initialize_floorplan -utilization 35 -aspect_ratio 1 -core_space 10 -site FreePDK45_38x28_10R_NP_162NW_34O
   source $kit/setRC.tcl
   set_max_fanout 20 [current_design]
-  if {$top eq "kwt_e203_soc_top"} {
+  if {$top in {kwt_e203_soc_top kwt_ffn1_soc finals30248_components}} {
     repair_tie_fanout NangateOpenCellLibrary/LOGIC0_X1/Z
     repair_tie_fanout NangateOpenCellLibrary/LOGIC1_X1/Z
   }

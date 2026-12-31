@@ -7,7 +7,8 @@ from pathlib import Path
 from verify import require
 
 
-def audit(folder):
+def audit(folder, private_count=72, platform_count=256):
+    require((private_count, platform_count) in ((72, 256), (24, 256), (52, 160)), "macro organization")
     with (folder/"types.tsv").open() as stream:
         cells = dict(csv.reader(stream, delimiter="\t"))
     inputs = set((folder/"inputs.txt").read_text().splitlines())
@@ -55,7 +56,7 @@ def audit(folder):
     require(totals == {k: int(v) for k, v in reported.items()}, reported)
     require(inputs and inputs == direct_inputs, "missing primary input activity")
     require(len(flops) > 0 and flops == direct_state, "missing flop output activity")
-    require(macros["clk", True]+macros["clk", False] == 328, "missing SRAM clocks")
+    require(macros["clk", True]+macros["clk", False] == platform_count+private_count, "missing SRAM clocks")
 
     def groups(counter):
         return {name: dict(saif=counter[name, True], unannotated=counter[name, False])

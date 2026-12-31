@@ -48,7 +48,11 @@ def inspect(gds):
         raise ValueError("Incomplete layout")
     with gds.open("rb") as f:
         sha = hashlib.file_digest(f, "sha256").hexdigest()
+    extent = layout.top_cell().dbbox()
+    abstract_rams = sorted(c.name for c in layout.each_cell()
+                           if c.name.startswith("fakeram") and c.is_empty())
     return dict(top=layout.top_cell().name, gds_sha256=sha, dbu_um=layout.dbu, grid_nm=5,
+                width_um=extent.width(), height_um=extent.height(), abstract_rams=abstract_rams,
                 cell_definitions=cells, instances_in_definitions=instances,
                 polygons_per_layer=counts, off_grid_vertices=0, off_grid_transforms=0)
 

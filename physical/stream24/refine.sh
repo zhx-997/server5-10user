@@ -1,0 +1,17 @@
+set -euo pipefail
+test "$TOP" = fc1_bridge
+test -s "$FINAL_DIR/5_1_grt.odb"
+test -s "$FINAL_DIR/6_final.spef"
+cd "$FLOW_HOME"
+ref="$WORK_HOME/reference"
+mkdir "$ref"
+export FC1_PASS_SPEF="$ref/measured.spef"
+cp "$FINAL_DIR/6_final.spef" "$FC1_PASS_SPEF"
+cp "$WORK_HOME/logs/nangate45/$TOP/base/6_report.json" "$ref/metrics.json"
+cp "$WORK_HOME/reports/nangate45/$TOP/base/6_finish.rpt" "$ref/timing.rpt"
+sha256sum "$FINAL_DIR/5_1_grt.odb" "$FC1_PASS_SPEF" > "$ref/inputs.sha256"
+make do-route PRE_DETAIL_ROUTE_TCL="$FC1_ROOT/physical/stream24/repair_hold.tcl"
+test -s "$FINAL_DIR/5_route.odb"
+test -f "$WORK_HOME/reports/nangate45/$TOP/base/5_route_drc.rpt"
+test ! -s "$WORK_HOME/reports/nangate45/$TOP/base/5_route_drc.rpt"
+sha256sum --check "$ref/inputs.sha256"

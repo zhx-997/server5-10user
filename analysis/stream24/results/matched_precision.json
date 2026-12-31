@@ -1,0 +1,118 @@
+{
+  "audio_list_sha256": "264e27f82ca2b6605f3c02270f6531d0eeecbfd858664b6697d3dc2749b189bc",
+  "sample_count": 12,
+  "weight_bits": 11,
+  "layers": [
+    {
+      "layer": 0,
+      "different_inputs": 13,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0018390170986242907,
+      "q128_nrmse": 0.00014478528668349056,
+      "stream_error_to_common_fixed": 0.0018365971251698475,
+      "q128_error_to_common_fixed": 0.00010667691554300459
+    },
+    {
+      "layer": 1,
+      "different_inputs": 3,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0018968175972405616,
+      "q128_nrmse": 0.00015047952934639885,
+      "stream_error_to_common_fixed": 0.0018935636416279628,
+      "q128_error_to_common_fixed": 0.00010970883614954134
+    },
+    {
+      "layer": 2,
+      "different_inputs": 8,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0024116672376282575,
+      "q128_nrmse": 0.00017280458057266344,
+      "stream_error_to_common_fixed": 0.002409123225740786,
+      "q128_error_to_common_fixed": 0.00013023660258979508
+    },
+    {
+      "layer": 3,
+      "different_inputs": 13,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.002097107202519938,
+      "q128_nrmse": 0.00016176707269841613,
+      "stream_error_to_common_fixed": 0.002090240325366325,
+      "q128_error_to_common_fixed": 0.0001217197397981362
+    },
+    {
+      "layer": 4,
+      "different_inputs": 5,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.003939206206872972,
+      "q128_nrmse": 0.0002717005832666089,
+      "stream_error_to_common_fixed": 0.003929558702854108,
+      "q128_error_to_common_fixed": 0.0002142031846612549
+    },
+    {
+      "layer": 5,
+      "different_inputs": 11,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.002488179128135783,
+      "q128_nrmse": 0.0001756232995417667,
+      "stream_error_to_common_fixed": 0.0024808819149689013,
+      "q128_error_to_common_fixed": 0.0001407806350970708
+    },
+    {
+      "layer": 6,
+      "different_inputs": 6,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0029827355990884336,
+      "q128_nrmse": 0.0002151970205230498,
+      "stream_error_to_common_fixed": 0.002979538270261695,
+      "q128_error_to_common_fixed": 0.0001763014932689359
+    },
+    {
+      "layer": 7,
+      "different_inputs": 10,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0029352602494091993,
+      "q128_nrmse": 0.0002068369411738473,
+      "stream_error_to_common_fixed": 0.0029322708283329073,
+      "q128_error_to_common_fixed": 0.00016537146665098618
+    },
+    {
+      "layer": 8,
+      "different_inputs": 7,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0030772252646022783,
+      "q128_nrmse": 0.00022119581521588906,
+      "stream_error_to_common_fixed": 0.0030797798247059333,
+      "q128_error_to_common_fixed": 0.00017531068600514592
+    },
+    {
+      "layer": 9,
+      "different_inputs": 4,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0025147860267910123,
+      "q128_nrmse": 0.00018607350504309397,
+      "stream_error_to_common_fixed": 0.00251531280212593,
+      "q128_error_to_common_fixed": 0.00013923357817659495
+    },
+    {
+      "layer": 10,
+      "different_inputs": 7,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.002101088974844284,
+      "q128_nrmse": 0.00016972427583674578,
+      "stream_error_to_common_fixed": 0.00210078352423011,
+      "q128_error_to_common_fixed": 0.00011699469195777924
+    },
+    {
+      "layer": 11,
+      "different_inputs": 8,
+      "max_input_code_difference": 1,
+      "stream_nrmse": 0.0015311007904412113,
+      "q128_nrmse": 0.00013451396426597214,
+      "stream_error_to_common_fixed": 0.001527528320763204,
+      "q128_error_to_common_fixed": 8.22764141669316e-05
+    }
+  ],
+  "changed_x": 95,
+  "stream_max": 0.003939206206872972,
+  "q128_max": 0.0002717005832666089
+}

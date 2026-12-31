@@ -1,0 +1,164 @@
+{
+  "profile": "poll",
+  "mapped_sha256": "2f17a1e966cea5da36f2afbb6543f8ce9653c7e2c4ee8288e1874faeb8d40770",
+  "database_sha256": "3c05389987ffadc7362f403f4d2c8ce80376b696fae2f2bd5a67d5af1c2afff1",
+  "hex_sha256": "a5584d8fafd4bba72fc7344d7bdf7a2fa229b328ff2eeab523c5e893c6f5afc1",
+  "firmware_sha256": "4317091092420b8994028c861e3c6365bbb71d717845386eb2672fe27fcbf226",
+  "rtl_log_sha256": "a7d5ec2f590770616f9fee4ae43d0ea895be86c4f07f2722ad9c1bfbb8b9eeda",
+  "simulator_sha256": "a75d0886dbfae79d90f68930ab2c4e14178ff0839cdea72a5ba54eb394b162ac",
+  "gate_log_sha256": "ec295c4ec797a8a84503958cb8fb44983a510338950572bada98cf264e519a31",
+  "pin_coverage": {
+    "pins": {
+      "saif": 641499,
+      "unannotated": 337197
+    },
+    "groups": {
+      "buffer": {
+        "saif": 51866,
+        "unannotated": 73562
+      },
+      "clock_gate": {
+        "saif": 510,
+        "unannotated": 0
+      },
+      "combinational": {
+        "saif": 491486,
+        "unannotated": 211695
+      },
+      "input": {
+        "saif": 136,
+        "unannotated": 0
+      },
+      "memory": {
+        "saif": 30472,
+        "unannotated": 0
+      },
+      "output": {
+        "saif": 181,
+        "unannotated": 0
+      },
+      "sequential": {
+        "saif": 66848,
+        "unannotated": 47549
+      },
+      "tie": {
+        "saif": 0,
+        "unannotated": 4391
+      }
+    },
+    "memory_pins": {
+      "addr_in": {
+        "saif": 2752,
+        "unannotated": 0
+      },
+      "ce_in": {
+        "saif": 280,
+        "unannotated": 0
+      },
+      "clk": {
+        "saif": 280,
+        "unannotated": 0
+      },
+      "rd_out": {
+        "saif": 8960,
+        "unannotated": 0
+      },
+      "w_mask_in": {
+        "saif": 8960,
+        "unannotated": 0
+      },
+      "wd_in": {
+        "saif": 8960,
+        "unannotated": 0
+      },
+      "we_in": {
+        "saif": 280,
+        "unannotated": 0
+      }
+    },
+    "inputs": 136,
+    "inputs_direct": 136,
+    "flip_flops": 26242,
+    "flip_flops_with_q_or_qn": 26242
+  },
+  "blocks_W": {
+    "platform": 0.016573821330000432,
+    "accelerator": 0.04936284402787899,
+    "cpu": 0.13005694942948706,
+    "shared": 0.10603381820276456
+  },
+  "power": {
+    "tasks": 12,
+    "cycles": 376195,
+    "seconds": 0.0025079666666666667,
+    "throughput": 4784.7525884182405,
+    "energy_uJ": 63.122894529845745,
+    "watts": 0.302027432990131,
+    "power_by_group_W": {
+      "Sequential": [
+        0.02156379819,
+        0.0002128903434,
+        0.002152699511,
+        0.02392938919
+      ],
+      "Combinational": [
+        0.0113064358,
+        0.01073027309,
+        0.008130777627,
+        0.03016748652
+      ],
+      "Clock": [
+        0.0001962628303,
+        0.003640226321,
+        7.347783139e-06,
+        0.003843836719
+      ],
+      "Macro": [
+        0.03071388416,
+        8.163625353e-06,
+        0.2133594155,
+        0.2440814674
+      ],
+      "Pad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Total": [
+        0.06377097964,
+        0.01458980609,
+        0.2236773372,
+        0.3020381331
+      ]
+    },
+    "leaf_sum": {
+      "count": 291072,
+      "components_W": [
+        0.06378305815198974,
+        0.014592219377757468,
+        0.22365215546038383
+      ],
+      "watts": 0.302027432990131,
+      "design_minus_leaf_W": 1.0700109868977403e-05,
+      "groups_minus_leaf_W": -5.2531611310357995e-06
+    },
+    "macro_counts": {
+      "private": 24,
+      "itcm": 64,
+      "shared": 128,
+      "dtcm": 64
+    },
+    "memory_W": {
+      "private": 0.0158923871922,
+      "itcm": 0.073996395567,
+      "shared": 0.10314275143849971,
+      "dtcm": 0.051050622016000045
+    },
+    "pins": {
+      "saif": 641499,
+      "unannotated": 337197
+    },
+    "saif_sha256": "7d7c73b9e4f1a32cb8e2827fdeff256d42537f62a91585ed3c9e5975380cd2e5"
+  }
+}

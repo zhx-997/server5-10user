@@ -1,0 +1,31 @@
+export DESIGN_NAME = fc1_bridge
+export PLATFORM = nangate45
+export SYNTH_NETLIST_FILES = $(WORK_HOME)/bridge.v
+export SDC_FILE = $(FC1_ROOT)/physical/stream72/stream.sdc
+export ADDITIONAL_LEFS = $(PLATFORM_DIR)/lef/fakeram45_128x32.lef $(PLATFORM_DIR)/lef/fakeram45_1024x32.lef
+export ADDITIONAL_LIBS = $(PLATFORM_DIR)/lib/fakeram45_128x32.lib $(PLATFORM_DIR)/lib/fakeram45_1024x32.lib
+export MACRO_PLACEMENT_TCL = $(FC1_ROOT)/physical/stream24/place.tcl
+export IO_CONSTRAINTS = $(FC1_ROOT)/physical/stream24/pins.tcl
+export PDN_TCL = $(FC1_ROOT)/physical/stream72/pdn.tcl
+export DIE_AREA = 0 0 1200 1200
+export CORE_AREA = 12 12 1188 1188
+export PLACE_DENSITY = 0.42
+export PLACE_PINS_ARGS = -min_distance 5
+export CELL_PAD_IN_SITES_GLOBAL_PLACEMENT = 2
+export CELL_PAD_IN_SITES_DETAIL_PLACEMENT = 1
+export CAP_MARGIN = 20
+export SLEW_MARGIN = 20
+export TNS_END_PERCENT = 100
+export SYNTH_REPEATABLE_BUILD = 1
+export SKIP_FLOORPLAN_REPAIR_TIMING = 1
+export POST_FLOORPLAN_TCL = $(FC1_ROOT)/physical/stream72/fanout.tcl
+export HOLD_SLACK_MARGIN = 0.045
+export SETUP_SLACK_MARGIN = 0.080
+export CTS_ARGS = -sink_clustering_enable -repair_clock_nets -obstruction_aware -no_insertion_delay \
+  -sink_clustering_size 16 -sink_clustering_max_diameter 100 -distance_between_buffers 180 \
+  -buf_list {BUF_X4 BUF_X8 BUF_X16} -root_buf BUF_X16 -tree_buf BUF_X8
+export SKIP_CTS_REPAIR_TIMING = 1
+export PRE_CTS_TCL = $(FC1_ROOT)/physical/stream72/antennas.tcl
+export POST_CTS_TCL = $(FC1_ROOT)/physical/stream72/cts_repair.tcl
+export PRE_GLOBAL_ROUTE_TCL = $(FC1_ROOT)/physical/stream24/clock_cells.tcl
+export POST_GLOBAL_ROUTE_TCL = $(FC1_ROOT)/physical/stream72/interconnect.tcl

@@ -457,14 +457,21 @@ module e203_subsys_main(
   wire [`E203_XLEN-1:0]        mem_icb_rsp_rdata;
 
   wire amv,amr,amrd,amrv,amrr,amre,apv,apr,aprd,aprv,aprr,apre;
+  wire plic_ext_irq;
   wire [31:0] ama,amd,amq,apa,apd,apq;
   wire [3:0] amm,apm;
+`ifdef FC1_STREAM24
+  wire fc1_completion_irq;
+`endif
 `ifdef FC1_HARD_BRIDGE
   fc1_bridge u_stream (
 `else
   fc1_bridge #(.ROWS(`FC1_ROWS)) u_stream (
 `endif
     .clk(hfclk),.rst_n(bus_rst_n),
+`ifdef FC1_STREAM24
+    .plic_irq(plic_ext_irq),.completion_irq(fc1_completion_irq),
+`endif
     .c_valid(mem_icb_cmd_valid),.c_ready(mem_icb_cmd_ready),.c_addr(mem_icb_cmd_addr),
     .c_read(mem_icb_cmd_read),.c_data(mem_icb_cmd_wdata),.c_mask(mem_icb_cmd_wmask),
     .c_rsp(mem_icb_rsp_valid),.c_accept(mem_icb_rsp_ready),.c_err(mem_icb_rsp_err),.c_rdata(mem_icb_rsp_rdata),
@@ -476,7 +483,6 @@ module e203_subsys_main(
     .m_valid(amv),.m_ready(amr),.m_addr(ama),.m_read(amrd),.m_data(amd),.m_mask(amm),
     .m_rsp(amrv),.m_accept(amrr),.m_err(amre),.m_rdata(amq)
   );
-  wire  plic_ext_irq;
   wire  clint_sft_irq;
   wire  clint_tmr_irq;
 
@@ -539,7 +545,11 @@ module e203_subsys_main(
 
     .core_mhartid            (core_mhartid),  
     .dbg_irq_a               (dbg_irq_a),
+`ifdef FC1_STREAM24
+    .ext_irq_a               (fc1_completion_irq),
+`else
     .ext_irq_a               (plic_ext_irq),
+`endif
     .sft_irq_a               (clint_sft_irq),
     .tmr_irq_a               (clint_tmr_irq),
 

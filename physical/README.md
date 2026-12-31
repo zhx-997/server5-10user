@@ -1,4 +1,6 @@
-# Stream72 物理设计文件索引
+# FC1 物理设计文件索引
+
+[Stream24 的门级仿真、面积和时序分析](stream24/README.md)采用 5×16 阵列。以下三级设计流程对应 Stream72。
 
 [仓库首页](../README.md) · [综合与物理实现步骤](stream72/README.md#3-综合与物理实现流程) · [整机电路](../soc/README.md) · [版图与图纸](../docs/stream72/README.md)
 

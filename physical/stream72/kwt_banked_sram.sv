@@ -25,15 +25,25 @@ module kwt_banked_sram #(
         end
         for (genvar b = 0; b < BANKS; b = b + 1) begin : bank
             wire cen_n = ~(cs && addr[AW-1:ROW_AW] == b);
+`ifdef FC1_STREAM24
+            wire bank_clk;
+            if (AW==17 && DW==32) begin: shared
+                e203_clkgate gate(.clk_in(clk),.test_mode(1'b0),.clock_en(~cen_n),.clk_out(bank_clk));
+            end else begin: existing_tcm
+                assign bank_clk=clk;
+            end
+`else
+            wire bank_clk=clk;
+`endif
             if (DW == 32) begin : word32
                 RAMSP8KX32 ram (
-                    .CLK(clk), .CEN(cen_n), .GWEN(~we), .WEN(wen_n),
+                    .CLK(bank_clk), .CEN(cen_n), .GWEN(~we), .WEN(wen_n),
                     .A(addr[ROW_AW-1:0]), .D(din), .Q(bank_q[b]),
                     .EMA(3'd2), .EMAW(2'd0), .RET1N(1'b1)
                 );
             end else begin : word64
                 RAMSP4KX64 ram (
-                    .CLK(clk), .CEN(cen_n), .GWEN(~we), .WEN(wen_n),
+                    .CLK(bank_clk), .CEN(cen_n), .GWEN(~we), .WEN(wen_n),
                     .A(addr[ROW_AW-1:0]), .D(din), .Q(bank_q[b]),
                     .EMA(3'd2), .EMAW(2'd0), .RET1N(1'b1)
                 );

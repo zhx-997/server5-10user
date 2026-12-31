@@ -14,7 +14,9 @@ flatten
 opt_clean -purge
 check -assert
 select -assert-count 264 t:fakeram45_1024x32
-select -assert-count 64 t:fakeram45_128x32
+set small 64
+if {[info exists ::env(STREAM24)] && $::env(STREAM24) != 0} {set small 16}
+select -assert-count $small t:fakeram45_128x32
 tee -o $out/full.json stat -json -liberty $lib
 select -set bridge c:u_e203_subsys_top.u_e203_subsys_main.u_stream.*
 select -set shared c:u_shared_sram.*

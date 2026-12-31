@@ -16,7 +16,27 @@ proc read_paths {name} {
 }
 set files [read_paths $lists/sources.f]
 set inc [read_paths $lists/includes.f]
-set out [file join $RUN_ROOT stream72_[clock seconds]_[pid]]
+set flags {SYNTHESIS KWT_USE_FOUNDRY_SRAM DISABLE_SV_ASSERTION}
+set fd [open $lists/defines.f r]
+set extra [split [string trim [read $fd]] "\n"]
+close $fd
+set rows [lindex $extra 0]
+if {$rows ni {FC1_ROWS=2 FC1_ROWS=4 FC1_ROWS=5 FC1_ROWS=8}} {error "Missing array size"}
+lappend flags $rows
+set extra [lrange $extra 1 end]
+set small 64
+set design_name stream72
+if {[llength $extra]} {
+    if {$rows ni {FC1_ROWS=4 FC1_ROWS=5} || [lindex $extra 0] ne "FC1_STREAM24" || [llength $extra]!=3 ||
+        [lindex $extra 1] ni {FC1_BITS=14 FC1_BITS=16} ||
+        [lindex $extra 2] ni {FC1_WEIGHT_BITS=11 FC1_WEIGHT_BITS=12 FC1_WEIGHT_BITS=13}} {
+        error "Invalid build defines"
+    }
+    set flags [concat $flags $extra]
+    set small 16
+    set design_name stream24
+} elseif {$rows eq "FC1_ROWS=5"} {error "Five rows require Stream24"}
+set out [file join $RUN_ROOT ${design_name}_[clock seconds]_[pid]]
 file mkdir $out/work $out/reports $out/scratch $out/netlist
 cd $out
 foreach key {TMPDIR TEMP TMP} {set env($key) $out/scratch}
@@ -52,12 +72,12 @@ set_preferred_routing_direction -layers {M2 M4 M6 TM1 ALPA} -direction horizonta
 set_ignored_layers -min_routing_layer M1 -max_routing_layer TM2
 define_design_lib WORK -path $out/work
 set_svf $out/netlist/soc.svf
-if {![analyze -format sverilog -define {SYNTHESIS KWT_USE_FOUNDRY_SRAM DISABLE_SV_ASSERTION FC1_ROWS=4} $files]} {
-    error "Stream72 HDL analysis failed"
+if {![analyze -format sverilog -define $flags $files]} {
+    error "$design_name HDL analysis failed"
 }
 elaborate kwt_e203_soc_top
 current_design kwt_e203_soc_top
-if {![link] || ![check_design]} {error "Stream72 integration failed"}
+if {![link] || ![check_design]} {error "$design_name integration failed"}
 set_operating_conditions -analysis_type bc_wc \
     -max_library [file rootname [file tail $slow]] -max $max_condition \
     -min_library [file rootname [file tail $fast]] -min $min_condition
@@ -92,13 +112,13 @@ foreach sense {-min -max} library [list $fast $slow] {
 set_load 0.003396 [all_outputs]
 set_max_transition 1.270 [current_design]
 set_max_fanout 20 [current_design]
-foreach {ref count} {RAMSP128X16 64 RAMSP1024X16 8 RAMSP8KX32 24 RAMSP4KX64 8} {
+foreach {ref count} [list RAMSP128X16 $small RAMSP1024X16 8 RAMSP8KX32 24 RAMSP4KX64 8] {
     set cells [get_cells -hierarchical -filter "ref_name == $ref"]
     if {[sizeof_collection $cells]!=$count} {error "Unexpected count for $ref"}
     set_dont_touch $cells true
 }
 set bridge [get_cells -hierarchical -filter {full_name =~ */u_stream}]
-if {[sizeof_collection $bridge]!=1} {error "Missing Stream72 boundary"}
+if {[sizeof_collection $bridge]!=1} {error "Missing $design_name boundary"}
 set_ungroup $bridge false
 redirect -file reports/check_before.rpt {check_timing}
 if {[get_message_info -error_count]>$initial_errors} {error "Constraints failed"}

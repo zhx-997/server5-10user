@@ -13,7 +13,7 @@ switch -- $design {
   fc1_bridge {
     read_liberty $kit/lib/fakeram45_128x32.lib
     read_liberty $kit/lib/fakeram45_1024x32.lib
-    read_liberty $::env(COLUMN_DIR)/fc1_column_typ.lib
+    if {![info exists ::env(STREAM24_PNR)]} {read_liberty $::env(COLUMN_DIR)/fc1_column_typ.lib}
   }
   kwt_e203_soc_top {
     read_liberty $kit/lib/fakeram45_1024x32.lib

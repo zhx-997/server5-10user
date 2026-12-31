@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
-// The driver executes in ITCM. During a DMA transfer it polls the local
-// control register. Other CPU memory and PPI requests wait for the grant.
+// The ITCM driver can read local status during DMA. Other CPU memory
+// and peripheral accesses wait for the grant.
 module fc1_bridge #(parameter ROWS=4)(
   input wire clk,rst_n,
+`ifdef FC1_STREAM24
+  input wire plic_irq,output wire completion_irq,
+`endif
   input wire c_valid,c_read,output wire c_ready,input wire [31:0] c_addr,c_data,
   input wire [3:0] c_mask,output wire c_rsp,c_err,input wire c_accept,output wire [31:0] c_rdata,
   input wire g_valid,g_read,output wire g_ready,input wire [31:0] g_addr,g_data,
@@ -26,6 +29,17 @@ module fc1_bridge #(parameter ROWS=4)(
   wire ctl_fire=c_valid && control && ctl_ready;
   wire bad=!c_read && (active || c_mask!=4'hf);
   wire launch=ctl_fire && !c_read && !bad;
+`ifdef FC1_STREAM24
+  // Keep the event pending even when completion precedes WFI. A busy
+  // status read cannot acknowledge a task that finishes on the same edge.
+  reg armed;
+  always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) armed<=0;
+    else if(launch) armed<=1;
+    else if(ctl_fire && c_read && !active) armed<=0;
+  end
+  assign completion_irq=plic_irq || (armed && !active);
+`endif
   wire bypass=!active && !local_reply && !cpu_mem && !control;
   assign c_ready=control?ctl_ready:bypass && m_ready;
   assign c_rsp=local_reply || (cpu_mem && m_rsp);
@@ -63,6 +77,9 @@ module fc1_bridge #(parameter ROWS=4)(
     bad_access<=bad;
   end
   fc1_engine #(.ROWS(ROWS)) accel(.clk(clk),.rst_n(rst_n),.launch(launch),.cfg(c_data),
+`ifdef FC1_STREAM24
+    .cpu_store(c_valid && c_ready && !c_read && !control),
+`endif
     .active(active),.clean(clean),.status(status),
     .m_valid(dv),.m_ready(m_ready),.m_addr(dma_a),.m_data(dma_d),.m_read(dr),
     .m_rsp(active && m_rsp),.m_err(m_err),.m_accept(da),.m_rdata(m_rdata),

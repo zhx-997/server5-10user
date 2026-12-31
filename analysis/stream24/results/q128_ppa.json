@@ -1,0 +1,191 @@
+{
+  "process": "Nangate45 TT",
+  "clock_MHz": 150,
+  "blocks": {
+    "cpu": {
+      "standard_um2": 34864.088,
+      "cells": 21147,
+      "ram1024": 32,
+      "ram128": 0
+    },
+    "shared": {
+      "standard_um2": 4381.818,
+      "cells": 3621,
+      "ram1024": 128,
+      "ram128": 0
+    },
+    "engine": {
+      "standard_um2": 373416.652,
+      "cells": 306990,
+      "ram1024": 16,
+      "ram128": 36
+    },
+    "control": {
+      "standard_um2": 823.802,
+      "cells": 607,
+      "ram1024": 0,
+      "ram128": 0
+    }
+  },
+  "timing_ns": {
+    "worst slack max": 0.029233,
+    "worst slack min": 0.030209,
+    "tns max": 0.0,
+    "tns min": 0.0
+  },
+  "area_mm2": 0.759766224,
+  "reused_mm2": 2.659837208,
+  "local_sram_mm2": 0.381143952,
+  "mapped_sha256": "38f3791ee9e7d6baff5abc99a017625a987c456ca4b38faa39343a9fdc8d1813",
+  "database_sha256": "e4da7e88df6428b67c532d592188e712b0ea9975cebd6a4778a9bd73c0d9616a",
+  "tcm_KiB": [
+    64,
+    64
+  ],
+  "shared_KiB": 512,
+  "power": {
+    "tasks": 12,
+    "cycles": 384082.0,
+    "watts": 0.3498778986475727,
+    "throughput": 4686.4992371420685,
+    "energy_uJ": 74.65655726019834,
+    "blocks_W": {
+      "shared": 0.2404614904404583,
+      "accelerator": 0.08017715647554703,
+      "cpu": 0.02922024470939872,
+      "platform": 1.9007022168606793e-05
+    },
+    "leaf_sum": {
+      "count": 373459,
+      "components_W": [
+        0.17447944015663522,
+        0.01712866723397629,
+        0.15826979125696117
+      ],
+      "watts": 0.3498778986475727,
+      "design_minus_leaf_W": -1.007794757268421e-05,
+      "groups_minus_leaf_W": -2.459853272684942e-06
+    },
+    "groups_W": {
+      "Sequential": [
+        0.008698889054,
+        0.0001005513914,
+        0.0008592726663,
+        0.009658712894
+      ],
+      "Combinational": [
+        0.0172800608,
+        0.01662951708,
+        0.0107720457,
+        0.04468162358
+      ],
+      "Clock": [
+        7.519977225e-05,
+        0.0003388203913,
+        2.601274218e-06,
+        0.0004166214203
+      ],
+      "Macro": [
+        0.1484228224,
+        5.997914559e-05,
+        0.1466356814,
+        0.2951184809
+      ],
+      "Pad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "Total": [
+        0.1744708717,
+        0.01712962426,
+        0.1582673043,
+        0.3498678207
+      ]
+    },
+    "memory_W": {
+      "shared": 0.239053660809,
+      "private": 0.030473420222899998,
+      "itcm": 0.0128289547283,
+      "dtcm": 0.012762655504
+    },
+    "saif_sha256": "31f9f4e90e15619b9d7a5ae60b04c142283ff245af742aa2e2684ff3df703ed5",
+    "firmware_sha256": "8346727540db6f42da4dead84c104ce672e725824fcd10485725931f554c42a3",
+    "measured_fs": 2560546794688,
+    "pin_coverage": {
+      "pins": {
+        "saif": 939281,
+        "unannotated": 272723
+      },
+      "groups": {
+        "buffer": {
+          "saif": 46818,
+          "unannotated": 56868
+        },
+        "clock_gate": {
+          "saif": 180,
+          "unannotated": 0
+        },
+        "combinational": {
+          "saif": 839965,
+          "unannotated": 195330
+        },
+        "input": {
+          "saif": 74,
+          "unannotated": 0
+        },
+        "memory": {
+          "saif": 23000,
+          "unannotated": 0
+        },
+        "output": {
+          "saif": 67,
+          "unannotated": 0
+        },
+        "sequential": {
+          "saif": 29177,
+          "unannotated": 16730
+        },
+        "tie": {
+          "saif": 0,
+          "unannotated": 3795
+        }
+      },
+      "memory_pins": {
+        "addr_in": {
+          "saif": 2012,
+          "unannotated": 0
+        },
+        "ce_in": {
+          "saif": 212,
+          "unannotated": 0
+        },
+        "clk": {
+          "saif": 212,
+          "unannotated": 0
+        },
+        "rd_out": {
+          "saif": 6784,
+          "unannotated": 0
+        },
+        "w_mask_in": {
+          "saif": 6784,
+          "unannotated": 0
+        },
+        "wd_in": {
+          "saif": 6784,
+          "unannotated": 0
+        },
+        "we_in": {
+          "saif": 212,
+          "unannotated": 0
+        }
+      },
+      "inputs": 74,
+      "inputs_direct": 74,
+      "flip_flops": 10297,
+      "flip_flops_with_q_or_qn": 10297
+    }
+  }
+}

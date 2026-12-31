@@ -1,5 +1,7 @@
 # 验证记录与对照实验
 
+[Stream24 的测试与复算](stream24/README.md) · [hhaxi Q128 复现及相同输入的比较](refs/q128/README.md)
+
 [仓库首页](../README.md) · [输入的生成与校验](../reference/README.md) · [RTL 仿真](../soc/stream72/README.md#4-rtl-仿真与组件测试) · [综合与时序](../physical/README.md)
 
 [stream72/](stream72/README.md) 保存本工程的逐层记录、汇总文件和复算程序。[refs/](refs/README.md) 保存 MGPR 和 KWT-Stream-Engine 的独立复现结果。三个工程对“一项任务”的定义不同，涉及吞吐量时需同时给出任务范围与计时起点。

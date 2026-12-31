@@ -2,6 +2,11 @@ yosys -import
 set lib $::env(PDK)/lib/NangateOpenCellLibrary_typical.lib
 set top $::env(TOP)
 set args [list -sv -DSYNTHESIS -DDISABLE_SV_ASSERTION -DFC1_ROWS=$::env(ROWS)]
+set small 64
+if {$::env(STREAM24) != 0} {
+    set small 16
+    lappend args -DFC1_STREAM24 -DFC1_BITS=$::env(STREAM24) -DFC1_WEIGHT_BITS=$::env(WEIGHT_BITS)
+}
 if {$top eq "kwt_e203_soc_top"} { lappend args -defer }
 if {$::env(TARGET) eq "chip"} {
     read_verilog -sv -lib $::env(BRIDGE_PORTS)
@@ -24,7 +29,7 @@ if {$::env(TARGET) in {macros contest}} {
     opt_clean
     scc -expect 0
     select -assert-count 8 t:RAMSP1024X16
-    select -assert-count 64 t:RAMSP128X16
+    select -assert-count $small t:RAMSP128X16
     if {$::env(TARGET) eq "contest"} {
         select -assert-count 24 t:RAMSP8KX32
         select -assert-count 8 t:RAMSP4KX64
@@ -56,7 +61,7 @@ if {$::env(TARGET) eq "chip"} {
 } elseif {$::env(TARGET) eq "shared"} {
     select -assert-count 128 t:fakeram45_1024x32
 } else {
-    select -assert-count 64 t:fakeram45_128x32
+    select -assert-count $small t:fakeram45_128x32
     if {$top eq "fc1_bridge"} {
         select -assert-count 8 t:fakeram45_1024x32
     } else {

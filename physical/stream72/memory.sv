@@ -29,7 +29,14 @@ module kwt_banked_sram #(parameter DW=32, AW=17) (
   always @(posedge clk) if (cs && !we) selected<=addr[16:10];
   genvar i;
   generate for(i=0;i<128;i=i+1) begin: bank
-    fakeram45_1024x32 ram(.clk(clk),.ce_in(cs && addr[16:10]==i),.we_in(we),
+    wire selected_bank=cs && addr[16:10]==i;
+`ifdef FC1_STREAM24
+    wire ram_clk;
+    e203_clkgate gate(.clk_in(clk),.test_mode(1'b0),.clock_en(selected_bank),.clk_out(ram_clk));
+`else
+    wire ram_clk=clk;
+`endif
+    fakeram45_1024x32 ram(.clk(ram_clk),.ce_in(selected_bank),.we_in(we),
       .addr_in(addr[9:0]),.wd_in(din),.w_mask_in(mask),.rd_out(q[i]));
   end endgenerate
   assign dout=q[selected];

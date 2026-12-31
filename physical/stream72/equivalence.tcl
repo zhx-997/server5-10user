@@ -25,8 +25,16 @@ foreach {version stage} {gold 1_synth_lec gate 6_final} {
   read_verilog -sv -lib -nooverwrite $root/physical/stream72/models.sv
   switch -- $top {
     fc1_column {}
-    fc1_bridge {read_verilog -sv -lib -DSYNTHESIS $root/soc/stream72/rtl/fc1_array.sv}
-    kwt_e203_soc_top {read_verilog -sv -lib $root/soc/stream72/rtl/fc1_bridge.sv}
+    fc1_bridge {
+      if {![info exists ::env(STREAM24_PNR)]} {
+        read_verilog -sv -lib -DSYNTHESIS $root/soc/stream72/rtl/fc1_array.sv
+      }
+    }
+    kwt_e203_soc_top {
+      set flags {}
+      if {[info exists ::env(STREAM24_PNR)]} {lappend flags -DFC1_STREAM24}
+      read_verilog -sv -lib {*}$flags $root/soc/stream72/rtl/fc1_bridge.sv
+    }
     default {error "Unknown proof target $top"}
   }
   read_verilog -sv $folder/$stage.v

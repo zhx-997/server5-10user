@@ -16,12 +16,22 @@ parser.add_argument("e203", type=Path)
 parser.add_argument("pdk", type=Path)
 parser.add_argument("out", type=Path)
 parser.add_argument("--target", choices=("soc", "bridge", "macros", "chip", "contest", "shared"), required=True)
-parser.add_argument("--rows", type=int, choices=(2, 4, 8), default=4)
+parser.add_argument("--rows", type=int, choices=(2, 4, 5, 8), default=4)
+parser.add_argument("--stream24", type=int, choices=(14, 16), metavar="BITS")
+parser.add_argument("--weight-bits", type=int, choices=(11, 12))
 parser.add_argument("--write-ack", choices=("registered", "commit"), default="commit")
 a = parser.parse_args()
 out = a.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
-sources, includes = ([] if a.target in ("chip", "shared") else rtl()), []
+if a.stream24 and (a.rows not in (4, 5) or a.write_ack != "commit" or a.target not in ("soc", "contest", "bridge")):
+    parser.error("Stream24 takes four or five rows and commit acknowledgements for soc, bridge and contest")
+if not a.stream24 and a.rows == 5:
+    parser.error("five MAC rows require --stream24")
+if a.weight_bits and a.stream24 != 14:
+    parser.error("uniform weight precision requires --stream24 14")
+sources, includes = ([] if a.target in ("chip", "shared") else rtl(a.stream24)), []
+if a.stream24 and a.target == "bridge":
+    sources.append(here / "clock.sv")
 top = "fc1_bridge"
 if a.target in ("macros", "contest"):
     sources.append(here / "cells.sv")
@@ -52,7 +62,8 @@ if a.target in ("soc", "chip"):
 for src in sources:
     if not src.is_file():
         raise FileNotFoundError(src)
-env = dict(os.environ, TOP=top, TARGET=a.target, ROWS=str(a.rows),
+env = dict(os.environ, TOP=top, TARGET=a.target, ROWS=str(a.rows), STREAM24=str(a.stream24 or 0),
+           WEIGHT_BITS=str(a.weight_bits or 13),
            PDK=str(a.pdk.resolve(strict=True)), SRC=os.pathsep.join(map(str, sources)),
            INC=os.pathsep.join(map(str, includes)))
 if a.target == "chip":
@@ -64,4 +75,8 @@ if a.target == "contest":
     synth = [p for p in sources if p.name not in ("cells.sv", "memory_ports.sv")]
     (out / "sources.f").write_text("".join(str(p)+"\n" for p in synth))
     (out / "includes.f").write_text("".join(str(p)+"\n" for p in includes))
+    flags = [f"FC1_ROWS={a.rows}"]
+    if a.stream24:
+        flags.extend(["FC1_STREAM24", f"FC1_BITS={a.stream24}", f"FC1_WEIGHT_BITS={a.weight_bits or 13}"])
+    (out / "defines.f").write_text("".join(k+"\n" for k in flags))
 subprocess.run(["yosys", "-ql", "map.log", "-c", here / "map.tcl"], cwd=out, env=env, check=True)

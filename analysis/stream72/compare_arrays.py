@@ -77,8 +77,9 @@ def partition(soc, directory):
     return blocks
 
 
-def areas(blocks, soc):
-    expected = dict(bridge=(8, 64), shared=(128, 0), cpu=(128, 0), other=(0, 0))
+def areas(blocks, soc, small_count=64):
+    require(small_count in (16, 64), "unknown SRAM organization")
+    expected = dict(bridge=(8, small_count), shared=(128, 0), cpu=(128, 0), other=(0, 0))
     require(set(blocks) == set(expected), "area groups")
     for key, pair in expected.items():
         b = blocks[key]
@@ -86,7 +87,7 @@ def areas(blocks, soc):
     standard = math.fsum(b["stdcell_um2"] for b in blocks.values())
     require(round(standard, 3) == round(soc["stdcell_um2"], 3), "standard cell area")
     # Count full-width Nangate45 proxy RAMs, including the unused upper bits.
-    small = 8*16406.082 + 64*3295.740
+    small = 8*16406.082 + small_count*3295.740
     shared = 128*16406.082
     tcm = 128*16406.082
     added = blocks["bridge"]["stdcell_um2"] + blocks["shared"]["stdcell_um2"] + small

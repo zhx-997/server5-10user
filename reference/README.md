@@ -1,5 +1,9 @@
 # KWT-1 数值参考与测试输入
 
+[Stream24 的快速复现](../soc/stream24/README.md#复现实验)使用 [stream24_inputs.npz](stream24_inputs.npz)。其中 `x_f11` 按层号存下 12 张 99×64 的输入矩阵，数据类型为小端有符号 16 位整数，除以 2048 还原实数。输入来自 [mgpr_audio.py](../analysis/refs/mgpr_audio.py) 导出的同一组浮点操作数。[replay.py](../soc/stream24/replay.py) 使用逐层权重、偏置和量化参数生成新码流与输出。原始语音的完整评估仍使用下方的数据集流程。
+
+使用逐列尺度时，[stream24_scales.npy](stream24_scales.npy) 保存 12 层各 256 个无符号字节。主机用这个表转换权重与偏置，并对读回的 14 位有符号结果逐列还原。若表中第 `i` 层、第 `j` 列字节为 `c`，对应实数为 `Y / (1024 - 2c)`。固定 F10 格式仍然统一除以 1024。两种格式的数值转换不能混用。[尺度表生成程序](../soc/stream24/column_scales.py)
+
 [仓库首页](../README.md) · [模型论文](../docs/模型论文.pdf) · [整机仿真](../soc/stream72/README.md#4-rtl-仿真与组件测试) · [精度与性能记录](../analysis/stream72/README.md)
 
 ## 两组输入

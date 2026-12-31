@@ -1,4 +1,6 @@
-# 蜂鸟 E203 与 Stream72 源码索引
+# 蜂鸟 E203 与 FC1 加速器源码索引
+
+[Stream24](stream24/README.md) 采用 24 块局部 SRAM 和分段预取。两版共用固件和系统总线接口，通过构建选项选择计算与传输逻辑。以下索引对应默认的 Stream72。
 
 [仓库首页](../README.md) · [整机设计说明](stream72/README.md) · [输入与定点参考](../reference/README.md) · [仿真记录](../analysis/stream72/README.md)
 

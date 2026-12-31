@@ -90,8 +90,8 @@ def check_handoff(source, target, prefix):
         require(before.stat().st_size > 0 and sha(before) == sha(after), name)
 
 
-def detailed(root):
-    metrics = json.loads((root/"logs"/subdir/"5_2_route.json").read_text())
+def detailed(root, name=top):
+    metrics = json.loads((root/"logs/nangate45"/name/"base/5_2_route.json").read_text())
     data = {key: metrics["detailedroute__"+key] for key in
             ("route__drc_errors", "route__wirelength", "route__vias",
              "antenna__violating__nets", "antenna__violating__pins")}
