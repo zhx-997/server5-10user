@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 from check import HERE, ROOT, require, save_json, sha
-from chip import detailed, equivalence, grid, repairs, replay
+from chip import detailed, equivalence, grid, repairs, replay, stage
 from measure import routed
 
 BRIDGE = "fc1_bridge"
@@ -31,6 +31,25 @@ def bridge_repairs(folder, base):
     require(f"BRIDGE_RCX_ENDPOINTS {len(paths)}" in log and "BRIDGE_RCX_ROUTED" in log, "repair commands")
     return dict(margin_ns=.045, endpoints=len(paths), negative=negative, inputs_sha256=inputs,
                 initial_hold_ns=before["finish__timing__hold__ws"])
+
+
+def system_stages(folder):
+    base = Path("nangate45")/SYSTEM/"base"
+    result = folder/"results"/base
+    files = {}
+    for suffix in ("odb", "sdc"):
+        cts, grt = "4_cts."+suffix, "5_1_grt."+suffix
+        files[cts] = sha(result/cts)
+        files[grt] = sha(result/grt)
+        require(files[cts] == sha(result/("4_1_cts."+suffix)), "clock tree handoff")
+    route_log = (folder/"logs"/base/"5_1_grt.log").read_text().splitlines()
+    require(route_log.count("PPI_BUFFERS 32") == 1, "peripheral read bus")
+    location, = [line for line in route_log if line.startswith("WEST_PINS ")]
+    positions = dict(pair.split("=") for pair in location.split()[1:])
+    require(set(positions) == {"boot_y_um", "clock_y_um"}, "west edge inputs")
+    return dict(west_inputs={pin:float(v) for pin,v in positions.items()},
+                cts=stage(folder, "4_1_cts", "cts"),
+                global_route=stage(folder, "5_1_grt", "globalroute"), inputs_sha256=files)
 
 
 def physical(folder, name, macros):
@@ -66,7 +85,12 @@ def physical(folder, name, macros):
         data["access_lef_sha256"] = sha(result/"fc1_access.lef")
         data["netlist_sha256"] = sha(folder/"bridge.v")
     else:
+        data["stages"] = system_stages(folder)
+        pins = data["stages"]["west_inputs"]
+        final_position = "WEST_PINS clock_y_um={clock_y_um:.3f} boot_y_um={boot_y_um:.3f}".format(**pins)
+        require(rails.count(final_position) == 1, "west edge pin handoff")
         data["reference_repairs"] = repairs(folder)
+        data["reference_spef_sha256"] = sha(folder/"reference/measured.spef")
         data["boundary"] = read_json(folder/"boundary.json")
         require(data["boundary"]["gds_sha256"] == geometry["sha256"]["6_final.gds"], "boundary")
         require(not any(data["boundary"]["via4_markers"].values()), "via4")
@@ -114,6 +138,17 @@ def validate(data, ppa):
               proof["compared_output_bits"])
     system = data[SYSTEM]
     macro = data[BRIDGE]
+    pins = system["stages"]["west_inputs"]
+    require(math.isclose(pins["clock_y_um"]-pins["boot_y_um"], 18*0.28), "west edge spacing")
+    for key in ("cts", "global_route"):
+        entry = system["stages"][key]
+        for kind in ("setup", "hold"):
+            require(entry[kind+"__ws"] >= 0 and entry[kind+"__tns"] == 0 and
+                    entry["drv__"+kind+"_violation_count"] == 0, (key, kind))
+    for field in ("drv__max_slew","drv__max_cap","drv__max_fanout"):
+        require(system["stages"]["global_route"][field] == 0, field)
+        require(all(data[name]["extracted"]["timing_ns_and_counts"][field] == 0
+                    for name in (BRIDGE,SYSTEM)), field)
     require(data["chip_macro_inputs"] == [macro["access_lef_sha256"], macro["timing_model_sha256"],
             macro["extracted"]["sha256"]["6_final.gds"]], "chip macro inputs")
     require(system["boundary"]["gds_sha256"] == system["grid"]["gds_sha256"], "assembly")

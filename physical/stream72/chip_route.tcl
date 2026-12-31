@@ -2,6 +2,10 @@
 # model assigns it 0.737095 fF/um, versus 0.094535 fF/um for metal8.
 set_routing_layers -signal metal2-metal9 -clock metal4-metal9
 set parent_block [ord::get_db_block]
+if {[info exists ::env(STREAM24_PNR)]} {
+  source [file join [file dirname [info script]] ../stream24/boot_pin.tcl]
+  stream24_boot_pin place
+}
 set tile [$parent_block findInst u_e203_subsys_top.u_e203_subsys_main.u_stream]
 if {$tile eq "NULL" || [[$tile getMaster] getName] ne "fc1_bridge"} {
   error "The routed accelerator macro is required"
